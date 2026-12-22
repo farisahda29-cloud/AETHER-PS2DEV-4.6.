@@ -333,8 +333,9 @@ int main(void) {
         assert(aether_coop_camera_update(&camera, camera_nan, 0, 10000, -10000) ==
                AETHER_COOP_LAYOUT_SHARED);
         aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_AUTO);
+        /* NaN becomes zero; the two finite far-away coordinates still trigger AUTO split. */
         assert(aether_coop_camera_update(&camera, camera_nan, 0, 10000, -10000) ==
-               AETHER_COOP_LAYOUT_SHARED);
+               AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
     }
     /* Direct camera API also bounds infinities and repairs corrupt policy state. */
     {
