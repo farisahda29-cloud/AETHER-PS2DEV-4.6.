@@ -489,6 +489,18 @@ int main(void) {
     assert(story.mission_index == 1 && !story.mission_changed);
     aether_story_update(&story, 6, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
     assert(story.mission_index == 2 && story.mission_changed);
+    /* Drive every authored milestone in order, including final completion. */
+    aether_story_init(&story);
+    for (u32 mission_i = 0u; mission_i < AETHER_STORY_MISSION_COUNT; ++mission_i) {
+        const AetherStoryMission *mission = aether_story_current(&story);
+        u32 completed_kills = story.mission_start_kills + mission->required_kills;
+        aether_story_update(&story, completed_kills, mission->target_x, mission->target_z);
+        if (mission_i + 1u < AETHER_STORY_MISSION_COUNT)
+            assert(story.mission_index == mission_i + 1u && story.mission_changed);
+    }
+    assert(story.campaign_complete);
+    assert(story.mission_index == AETHER_STORY_MISSION_COUNT - 1u);
+    assert(aether_story_progress(&story, 0.0f, 0.0f) == 1.0f);
 
     aether_economy_init(&economy);
     assert(aether_economy_upgrade_cost(0u, 0u) == 2500u);
