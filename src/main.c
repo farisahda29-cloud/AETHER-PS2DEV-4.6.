@@ -896,11 +896,11 @@ int main(int argc, char *argv[])
     aether_regions_init(&g_regions);
     aether_language_init(&g_language);
     aether_commerce_init(&g_commerce);
-    g_memory_card_ready = (u8)aether_mc_save_init();
-    if (g_memory_card_ready) load_campaign_from_card();
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
+    g_memory_card_ready = (u8)aether_mc_save_init();
+    if (g_memory_card_ready) load_campaign_from_card();
 
     printf("AETHER Prototype 1 - GS scene initialized.\n");
     printf("Xian Nan Lian / original urban block.\n");
