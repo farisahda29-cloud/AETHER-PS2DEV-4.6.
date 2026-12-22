@@ -76,7 +76,7 @@ int main(void) {
                     province_id == 36u) ? AETHER_CLIMATE_ALPINE : AETHER_CLIMATE_TROPICAL;
                 assert(province != 0);
                 assert(province->id == province_id);
-                assert(province->province != 0 && province->province[0] != '\\0');
+                assert(province->province != 0 && province->province[0] != '\0');
                 assert(aether_weather_climate_for_province(province_id) == expected);
                 aether_weather_apply_province(&a, province_id);
                 assert(a.climate == expected);
