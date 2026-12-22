@@ -6,7 +6,7 @@ An original PlayStation 2 bio-action game project led by **Xian Nan Lian**. The 
 
 AETHER's current story blueprint contains **50 main mission milestones across five acts (10 per act)**. It combines high-speed urban traversal, biological combat and evolution, a citywide outbreak mystery, rival factions, and a final conflict beneath Veyra. The story, cast, factions, dialogue, environments, and assets are original.
 
-The intended game is a connected open-world experience with optional exploration and GTA-style ownership systems: outfits, vehicles, homes, and garages. Those systems currently have data/catalog and purchase-logic foundations only; they are not yet playable shops, drivable vehicles, or enterable homes.
+The intended game is a connected open-world experience with optional exploration and GTA-style ownership systems: outfits, vehicles, homes, and garages. A basic in-game market menu now exposes the clothing, vehicle, and home catalogs and purchase/equip/select actions. Vehicles are not yet drivable, homes are not enterable, and there is no persistent save system.
 
 All campaign durations are planning estimates, not measured or currently playable completion times.
 
@@ -27,7 +27,7 @@ The campaign logic is still a milestone scaffold: each step checks a kill thresh
 - Circle: absorb a weakened nearby enemy.
 - Cross: close bio-blade strike.
 - R3: toggle the current glide test state.
-- SELECT: switch the visible Indonesian / English mission title and briefing in the HUD.
+- SELECT: switch the visible Indonesian / English mission title and briefing in the HUD.\n- L3: open/close the Aether City Market. D-pad left/right changes category, up/down changes item, Cross purchases/equips/selects, Circle closes.
 
 ## Video and rendering
 
