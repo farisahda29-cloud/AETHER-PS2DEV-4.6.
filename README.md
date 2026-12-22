@@ -17,3 +17,8 @@ The character is a first low-poly prototype mesh, not a finished sculpted or tex
 
 ## Build
 GitHub Actions installs the PS2 toolchain, compiles the EE sources, verifies the MIPS ELF, and uploads the `aether.elf` artifact.
+
+
+## Combat expansion
+
+Three original biomass hunter enemies pursue Xian in the test arena. Cross performs a close bio-blade strike; Triangle emits a tendril shock; Circle absorbs a weakened nearby enemy to restore health and biomass. Enemies can damage Xian at close range. L1 toggles Apex form (20 biomass), R1 sprints. This remains a lightweight 2D GS prototype renderer, not yet a full 3D open world; build success confirms compilation only.
