@@ -133,6 +133,33 @@ void aether_coop_session_update(AetherCoopSession *session,
         }
     }
 
+    /* Nearby enemies can switch aggro to Player 2 and inflict real damage. */
+    for (i = 0; i < AETHER_ENEMY_COUNT; ++i) {
+        AetherEnemy *enemy = &world->enemies[i];
+        float p1x, p1z, p2x, p2z, d1, d2;
+        float chase;
+        if (!enemy->active) continue;
+        p1x = player1_x - enemy->position.x;
+        p1z = player1_z - enemy->position.z;
+        p2x = session->player2.position.x - enemy->position.x;
+        p2z = session->player2.position.z - enemy->position.z;
+        d1 = p1x * p1x + p1z * p1z;
+        d2 = p2x * p2x + p2z * p2z;
+        if (d2 < d1 && d2 > 0.25f && d2 < 100.0f) {
+            chase = enemy->archetype == 1 ? 2.0f :
+                    (enemy->archetype == 2 ? 0.9f : 1.4f);
+            enemy->position.x += p2x / (d2 + 0.001f) * chase * dt;
+            enemy->position.z += p2z / (d2 + 0.001f) * chase * dt;
+        }
+        if (d2 < 1.2f && enemy->attack_cooldown <= 0.0f) {
+            float hit = enemy->archetype == 2 ? 9.0f :
+                        (enemy->archetype == 1 ? 3.0f : 5.0f);
+            session->player2.health -= hit;
+            if (session->player2.health < 0.0f) session->player2.health = 0.0f;
+            enemy->attack_cooldown = 0.9f;
+        }
+    }
+
     {
         float px = player1_x - session->player2.position.x;
         float pz = player1_z - session->player2.position.z;

@@ -50,9 +50,11 @@ int main(void) {
     aether_world_init(&w);
     w.enemies[0].position.x = 3.5f; w.enemies[0].position.z = 0.0f;
     w.enemies[0].health = 20.0f;
+    w.enemies[1].position.x = 2.6f; w.enemies[1].position.z = 0.0f;
     aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
                                AETHER_BTN_RIGHT, 1.0f/60.0f);
     assert(coop.enabled && coop.player2.position.x > 2.5f);
+    assert(coop.player2.health < 100.0f); /* nearest enemy can hit P2 */
     assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
     assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
     assert(w.camera.position.z <= 23.0f);
