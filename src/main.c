@@ -18,6 +18,7 @@
 #include "regions.h"
 #include "language.h"
 #include "commerce.h"
+#include "video.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -304,11 +305,9 @@ static void draw_city_3d(qword_t **q)
 
 static void init_graphics(void)
 {
-    /* The PS2 SDK identifies NTSC/PAL from the console ROM region. Cable and TV
-       capabilities are not reliably detectable by software, so boot in the
-       broadly compatible interlaced mode and keep progressive as an opt-in. */
-    g_video_region = graph_get_region();
-    g_video_delta = (g_video_region == GRAPH_MODE_PAL) ? (1.0f / 50.0f) : (1.0f / 60.0f);
+    /* Select the console's detected NTSC/PAL profile and safe interlaced output. */
+    g_video_region = aether_video_region();
+    g_video_delta = aether_video_fixed_step(g_video_region);
     g_frame.width = 640;
     g_frame.height = 448;
     g_frame.mask = 0;
@@ -324,16 +323,10 @@ static void init_graphics(void)
 
     dma_channel_initialize(DMA_CHANNEL_GIF, 0, 0);
     dma_channel_fast_waits(DMA_CHANNEL_GIF);
-    graph_initialize(g_frame.address, g_frame.width, g_frame.height,
-                     g_frame.psm, 0, 0);
-    /* Re-apply the selected region explicitly; keep the renderer's 640x448
-       logical canvas centered by the SDK's standard screen setup. */
-    graph_set_mode(GRAPH_MODE_INTERLACED, g_video_region,
-                   GRAPH_MODE_FIELD, GRAPH_ENABLE);
-    graph_set_screen(0, 0, g_frame.width, g_frame.height);
-    graph_set_framebuffer_filtered(g_frame.address, g_frame.width,
-                                   g_frame.psm, 0, 0);
-    graph_enable_output();
+    if (!aether_video_initialize(g_frame.address, g_frame.width,
+                                 g_frame.height, g_frame.psm)) {
+        printf("AETHER: video initialization failed.\\n");
+    }
 
     /* Reserve enough GIF packet space for the complete city frame. */
     g_packet = packet_init(4096, PACKET_NORMAL);

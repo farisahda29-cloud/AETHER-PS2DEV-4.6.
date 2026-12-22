@@ -53,3 +53,15 @@ The current repository scene is still a compact prototype renderer with a small 
 - Progressive modes (480p/576p) must be optional user-selected modes with a safe interlaced fallback. Do not automatically force progressive because composite displays and some converters/TVs will not accept it. PS2SDK exposes 480p and 576p mode constants, but actual support depends on the output path, display, and system software/BIOS.
 - A universal PS2 build does not mean universal 120 Hz output. Standard NTSC/PAL output remains tied to the console's video timing; 120 FPS can only be an internal/rendering experiment and cannot be promised as 120 distinct displayed frames per second.
 - The current renderer still uses a fixed 640×448 logical canvas. PAL timing is selected, but PAL-specific vertical layout/overscan and progressive-mode UI selection require further implementation and real-console validation.
+
+
+## Universal video subsystem implementation
+
+- `src/video.c/.h` centralizes region detection, safe output initialization, and the simulation's fixed video cadence.
+- The system detects the PS2 ROM region through `graph_get_region()`; it normalizes unknown values to NTSC rather than guessing from the user's country.
+- It delegates standard interlaced setup to `graph_initialize()`. PS2SDK's implementation selects the detected region, configures the display circuit, binds the framebuffer, and enables output. This is the broad-compatibility default for ordinary TV connections.
+- The game cannot identify whether the physical lead is composite, S-Video, RGB SCART, component, or HDMI converter, nor can it query every display's accepted timings. Therefore it does not force progressive scan or claim cable auto-detection.
+- The logical framebuffer remains 640×448 for both region profiles; PAL output scales that logical image into the PAL display mode. PAL-specific safe-area tuning and a user-facing aspect-ratio menu remain future UI work.
+- Simulation cadence is 1/60 s for NTSC and 1/50 s for PAL. Rendering remains synchronized to the console's vertical sync.
+- Progressive 480p/576p and VGA are deliberately not auto-selected. They require a known compatible output path and display, and must be exposed only through an explicit user setting with a tested fallback.
+- Universal compatibility target: a single ELF chooses standard NTSC/PAL interlaced output automatically. This does not guarantee every third-party converter/television combination and is not 120 Hz output.
