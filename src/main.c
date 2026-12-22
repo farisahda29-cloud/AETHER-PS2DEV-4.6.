@@ -768,6 +768,8 @@ static qword_t *draw_home_interior(qword_t *q)
     q = draw_bitmap_text(q, 52, 94, "WARDROBE", 16, 235, 200, 145);
     q = draw_bitmap_text(q, 52, 112, "SALON D-PAD HAIR STYLE", 24, 220, 190, 145);
     q = draw_bitmap_text(q, 52, 124, "UP COLOR DOWN SKIN L1 BODY R1 FACE", 34, 220, 190, 145);
+    q = draw_bitmap_text(q, 52, 136, "COST HAIR 180 DYE 260 SKIN 350", 32, 220, 190, 145);
+    q = draw_bitmap_text(q, 52, 148, "BODY 500 FACE 420 CREDITS", 28, 220, 190, 145);
     q = draw_bitmap_text(q, 425, 94, "GARAGE", 16, 235, 200, 145);
     q = draw_bitmap_text(q, 260, 306, "RECOVERY AND SAFEHOUSE", 28, 220, 225, 235);
     q = draw_bitmap_text(q, 52, 372, "D PAD EXPLORE ROOM", 24, 220, 225, 235);
