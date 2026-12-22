@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "appearance.h"
 #include "relationship.h"
 #include "npc_world.h"
+#include "content_catalog.h"
 
 int main(void) {
     AetherWorld w;
@@ -313,14 +314,28 @@ int main(void) {
     save_image[4] = 99u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
 
-    puts("PASS: world combat, campaign, commerce, appearance/salon, relationships/NPC interactions, skills, regions, localization, save codec");
+    assert(aether_content_total() == AETHER_CONTENT_TOTAL);
+    assert(aether_content_total() >= 200u);
+    assert(aether_content_count(AETHER_CONTENT_CHARACTER) == 24u);
+    assert(aether_content_count(AETHER_CONTENT_COSTUME) == 40u);
+    assert(aether_content_count(AETHER_CONTENT_ACTIVITY) == 50u);
+    assert(aether_content_count(AETHER_CONTENT_ENEMY) == 30u);
+    assert(aether_content_count(AETHER_CONTENT_SKILL) == 24u);
+    assert(aether_content_count(AETHER_CONTENT_REWARD) == 32u);
+    assert(aether_content_get(AETHER_CONTENT_CHARACTER, 1u)->name[0] == 'A');
+    assert(aether_content_get(AETHER_CONTENT_COSTUME, 35u)->name[0] == 'A');
+    assert(aether_content_get(AETHER_CONTENT_ACTIVITY, 49u)->name[0] == 'E');
+    assert(aether_content_get(AETHER_CONTENT_REWARD, 31u)->id == 31u);
+    assert(aether_content_get(AETHER_CONTENT_REWARD, 32u) == 0);
+    assert(aether_content_count((AetherContentCategory)99) == 0u);
+    puts("PASS: gameplay systems plus 200-entry character/content catalogue");
     return 0;
 }
 """)
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",

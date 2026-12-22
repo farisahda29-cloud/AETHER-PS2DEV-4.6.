@@ -77,3 +77,16 @@ Field controls:
 - SELECT alone: toggle Indonesian / English.
 
 The 200+ content target applies across the whole project: character entries, costume designs, missions, enemy variants, abilities, traversal challenges, city activities, props, rewards and test cases. It does not mean 200 AETHER skins. Content should be data-driven and reused where possible to fit PS2 memory and CPU limits.
+
+
+## Data-driven content batch: 200 entries
+
+The compact content catalogue is compiled into the game and indexed by category. It contains:
+- 24 character identities, including Xian Nan Lian and the exclusive AETHER avatar.
+- 40 costume concepts shared across the roster; AETHER's signature identity remains exclusive.
+- 50 repeatable city activities and traversal challenges.
+- 30 enemy archetype variants.
+- 24 skill and mutation upgrades.
+- 32 rewards, unlock tokens and collectible records.
+
+Total: 200 named entries. These are catalogue definitions and progression hooks, not a claim that every entry already has a unique 3D model, animation, mission script or voice recording. The API returns stable category/id/name records and rejects invalid indices. Reuse of low-poly meshes, palette swaps and modular mission logic keeps the content target realistic for PS2 memory and CPU budgets.

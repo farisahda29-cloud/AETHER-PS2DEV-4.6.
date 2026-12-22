@@ -32,6 +32,7 @@ checks = {
     "video module is built": "src/video.o" in make and "src/video.c" in make,
     "AETHER avatar catalogue is compiled": "src/avatar_catalog.o" in make and "AETHER_AVATAR_COSTUME_COUNT 8u" in read("src/avatar_catalog.h"),
     "AETHER avatar selector is integrated": "g_avatar_active" in main and "AETHER_BTN_TRIANGLE" in main,
+    "200-entry content catalogue is compiled": "src/content_catalog.o" in make and "AETHER_CONTENT_TOTAL 200u" in read("src/content_catalog.h"),
     "localized mission HUD is rendered": "draw_bitmap_text(q, 26, 82" in main and "aether_language_mission_title" in main,
     "market menu is wired to controller": "update_shop_menu(buttons" in main and "AETHER_BTN_L3" in main,
     "market menu renders catalog and wallet": "draw_shop_menu(q)" in main and "g_commerce.credits" in main,
