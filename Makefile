@@ -42,7 +42,7 @@ $(EE_BIN): $(EE_OBJS)
 clean:
 	rm -f $(EE_BIN) $(EE_OBJS)
 
-src/save.o: src/save.c src/save.h src/appearance.h src/relationship.h
+src/save.o: src/save.c src/save.h src/appearance.h src/relationship.h src/economy.h src/indonesia.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 src/video.o: src/video.c src/video.h
