@@ -536,7 +536,7 @@ static u8 shop_item_count(void)
     if (g_shop_category == 1) return AETHER_VEHICLE_COUNT;
     if (g_shop_category == 2) return AETHER_HOME_COUNT;
     if (g_shop_category == 3) return AETHER_SKILL_COUNT;
-    return AETHER_BUSINESS_COUNT + AETHER_BOND_COUNT;
+    return AETHER_CITY_ASSET_COUNT + 1u;
 }
 
 static const char *shop_item_name(u8 id, u32 *price)
@@ -557,13 +557,12 @@ static const char *shop_item_name(u8 id, u32 *price)
         return d ? d->name : "UNKNOWN";
     }
     if (g_shop_category == 4) {
-        if (id < AETHER_BUSINESS_COUNT) {
-            const AetherBusinessDef *d = aether_economy_business(id);
-            *price = d ? d->price : 0;
-            return d ? d->name : "UNKNOWN";
+        if (id == AETHER_CITY_ASSET_COUNT) {
+            *price = 0u;
+            return "BANK COLLECT";
         } else {
-            const AetherBondDef *d = aether_economy_bond((u8)(id-AETHER_BUSINESS_COUNT));
-            *price = d ? d->minimum : 0;
+            const AetherCityAssetDef *d = aether_economy_asset(id);
+            *price = aether_economy_upgrade_cost(id, g_economy.level[id]);
             return d ? d->name : "UNKNOWN";
         }
     }
@@ -589,11 +588,10 @@ static void shop_confirm_selection(void)
     } else if (g_shop_category == 3) {
         (void)aether_skills_unlock(&g_skills, id);
         save_campaign_to_card();
-    } else if (id < AETHER_BUSINESS_COUNT) {
-        (void)aether_economy_buy_business(&g_economy, &g_commerce.credits, id);
+    } else if (id == AETHER_CITY_ASSET_COUNT) {
+        (void)aether_economy_collect_bank(&g_economy, &g_commerce.credits);
     } else {
-        (void)aether_economy_buy_bond(&g_economy, &g_commerce.credits,
-                                      (u8)(id-AETHER_BUSINESS_COUNT));
+        (void)aether_economy_renovate(&g_economy, &g_commerce.credits, id);
     }
 }
 
@@ -605,7 +603,7 @@ static qword_t *draw_shop_menu(qword_t *q)
     const char *category = g_shop_category == 0 ? "CLOTHING" :
                            (g_shop_category == 1 ? "VEHICLES" :
                            (g_shop_category == 2 ? "HOMES" :
-                           (g_shop_category == 3 ? "SKILLS" : "INVESTMENTS")));
+                           (g_shop_category == 3 ? "SKILLS" : "CITY RENOVATION")));
     q = fill_rect(q, 132, 108, 508, 338, 12, 17, 25);
     q = fill_rect(q, 132, 108, 508, 112, 155, 42, 58);
     q = draw_bitmap_text(q, 150, 122, "AETHER CITY MARKET", 24, 245, 235, 225);
@@ -624,10 +622,10 @@ static qword_t *draw_shop_menu(qword_t *q)
     snprintf(line, sizeof(line), "ITEM %02u / %02u",
              (unsigned)(g_shop_cursor + 1), (unsigned)shop_item_count());
     q = draw_bitmap_text(q, 150, 220, line, 24, 195, 205, 220);
-    q = draw_bitmap_text(q, 150, 250, "UP DOWN SELECT ITEM", 28, 220, 225, 235);
-    q = draw_bitmap_text(q, 150, 264, "LEFT RIGHT CHANGE CATEGORY", 34, 220, 225, 235);
-    q = draw_bitmap_text(q, 150, 278, "CROSS BUY EQUIP UNLOCK", 24, 220, 225, 235);
-    q = draw_bitmap_text(q, 150, 292, "CIRCLE OR L3 CLOSE", 28, 220, 225, 235);
+    if (g_shop_category == 4) {\n        snprintf(line, sizeof(line), "BANK %lu AC / DAY %lu", (unsigned long)g_economy.bank_balance, (unsigned long)g_economy.daily_income);\n        q = draw_bitmap_text(q, 150, 234, line, 24, 130, 225, 175);\n        if (g_shop_cursor < AETHER_CITY_ASSET_COUNT) snprintf(line, sizeof(line), "RENOVATION LEVEL %u / 3", (unsigned)g_economy.level[g_shop_cursor]);\n        else snprintf(line, sizeof(line), "COLLECT CITY INCOME");\n        q = draw_bitmap_text(q, 150, 250, line, 24, 235, 215, 150);\n    }\n    q = draw_bitmap_text(q, 150, 274, "UP DOWN SELECT ITEM", 28, 220, 225, 235);
+    q = draw_bitmap_text(q, 150, 288, "LEFT RIGHT CHANGE CATEGORY", 34, 220, 225, 235);
+    q = draw_bitmap_text(q, 150, 302, "CROSS RENOVATE / COLLECT", 24, 220, 225, 235);
+    q = draw_bitmap_text(q, 150, 316, "CIRCLE OR L3 CLOSE", 28, 220, 225, 235);
     return q;
 }
 
@@ -1269,7 +1267,7 @@ int main(int argc, char *argv[])
             g_economy_clock -= 300.0f;
             for (home_bit=0u; home_bit<AETHER_HOME_COUNT; ++home_bit)
                 if (g_commerce.homes_owned & (1u << home_bit)) home_count++;
-            aether_economy_advance_day(&g_economy, &g_commerce.credits);
+            aether_economy_advance_day(&g_economy);
             g_commerce.credits += aether_economy_property_rent(home_count);
         }
         render_scene();
