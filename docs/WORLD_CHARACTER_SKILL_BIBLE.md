@@ -42,3 +42,10 @@ Stalker, Brute, Ravager, Hunter, Evolved, Colossus, and Sovereign-class threats.
 - Region definitions: five named campaign regions, with act-to-region selection.
 - Story data: 50 mission title/briefing milestones, ten per act.
 - These foundations are not yet a full upgrade menu, district streaming system, bespoke mission scripts, or finished combat abilities.
+
+## Open-world lifestyle economy
+- Buyable wardrobe with ten outfit entries and equip selection.
+- Six buyable vehicles with speed/handling catalog data and garage capacity limits.
+- Five buyable properties with prestige and garage-slot values.
+- Aether Credits wallet, combat rewards, and mission reward API.
+- Full storefront UI, vehicle physics/rendering, house interiors, and persistent saves remain future work.

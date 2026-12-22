@@ -17,12 +17,14 @@
 #include "skills.h"
 #include "regions.h"
 #include "language.h"
+#include "commerce.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
 static AetherSkillState g_skills;
 static AetherRegionState g_regions;
 static AetherLanguage g_language;
+static AetherCommerce g_commerce;
 static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
@@ -445,6 +447,7 @@ int main(int argc, char *argv[])
     aether_skills_init(&g_skills);
     aether_regions_init(&g_regions);
     aether_language_init(&g_language);
+    aether_commerce_init(&g_commerce);
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
@@ -463,6 +466,7 @@ int main(int argc, char *argv[])
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
         aether_skills_update(&g_skills, g_world.total_kills);
         aether_regions_update(&g_regions, g_story.mission_index);
+        aether_commerce_update_rewards(&g_commerce, g_world.total_kills);
         render_scene();
         }
     }
