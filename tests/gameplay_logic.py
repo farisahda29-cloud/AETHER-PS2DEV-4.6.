@@ -384,6 +384,33 @@ int main(void) {
     assert(save_out.indonesia.current_province == save_in.indonesia.current_province);
     assert(save_out.indonesia.discovered_mask_high == save_in.indonesia.discovered_mask_high);
     assert(aether_indonesia_discovered_count(&save_out.indonesia) == 3u);
+    /* Encoder must enforce the same relationship invariants as the decoder. */
+    {
+        AetherRelationship *person = &save_in.relationships.people[0];
+        u8 original;
+        original = person->available; person->available = 2u;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        person->available = original;
+        original = person->consent_given; person->consent_given = 2u;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        person->consent_given = original;
+        original = person->affinity; person->affinity = 101u;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        person->affinity = original;
+        original = person->stage; person->stage = (u8)(AETHER_RELATIONSHIP_PARTNER + 1u);
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        person->stage = original;
+    }
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    /* A checksum-valid image with an invalid relationship flag is rejected. */
+    save_image[61] = 2u;
+    legacy_checksum = aether_save_checksum(save_image, 156u);
+    save_image[156] = (u8)(legacy_checksum & 0xFFu);
+    save_image[157] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    save_image[158] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    save_image[159] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
     /* v2 saves were 64 bytes; migration keeps campaign and appearance data. */
     for (int li = 0; li < 60; ++li) legacy_image[li] = save_image[li];
     legacy_image[4] = 2u; legacy_image[5] = 0u;
