@@ -367,6 +367,24 @@ int main(void) {
     assert(aether_commerce_home(7)->garage_slots == 8);
     assert(aether_commerce_clothing(15)->price > 0);
 
+    /* Wallet arithmetic saturates instead of wrapping to zero. */
+    shop.credits = 0xFFFFFFF0u;
+    aether_commerce_mission_reward(&shop, 100u);
+    assert(shop.credits == 0xFFFFFFFFu);
+    shop.credits = 0xFFFFFFF0u;
+    shop.last_rewarded_kill = 0u;
+    aether_commerce_update_rewards(&shop, 0xFFFFFFFFu);
+    assert(shop.credits == 0xFFFFFFFFu);
+    aether_commerce_mission_reward(0, 100u);
+    aether_commerce_update_rewards(0, 10u);
+    assert(!aether_commerce_buy_clothing(0, 1u));
+    assert(!aether_commerce_equip_clothing(0, 1u));
+    assert(!aether_commerce_buy_vehicle(0, 1u));
+    assert(!aether_commerce_select_vehicle(0, 1u));
+    assert(!aether_commerce_buy_home(0, 1u));
+    assert(!aether_commerce_set_home(0, 1u));
+    aether_commerce_init(0);
+
     aether_skills_init(&skills);
     aether_skills_update(&skills, 30);
     assert(aether_skills_unlock(&skills, 2));
