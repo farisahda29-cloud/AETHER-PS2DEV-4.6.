@@ -1,5 +1,5 @@
 #include "npc_world.h"
-static const AetherNpcProfile s_npcs[AETHER_NPC_COUNT] = {
+static AetherNpcProfile s_npcs[AETHER_NPC_COUNT] = {
     {"NYRA SOLENNE", -10.0f, -10.0f},
     {"KAEL VEYRON", 0.0f, -13.0f},
     {"MARA CHEN", 10.0f, -10.0f},
@@ -9,6 +9,55 @@ static const AetherNpcProfile s_npcs[AETHER_NPC_COUNT] = {
     {"SERAPHINE VALE", 0.0f, 14.0f},
     {"DAREN HOLT", 11.0f, 12.0f}
 };
+
+static const float s_npc_home_x[AETHER_NPC_COUNT] = {
+    -10.0f, 0.0f, 10.0f, -14.0f, 14.0f, -10.0f, 0.0f, 11.0f
+};
+static const float s_npc_home_z[AETHER_NPC_COUNT] = {
+    -10.0f, -13.0f, -10.0f, 0.0f, 0.0f, 12.0f, 14.0f, 12.0f
+};
+static u8 s_npc_waypoint[AETHER_NPC_COUNT];
+
+void aether_npc_world_init(void)
+{
+    u8 i;
+    for (i = 0; i < AETHER_NPC_COUNT; ++i) {
+        s_npcs[i].x = s_npc_home_x[i];
+        s_npcs[i].z = s_npc_home_z[i];
+        s_npc_waypoint[i] = (u8)(i & 3u);
+    }
+}
+
+static float aether_npc_axis_step(float value, float target, float step)
+{
+    if (value < target) return (target - value <= step) ? target : value + step;
+    if (value > target) return (value - target <= step) ? target : value - step;
+    return value;
+}
+
+void aether_npc_world_update(float delta_time)
+{
+    u8 i;
+    float step;
+    /* Ignore invalid/paused clocks; cap large frames to bound simulation work. */
+    if (!(delta_time > 0.0f) || delta_time > 1.0f) return;
+    if (delta_time > 0.1f) delta_time = 0.1f;
+    step = 0.55f * delta_time;
+    for (i = 0; i < AETHER_NPC_COUNT; ++i) {
+        float tx = s_npc_home_x[i], tz = s_npc_home_z[i];
+        switch (s_npc_waypoint[i]) {
+        case 0u: tx -= 1.25f; tz -= 1.25f; break;
+        case 1u: tx += 1.25f; tz -= 1.25f; break;
+        case 2u: tx += 1.25f; tz += 1.25f; break;
+        default: tx -= 1.25f; tz += 1.25f; break;
+        }
+        s_npcs[i].x = aether_npc_axis_step(s_npcs[i].x, tx, step);
+        s_npcs[i].z = aether_npc_axis_step(s_npcs[i].z, tz, step);
+        if (s_npcs[i].x == tx && s_npcs[i].z == tz)
+            s_npc_waypoint[i] = (u8)((s_npc_waypoint[i] + 1u) & 3u);
+    }
+}
+
 void aether_npc_register_all(AetherRelationshipSystem *relationships)
 {
     u8 i;
