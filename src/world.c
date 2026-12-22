@@ -298,18 +298,19 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
                     float bx=x-(b->center.x+b->half_extent.x);
                     float az=z-(b->center.z-b->half_extent.z);
                     float bz=z-(b->center.z+b->half_extent.z);
-                    if(ax<0.0f)ax=-ax;if(bx<0.0f)bx=-bx;
-                    if(az<0.0f)az=-az;if(bz<0.0f)bz=-bz;
+                    if(ax<0.0f) ax=-ax;
+                    if(bx<0.0f) bx=-bx;
+                    if(az<0.0f) az=-az;
+                    if(bz<0.0f) bz=-bz;
                     if(w->player.position.y<roof-0.35f &&
-                       ((ax<0.72f||bx<0.72f) &&
-                        z>b->center.z-b->half_extent.z+0.2f &&
-                        z<b->center.z+b->half_extent.z-0.2f &&
-                        (dz!=0.0f||w->player.jumping)) ||
-                       (w->player.position.y<roof-0.35f &&
-                        (az<0.72f||bz<0.72f) &&
-                        x>b->center.x-b->half_extent.x+0.2f &&
-                        x<b->center.x+b->half_extent.x-0.2f &&
-                        (dx!=0.0f||w->player.jumping))) {
+                       (((ax<0.72f||bx<0.72f) &&
+                         z>b->center.z-b->half_extent.z+0.2f &&
+                         z<b->center.z+b->half_extent.z-0.2f &&
+                         (dz!=0.0f||w->player.jumping)) ||
+                        ((az<0.72f||bz<0.72f) &&
+                         x>b->center.x-b->half_extent.x+0.2f &&
+                         x<b->center.x+b->half_extent.x-0.2f &&
+                         (dx!=0.0f||w->player.jumping)))) {
                         w->player.wall_running=1;
                         break;
                     }
@@ -365,7 +366,8 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
                 float roof=b->center.y+b->half_extent.y;
                 float rx=w->player.position.x-b->center.x;
                 float rz=w->player.position.z-b->center.z;
-                if(rx<0.0f)rx=-rx;if(rz<0.0f)rz=-rz;
+                if(rx<0.0f) rx=-rx;
+                if(rz<0.0f) rz=-rz;
                 if(rx<=b->half_extent.x-0.15f&&rz<=b->half_extent.z-0.15f) {
                     if(old_y>=roof-0.25f && w->player.position.y<=roof+0.08f &&
                        w->player.position.y>=roof-1.5f) {
