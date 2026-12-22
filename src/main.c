@@ -225,11 +225,11 @@ typedef struct { float x, y; int valid; } AetherScreenPoint;
 static AetherScreenPoint project_city_vertex(float x, float y, float z)
 {
     AetherScreenPoint p;
-    float depth = 11.0f - (z - g_world.player.position.z);
+    float depth = g_world.camera.position.z - z;
     float focal = 285.0f;
     p.valid = depth > 1.4f;
     if (!p.valid) { p.x = p.y = 0.0f; return p; }
-    p.x = 320.0f + (x - g_world.player.position.x) * focal / depth;
+    p.x = 320.0f + (x - g_world.camera.position.x) * focal / depth;
     p.y = 310.0f - (y + depth * 0.19f) * focal / depth;
     return p;
 }
@@ -337,13 +337,18 @@ static void render_scene(void)
         AetherScreenPoint ep=project_city_vertex(g_world.enemies[i].position.x,1.0f,g_world.enemies[i].position.z);
         float scale=285.0f/(11.0f-(g_world.enemies[i].position.z-g_world.player.position.z));
         float ex=ep.x, ey=ep.y+9.0f*scale/10.0f;
-        float body=5.5f*scale/10.0f, height=18.0f*scale/10.0f;
+        float body=5.5f*scale/10.0f, height=(g_world.enemies[i].archetype==2?24.0f:((g_world.enemies[i].archetype==1)?15.0f:18.0f))*scale/10.0f;
+        float maxhp=(g_world.enemies[i].archetype==2)?180.0f:((g_world.enemies[i].archetype==1)?75.0f:100.0f);
+        u32 enemy_col=(g_world.enemies[i].archetype==2)?0xFF4A252C:((g_world.enemies[i].archetype==1)?0xFF263D4C:0xFF202A35);
+        u32 core_col=(g_world.enemies[i].archetype==2)?0xFFFF8A32:((g_world.enemies[i].archetype==1)?0xFF49D6D0:0xFFE04452);
         if(ep.valid && scale<95.0f) {
-            emit_triangle(&q,ex-body,ey,ex,ey-height,ex+body,ey,0xFF202A35);
+            emit_triangle(&q,ex-body,ey,ex,ey-height,ex+body,ey,enemy_col);
             emit_triangle(&q,ex-body,ey,ex+body,ey,ex+body*0.72f,ey+height*0.48f,0xFF111820);
-            emit_triangle(&q,ex-body*0.42f,ey-height*0.62f,ex+body*0.42f,ey-height*0.62f,ex,ey-height*0.3f,0xFFE04452);
+            emit_triangle(&q,ex-body*0.42f,ey-height*0.62f,ex+body*0.42f,ey-height*0.62f,ex,ey-height*0.3f,core_col);
+            if(g_world.enemies[i].archetype==2){emit_segment(&q,ex-body,ey-height*0.7f,ex-body*1.55f,ey-height*0.95f,2,0xFFFF8A32);emit_segment(&q,ex+body,ey-height*0.7f,ex+body*1.55f,ey-height*0.95f,2,0xFFFF8A32);}
+            if(g_world.enemies[i].archetype==1){emit_segment(&q,ex-body,ey-height*0.35f,ex-body*1.4f,ey-height*0.6f,1,0xFF49D6D0);}
             q=fill_rect(q,ex-body,ey-height-7,ex+body,ey-height-4,35,25,30);
-            q=fill_rect(q,ex-body+1,ey-height-6,ex-body+1+(int)(body*2.0f*g_world.enemies[i].health/100.0f),ey-height-5,210,55,65);
+            q=fill_rect(q,ex-body+1,ey-height-6,ex-body+1+(int)(body*2.0f*g_world.enemies[i].health/maxhp),ey-height-5,210,55,65);
         }
     }
     if(g_world.tendril_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax+18,365,ax+82,350,4,0xFFB92E48); emit_segment(&q,ax+82,350,ax+112,337,2,0xFFE64B60); }
@@ -372,6 +377,11 @@ static void render_scene(void)
     q = fill_rect(q, 18, 58, 138, 63, 35, 39, 43);
     q = fill_rect(q, 20, 60, 20 + (int)((1.0f - (g_world.dash_cooldown / 0.75f)) * 116.0f), 61,
                   185, 75, 105);
+    /* Combat progression: combo chain and current enemy wave. */
+    q = fill_rect(q, 500, 44, 622, 52, 35, 39, 43);
+    q = fill_rect(q, 502, 46, 502 + (int)(g_world.combo_count * 29.0f), 50, 220, 105, 65);
+    q = fill_rect(q, 500, 58, 622, 64, 35, 39, 43);
+    q = fill_rect(q, 502, 60, 502 + (int)((g_world.wave > 8 ? 8 : g_world.wave) * 14.0f), 62, 85, 145, 180);
     /* Prototype status bars: health and biomass. */
     q = fill_rect(q, 18, 30, 138, 38, 35, 39, 43);
     q = fill_rect(q, 20, 32, 20 + (int)(g_world.player.health * 1.16f), 36,
