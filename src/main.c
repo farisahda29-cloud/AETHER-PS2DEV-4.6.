@@ -648,7 +648,12 @@ static qword_t *draw_coop_partner(qword_t *q)
 {
     AetherScreenPoint p;
     float s;
+    AetherWorld player2_world;
     if (!g_coop.enabled || g_home_interior) return q;
+    /* Reuse the authored Xian skeletal silhouette for the second operative. */
+    player2_world = g_world;
+    player2_world.player = g_coop.player2;
+    draw_xian(&q, &player2_world);
     p = project_city_vertex(g_coop.player2.position.x, 1.0f,
                             g_coop.player2.position.z);
     if (!p.valid) return q;
