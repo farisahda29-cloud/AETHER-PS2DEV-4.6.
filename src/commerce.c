@@ -1,4 +1,9 @@
 #include "commerce.h"
+
+static u32 credit_add(u32 current, u32 amount)
+{
+    return (0xFFFFFFFFu - current < amount) ? 0xFFFFFFFFu : current + amount;
+}
 static const AetherClothingDef s_clothes[AETHER_CLOTHING_COUNT]={
  {"Street Casual","Outfit",0},{"Urban Tactical","Outfit",1200},
  {"Black Runner","Outfit",1800},{"Aegis Disguise","Outfit",2400},
@@ -43,6 +48,7 @@ static const AetherHomeDef s_homes[AETHER_HOME_COUNT]={
 };
 void aether_commerce_init(AetherCommerce *s)
 {
+ if (!s) return;
  s->credits=8000; s->last_rewarded_kill=0; s->clothing_owned=1u;
  /* A starter compact and studio are included so driving and entering a home
     can be tested immediately; premium purchases still use the AC economy. */
@@ -52,30 +58,33 @@ void aether_commerce_init(AetherCommerce *s)
 }
 void aether_commerce_update_rewards(AetherCommerce *s,u32 kills)
 {
+ if(!s)return;
  if(kills>s->last_rewarded_kill){
-  s->credits+=(kills-s->last_rewarded_kill)*120u;
+  u32 delta=kills-s->last_rewarded_kill;
+  u32 reward=(delta>0xFFFFFFFFu/120u)?0xFFFFFFFFu:delta*120u;
+  s->credits=credit_add(s->credits,reward);
   s->last_rewarded_kill=kills;
  }
 }
-void aether_commerce_mission_reward(AetherCommerce *s,u32 credits){s->credits+=credits;}
+void aether_commerce_mission_reward(AetherCommerce *s,u32 credits){if(s)s->credits=credit_add(s->credits,credits);}
 int aether_commerce_buy_clothing(AetherCommerce *s,u8 id)
 {
  const AetherClothingDef *d;
- if(id>=AETHER_CLOTHING_COUNT)return 0;
+ if(!s||id>=AETHER_CLOTHING_COUNT)return 0;
  if(s->clothing_owned&(1u<<id))return 1;
  d=&s_clothes[id]; if(s->credits<d->price)return 0;
  s->credits-=d->price; s->clothing_owned=(u16)(s->clothing_owned|(1u<<id)); return 1;
 }
 int aether_commerce_equip_clothing(AetherCommerce *s,u8 id)
 {
- if(id>=AETHER_CLOTHING_COUNT || !(s->clothing_owned&(1u<<id)))return 0;
+ if(!s||id>=AETHER_CLOTHING_COUNT || !(s->clothing_owned&(1u<<id)))return 0;
  s->equipped_clothing=id; return 1;
 }
 int aether_commerce_buy_vehicle(AetherCommerce *s,u8 id)
 {
  const AetherVehicleDef *d;
  u8 owned=0,i;
- if(id>=AETHER_VEHICLE_COUNT)return 0;
+ if(!s||id>=AETHER_VEHICLE_COUNT)return 0;
  if(s->vehicles_owned&(1u<<id))return 1;
  for(i=0;i<AETHER_VEHICLE_COUNT;i++)if(s->vehicles_owned&(1u<<i))owned++;
  if(owned>=s->garage_capacity)return 0;
@@ -85,13 +94,13 @@ int aether_commerce_buy_vehicle(AetherCommerce *s,u8 id)
 }
 int aether_commerce_select_vehicle(AetherCommerce *s,u8 id)
 {
- if(id>=AETHER_VEHICLE_COUNT || !(s->vehicles_owned&(1u<<id)))return 0;
+ if(!s||id>=AETHER_VEHICLE_COUNT || !(s->vehicles_owned&(1u<<id)))return 0;
  s->selected_vehicle=id; return 1;
 }
 int aether_commerce_buy_home(AetherCommerce *s,u8 id)
 {
  const AetherHomeDef *d;
- if(id>=AETHER_HOME_COUNT)return 0;
+ if(!s||id>=AETHER_HOME_COUNT)return 0;
  if(s->homes_owned&(1u<<id))return 1;
  d=&s_homes[id]; if(s->credits<d->price)return 0;
  s->credits-=d->price; s->homes_owned=(u8)(s->homes_owned|(1u<<id));
@@ -100,7 +109,7 @@ int aether_commerce_buy_home(AetherCommerce *s,u8 id)
 }
 int aether_commerce_set_home(AetherCommerce *s,u8 id)
 {
- if(id>=AETHER_HOME_COUNT || !(s->homes_owned&(1u<<id)))return 0;
+ if(!s||id>=AETHER_HOME_COUNT || !(s->homes_owned&(1u<<id)))return 0;
  s->current_home=id; return 1;
 }
 const AetherClothingDef *aether_commerce_clothing(u8 id){return id<AETHER_CLOTHING_COUNT?&s_clothes[id]:0;}
