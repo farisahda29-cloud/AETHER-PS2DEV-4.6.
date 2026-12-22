@@ -126,6 +126,18 @@ int main(void) {
     assert(coop.player2.attack_timer == 0.0f);
     assert(!coop.player2.jumping && !coop.player2.parkour);
     assert(coop.player2.parkour_target_y == 0.0f);
+    /* Co-op simulation clamps stalled/invalid frame deltas safely. */
+    aether_world_init(&w);
+    aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                               AETHER_BTN_RIGHT, 10.0f);
+    assert(coop.player2.position.x <= 3.001f);
+    assert(coop.player2.position.x >= 2.999f);
+    {
+        float before = coop.player2.position.x;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_RIGHT, -1.0f);
+        assert(coop.player2.position.x == before);
+    }
     aether_world_init(&w);
     aether_world_init(&pulse_world);
     aether_world_init(&skill_world);
