@@ -117,7 +117,9 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
         for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {
             const AetherRelationship *p = &d->relationships.people[i];
             u32 o = 60u + i * 6u;
-            if (p->available && (p->age < 18u || p->affinity > 100u || p->stage > AETHER_RELATIONSHIP_PARTNER)) return 0;
+            if (p->available > 1u || p->consent_given > 1u ||
+                p->affinity > 100u || p->stage > AETHER_RELATIONSHIP_PARTNER ||
+                (p->available && p->age < 18u)) return 0;
             out[o] = p->age; out[o+1u] = p->available; out[o+2u] = p->affinity;
             out[o+3u] = p->stage; out[o+4u] = p->dates_completed; out[o+5u] = p->consent_given;
         }
