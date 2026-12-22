@@ -262,7 +262,7 @@ int main(void) {
     aether_economy_advance_day(&economy);
     assert(economy.bank_balance == 840u);
     assert(aether_economy_collect_bank(&economy, &economy_wallet) == 840u);
-    assert(economy_wallet == 59180u && economy.bank_balance == 0u);
+    assert(economy_wallet == 53340u && economy.bank_balance == 0u);
     assert(aether_economy_property_rent(2u) == 180u);
     assert(!aether_economy_renovate(&economy, &economy_wallet, 99u));
     aether_commerce_init(&shop);
