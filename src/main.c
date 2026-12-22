@@ -1080,7 +1080,11 @@ static void render_scene(void)
     q = fill_rect(q, 18, 18, 210, 20, 142, 44, 54);
     q = fill_rect(q, 18, 18, 20, 42, 142, 44, 54);
     /* Visible bilingual campaign HUD: SELECT switches these strings. */
-    q = draw_bitmap_text(q, 26, 72, "AETHER XIAN NAN LIAN", 22, 220, 225, 232);
+    q = draw_bitmap_text(q, 26, 72,
+        g_avatar_active ? "AETHER LUMINOUS ARCHITECT" : "XIAN NAN LIAN",
+        27, 220, 225, 232);
+    if (g_avatar_active)
+        q = draw_bitmap_text(q, 26, 104, "SELECT L1 NEURAL PULSE", 22, 80, 225, 245);
     if (!g_story.campaign_complete) {
         q = draw_bitmap_text(q, 26, 82,
             aether_language_mission_title(g_story.mission_index, &g_language),

@@ -97,3 +97,6 @@ Total: 200 named entries. These are catalogue definitions and progression hooks,
 AETHER has an exclusive Neural Pulse ability: press **SELECT + L1** while AETHER is active. It consumes 25 biomass, has an 8-second cooldown, and damages nearby enemies in a 10-unit radius. Regular enemies take 220 damage; bosses take 140. Defeated enemies award normal kill progression. The ability is implemented without dynamic allocation.
 
 Avatar selection and the selected AETHER costume are now stored in the existing save image's reserved bytes. The save format is version 4 while retaining the 120-byte layout; v2 migration initializes the avatar to Xian/default AETHER palette. The neural pulse and save round-trip have host regression tests.
+
+
+Save compatibility note: version-4 saves keep the existing 120-byte layout. The decoder also migrates version-3 120-byte saves and legacy version-2 64-byte saves, defaulting those older saves to Xian. This avoids losing existing campaign data when upgrading.

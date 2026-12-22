@@ -48,6 +48,7 @@ int main(void) {
     u32 salon_wallet = 2000u;
     u8 save_image[AETHER_SAVE_SIZE];
     u8 legacy_image[64];
+    u8 version3_image[AETHER_SAVE_SIZE];
     u32 legacy_checksum;
     aether_relationship_init(&relationships);
     aether_relationship_init(&npc_relationships);
@@ -314,6 +315,17 @@ int main(void) {
     assert(save_out.mission_index == 12u && save_out.credits == 54321u);
     assert(save_out.appearance.hair_style == 7u);
     assert(save_out.relationships.people[0].available == 1u);
+    assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
+    for (int vi = 0; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
+    version3_image[4] = 3u; version3_image[5] = 0u;
+    version3_image[58] = 0u; version3_image[59] = 0u;
+    legacy_checksum = aether_save_checksum(version3_image, 116u);
+    version3_image[116] = (u8)(legacy_checksum & 0xFFu);
+    version3_image[117] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    version3_image[118] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    version3_image[119] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(aether_save_decode(version3_image, sizeof(version3_image), &save_out));
+    assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
     save_image[18] ^= 0x40u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
     assert(!aether_save_decode(save_image, sizeof(save_image)-1u, &save_out));

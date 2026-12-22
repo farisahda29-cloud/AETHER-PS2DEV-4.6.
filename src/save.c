@@ -155,7 +155,7 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         d.appearance.skin_tone = image[55];
         d.appearance.body_build = image[56];
         d.appearance.face_detail = image[57];
-    d.avatar_active = image[58]; d.avatar_costume = image[59];
+        d.avatar_active = 0u; d.avatar_costume = 0u;
         aether_relationship_init(&d.relationships);
         for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i)
             (void)aether_relationship_register(&d.relationships, (u8)i, (u8)(21u + i));
@@ -165,7 +165,7 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
     }
 
     if (image_size != AETHER_SAVE_SIZE ||
-        get_u16(image + 4) != AETHER_SAVE_VERSION ||
+        (get_u16(image + 4) != 3u && get_u16(image + 4) != AETHER_SAVE_VERSION) ||
         get_u16(image + 6) != AETHER_SAVE_SIZE) return 0;
     if (get_u32(image + SAVE_CHECKSUM_OFFSET) !=
         aether_save_checksum(image, SAVE_CHECKSUM_OFFSET)) return 0;
@@ -190,6 +190,9 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
     d.appearance.skin_tone = image[55];
     d.appearance.body_build = image[56];
     d.appearance.face_detail = image[57];
+    if (get_u16(image + 4) >= 4u) {
+        d.avatar_active = image[58]; d.avatar_costume = image[59];
+    } else { d.avatar_active = 0u; d.avatar_costume = 0u; }
     {
         u32 i;
         aether_relationship_init(&d.relationships);
