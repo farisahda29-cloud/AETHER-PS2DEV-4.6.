@@ -23,3 +23,12 @@ void aether_effects_update(AetherEffects *e,float dt){u32 i;if(!e)return;if(!(dt
  else if(p->type==AETHER_EFFECT_SMOKE)p->size=clampf(p->size+0.22f*dt,0.25f,4.0f);}}
 u32 aether_effects_active_count(const AetherEffects *e){u32 i,n=0;if(!e)return 0;for(i=0;i<AETHER_EFFECT_CAPACITY;i++)if(e->items[i].active)n++;return n;}
 const AetherEffect *aether_effects_get(const AetherEffects *e,u32 i){if(!e||i>=AETHER_EFFECT_CAPACITY)return 0;return &e->items[i];}
+
+AetherEffectLod aether_effects_lod(const AetherEffect *p,float viewer_x,float viewer_y,float viewer_z){
+ float dx,dy,dz,d2;
+ if(!p||!p->active||!finite_bounded(viewer_x,4096.0f)||!finite_bounded(viewer_y,4096.0f)||!finite_bounded(viewer_z,4096.0f))return AETHER_EFFECT_LOD_CULLED;
+ dx=p->x-viewer_x;dy=p->y-viewer_y;dz=p->z-viewer_z;d2=dx*dx+dy*dy+dz*dz;
+ if(d2>900.0f)return AETHER_EFFECT_LOD_CULLED;
+ if(d2>196.0f&&p->type==AETHER_EFFECT_DEBRIS)return AETHER_EFFECT_LOD_CULLED;
+ return d2>196.0f?AETHER_EFFECT_LOD_CHEAP:AETHER_EFFECT_LOD_FULL;
+}
