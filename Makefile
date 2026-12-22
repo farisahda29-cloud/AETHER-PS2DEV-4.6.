@@ -1,5 +1,5 @@
 EE_BIN = aether.elf
-EE_OBJS = src/main.o src/world.o src/input.o
+EE_OBJS = src/main.o src/world.o src/input.o src/xian_model.o
 EE_CC = mips64r5900el-ps2-elf-gcc
 EE_CFLAGS += -D_EE -O2 -G0 -Wall
 EE_LDFLAGS += -Wl,-zmax-page-size=128
@@ -16,6 +16,9 @@ src/world.o: src/world.c src/world.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 src/input.o: src/input.c src/input.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
+src/xian_model.o: src/xian_model.c src/xian_model.h src/world.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 $(EE_BIN): $(EE_OBJS)
