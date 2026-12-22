@@ -174,6 +174,21 @@ int main(void) {
                                AETHER_BTN_RIGHT, 10.0f);
     assert(coop.player2.position.x <= 3.001f);
     assert(coop.player2.position.x >= 2.999f);
+    /* Non-finite Player 1 coordinates must not poison the shared camera. */
+    {
+        volatile float zero = 0.0f;
+        float invalid_coordinate = zero / zero;
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        aether_coop_session_update(&coop, &w, invalid_coordinate,
+                                   invalid_coordinate, 0, 1.0f / 60.0f);
+        assert(w.camera.target.x == 1.25f);
+        assert(w.camera.target.z == 0.0f);
+        assert(w.camera.position.x == w.camera.target.x);
+        assert(w.camera.position.z > w.camera.target.z + 11.0f);
+        assert(w.camera.position.z < w.camera.target.z + 13.0f);
+        assert(coop.separation < 10.0f);
+    }
     {
         float before = coop.player2.position.x;
         aether_coop_session_update(&coop, &w, 0.0f, 0.0f,

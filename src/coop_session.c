@@ -10,6 +10,8 @@ static float clamp_delta_time(float dt)
 
 static float clamp_world(float value)
 {
+    /* NaN bypasses ordinary comparisons; normalize it before camera math. */
+    if (!(value == value)) return 0.0f;
     if (value < -AETHER_WORLD_LIMIT) return -AETHER_WORLD_LIMIT;
     if (value > AETHER_WORLD_LIMIT) return AETHER_WORLD_LIMIT;
     return value;
@@ -56,6 +58,9 @@ void aether_coop_session_update(AetherCoopSession *session,
     u16 pressed;
     int i;
     if (!session || !world) return;
+    /* Sanitize Player 1 coordinates before separation and shared-camera math. */
+    player1_x = clamp_world(player1_x);
+    player1_z = clamp_world(player1_z);
     dt = clamp_delta_time(dt);
     pressed = (u16)(buttons & (u16)(~session->previous_buttons));
 
