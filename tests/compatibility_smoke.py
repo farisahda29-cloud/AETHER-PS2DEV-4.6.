@@ -26,6 +26,9 @@ checks = {
     "no hard-coded SCPH model gate": not re.search(r"SCPH[-_ ]?\d{4,5}", sources, re.I),
     "PS2SDK libraries linked": all(x in make for x in ("-lgraph", "-lpad", "-lkernel", "-ldma")),
     "video module is built": "src/video.o" in make and "src/video.c" in make,
+    "localized mission HUD is rendered": "draw_bitmap_text(q, 26, 82" in main and "aether_language_mission_title" in main,
+    "market menu is wired to controller": "update_shop_menu(buttons" in main and "AETHER_BTN_L3" in main,
+    "market menu renders catalog and wallet": "draw_shop_menu(q)" in main and "g_commerce.credits" in main,
 }
 for name, ok in checks.items():
     print(f"[{'PASS' if ok else 'FAIL'}] {name}")
