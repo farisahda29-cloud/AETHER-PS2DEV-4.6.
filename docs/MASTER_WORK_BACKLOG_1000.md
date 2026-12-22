@@ -1088,3 +1088,332 @@ Each item needs a concrete output, integration with dependent systems, relevant 
 - [ ] **AET-0999** — Usage, limits, dependencies and troubleshooting documentation for release & distribution. **Status:** TODO. **Evidence:** pending.
 - [ ] **AET-1000** — Acceptance review with reproducible evidence for release & distribution. **Status:** TODO. **Evidence:** pending.
 
+
+
+## Additional work items — 250 more (1,250 total)
+
+### BOOT — specialist follow-up
+
+- [ ] **AET-1001** — Implement and verify cold boot for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1002** — Implement and verify warm reset for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1003** — Implement and verify watchdog recovery for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1004** — Implement and verify controller hot-plug for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1005** — Implement and verify video-mode fallback for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1006** — Implement and verify region mismatch for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1007** — Implement and verify missing device for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1008** — Implement and verify corrupted config for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1009** — Implement and verify startup timing for boot. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1010** — Implement and verify boot smoke test for boot. **Status:** TODO. **Evidence:** pending.
+
+### RENDER — specialist follow-up
+
+- [ ] **AET-1011** — Implement and verify sprite batching for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1012** — Implement and verify GS state changes for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1013** — Implement and verify texture residency for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1014** — Implement and verify z-buffer conflicts for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1015** — Implement and verify alpha ordering for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1016** — Implement and verify clipping edges for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1017** — Implement and verify resolution scaling for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1018** — Implement and verify VSync pacing for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1019** — Implement and verify packet overflow for render. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1020** — Implement and verify render stress scene for render. **Status:** TODO. **Evidence:** pending.
+
+### STREAM — specialist follow-up
+
+- [ ] **AET-1021** — Implement and verify sector prefetch for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1022** — Implement and verify boundary hysteresis for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1023** — Implement and verify duplicate load prevention for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1024** — Implement and verify unload safety for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1025** — Implement and verify transition stalls for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1026** — Implement and verify resident-set budget for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1027** — Implement and verify missing-sector fallback for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1028** — Implement and verify portal visibility for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1029** — Implement and verify spawn readiness for stream. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1030** — Implement and verify streaming stress route for stream. **Status:** TODO. **Evidence:** pending.
+
+### CITY — specialist follow-up
+
+- [ ] **AET-1031** — Implement and verify road graph continuity for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1032** — Implement and verify sidewalk navigation for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1033** — Implement and verify interior portals for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1034** — Implement and verify rooftop access for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1035** — Implement and verify landmark visibility for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1036** — Implement and verify collision seams for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1037** — Implement and verify district transitions for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1038** — Implement and verify destructible facade hooks for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1039** — Implement and verify ambient traffic zones for city. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1040** — Implement and verify traversal loop for city. **Status:** TODO. **Evidence:** pending.
+
+### XIAN — specialist follow-up
+
+- [ ] **AET-1041** — Implement and verify ground snapping for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1042** — Implement and verify slope handling for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1043** — Implement and verify ledge recovery for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1044** — Implement and verify jump buffering for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1045** — Implement and verify animation blending for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1046** — Implement and verify damage interruption for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1047** — Implement and verify ability cancel windows for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1048** — Implement and verify controller dead zones for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1049** — Implement and verify respawn placement for xian. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1050** — Implement and verify movement regression course for xian. **Status:** TODO. **Evidence:** pending.
+
+### COMBAT — specialist follow-up
+
+- [ ] **AET-1051** — Implement and verify hitbox ownership for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1052** — Implement and verify friendly-fire policy for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1053** — Implement and verify combo timing windows for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1054** — Implement and verify armor response for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1055** — Implement and verify stagger immunity for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1056** — Implement and verify crowd-control limits for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1057** — Implement and verify lock-on target changes for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1058** — Implement and verify projectile collision for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1059** — Implement and verify finisher interruption for combat. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1060** — Implement and verify combat balance matrix for combat. **Status:** TODO. **Evidence:** pending.
+
+### BIOPOWER — specialist follow-up
+
+- [ ] **AET-1061** — Implement and verify ability unlock validation for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1062** — Implement and verify energy regeneration for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1063** — Implement and verify cooldown overflow for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1064** — Implement and verify transformation cancel for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1065** — Implement and verify ability stacking policy for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1066** — Implement and verify status effect expiry for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1067** — Implement and verify environmental interaction for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1068** — Implement and verify save migration for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1069** — Implement and verify exploit prevention for biopower. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1070** — Implement and verify ability balance matrix for biopower. **Status:** TODO. **Evidence:** pending.
+
+### AI — specialist follow-up
+
+- [ ] **AET-1071** — Implement and verify navigation recovery for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1072** — Implement and verify perception occlusion for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1073** — Implement and verify alert propagation for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1074** — Implement and verify target reacquisition for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1075** — Implement and verify cover selection for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1076** — Implement and verify crowd avoidance for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1077** — Implement and verify stuck detection for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1078** — Implement and verify combat retreat for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1079** — Implement and verify spawn throttling for ai. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1080** — Implement and verify deterministic AI replay for ai. **Status:** TODO. **Evidence:** pending.
+
+### NPC — specialist follow-up
+
+- [ ] **AET-1081** — Implement and verify daily schedule transitions for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1082** — Implement and verify dialogue interruption for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1083** — Implement and verify panic radius for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1084** — Implement and verify evacuation path fallback for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1085** — Implement and verify crowd density cap for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1086** — Implement and verify interaction cooldown for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1087** — Implement and verify duplicate actor prevention for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1088** — Implement and verify safe-zone behavior for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1089** — Implement and verify despawn persistence for npc. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1090** — Implement and verify civilian stress scenario for npc. **Status:** TODO. **Evidence:** pending.
+
+### MISSION — specialist follow-up
+
+- [ ] **AET-1091** — Implement and verify objective dependency graph for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1092** — Implement and verify checkpoint rollback for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1093** — Implement and verify mission fail recovery for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1094** — Implement and verify branch consistency for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1095** — Implement and verify scripted actor cleanup for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1096** — Implement and verify reward idempotency for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1097** — Implement and verify cutscene skip handling for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1098** — Implement and verify save/load mid-mission for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1099** — Implement and verify mission replay for mission. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1100** — Implement and verify campaign completion audit for mission. **Status:** TODO. **Evidence:** pending.
+
+### VEHICLE — specialist follow-up
+
+- [ ] **AET-1101** — Implement and verify steering limits for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1102** — Implement and verify braking response for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1103** — Implement and verify traction surfaces for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1104** — Implement and verify collision impulse cap for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1105** — Implement and verify occupant exit safety for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1106** — Implement and verify traffic deadlock recovery for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1107** — Implement and verify vehicle spawn budget for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1108** — Implement and verify damage visual stages for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1109** — Implement and verify explosion event dedupe for vehicle. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1110** — Implement and verify vehicle stress route for vehicle. **Status:** TODO. **Evidence:** pending.
+
+### DESTRUCTION — specialist follow-up
+
+- [ ] **AET-1111** — Implement and verify collapse trigger threshold for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1112** — Implement and verify debris lifetime for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1113** — Implement and verify debris pooling for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1114** — Implement and verify chain-reaction cap for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1115** — Implement and verify civilian hazard radius for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1116** — Implement and verify navmesh obstruction fallback for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1117** — Implement and verify dust visibility budget for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1118** — Implement and verify explosion audio priority for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1119** — Implement and verify building reset policy for destruction. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1120** — Implement and verify destruction stress scene for destruction. **Status:** TODO. **Evidence:** pending.
+
+### WEATHER — specialist follow-up
+
+- [ ] **AET-1121** — Implement and verify region climate transition for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1122** — Implement and verify snowfall eligibility for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1123** — Implement and verify snow accumulation cap for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1124** — Implement and verify melt response for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1125** — Implement and verify rain intensity transition for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1126** — Implement and verify fog visibility cap for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1127** — Implement and verify overlay particle budget for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1128** — Implement and verify wet-surface hook for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1129** — Implement and verify weather audio trigger for weather. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1130** — Implement and verify weather soak scenario for weather. **Status:** TODO. **Evidence:** pending.
+
+### AUDIO — specialist follow-up
+
+- [ ] **AET-1131** — Implement and verify voice priority for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1132** — Implement and verify SFX voice stealing for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1133** — Implement and verify music transition crossfade for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1134** — Implement and verify positional attenuation for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1135** — Implement and verify distance culling for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1136** — Implement and verify subtitle sync for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1137** — Implement and verify audio pool exhaustion for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1138** — Implement and verify pause/resume behavior for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1139** — Implement and verify volume persistence for audio. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1140** — Implement and verify audio stress mix for audio. **Status:** TODO. **Evidence:** pending.
+
+### UI — specialist follow-up
+
+- [ ] **AET-1141** — Implement and verify menu focus recovery for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1142** — Implement and verify controller disconnect prompt for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1143** — Implement and verify pause-state consistency for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1144** — Implement and verify HUD safe area for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1145** — Implement and verify subtitle overflow for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1146** — Implement and verify map cursor bounds for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1147** — Implement and verify confirmation debounce for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1148** — Implement and verify accessibility contrast for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1149** — Implement and verify localization fallback for ui. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1150** — Implement and verify UI navigation regression for ui. **Status:** TODO. **Evidence:** pending.
+
+### SAVE — specialist follow-up
+
+- [ ] **AET-1151** — Implement and verify slot selection validation for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1152** — Implement and verify interrupted write recovery for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1153** — Implement and verify checksum mismatch for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1154** — Implement and verify backup rotation for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1155** — Implement and verify schema migration for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1156** — Implement and verify full-card handling for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1157** — Implement and verify missing-card handling for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1158** — Implement and verify atomic save policy for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1159** — Implement and verify corrupted-slot isolation for save. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1160** — Implement and verify repeated save-load soak for save. **Status:** TODO. **Evidence:** pending.
+
+### COOP — specialist follow-up
+
+- [ ] **AET-1161** — Implement and verify second-pad reconnect for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1162** — Implement and verify player join timing for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1163** — Implement and verify shared camera distance cap for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1164** — Implement and verify out-of-range marker for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1165** — Implement and verify revive ownership for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1166** — Implement and verify shared mission objective for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1167** — Implement and verify duplicate loot prevention for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1168** — Implement and verify split-mode isolation for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1169** — Implement and verify player-two save policy for coop. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1170** — Implement and verify two-player stress encounter for coop. **Status:** TODO. **Evidence:** pending.
+
+### NETWORK — specialist follow-up
+
+- [ ] **AET-1171** — Implement and verify session timeout for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1172** — Implement and verify host migration policy for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1173** — Implement and verify packet sequence validation for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1174** — Implement and verify stale input rejection for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1175** — Implement and verify latency smoothing for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1176** — Implement and verify desync detection for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1177** — Implement and verify disconnect cleanup for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1178** — Implement and verify reconnect handshake for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1179** — Implement and verify authority validation for network. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1180** — Implement and verify packet-loss simulation for network. **Status:** TODO. **Evidence:** pending.
+
+### ECONOMY — specialist follow-up
+
+- [ ] **AET-1181** — Implement and verify purchase rollback for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1182** — Implement and verify insufficient-funds path for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1183** — Implement and verify duplicate transaction prevention for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1184** — Implement and verify reward overflow for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1185** — Implement and verify rent boundary for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1186** — Implement and verify price table validation for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1187** — Implement and verify property ownership persistence for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1188** — Implement and verify shop stock reset for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1189** — Implement and verify economy exploit tests for economy. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1190** — Implement and verify transaction replay for economy. **Status:** TODO. **Evidence:** pending.
+
+### PROGRESSION — specialist follow-up
+
+- [ ] **AET-1191** — Implement and verify skill prerequisite graph for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1192** — Implement and verify unlock idempotency for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1193** — Implement and verify reward claim persistence for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1194** — Implement and verify max-level boundary for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1195** — Implement and verify respec policy for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1196** — Implement and verify passive stacking rules for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1197** — Implement and verify catalog ID stability for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1198** — Implement and verify save compatibility for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1199** — Implement and verify progression exploit tests for progression. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1200** — Implement and verify balance regression for progression. **Status:** TODO. **Evidence:** pending.
+
+### LOCALIZATION — specialist follow-up
+
+- [ ] **AET-1201** — Implement and verify string key coverage for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1202** — Implement and verify fallback language for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1203** — Implement and verify unsupported glyph handling for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1204** — Implement and verify font atlas budget for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1205** — Implement and verify text clipping for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1206** — Implement and verify plural rules for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1207** — Implement and verify number formatting for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1208** — Implement and verify controller glyph mapping for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1209** — Implement and verify language save persistence for localization. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1210** — Implement and verify bilingual UI regression for localization. **Status:** TODO. **Evidence:** pending.
+
+### PERFORMANCE — specialist follow-up
+
+- [ ] **AET-1211** — Implement and verify frame-time telemetry for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1212** — Implement and verify EE memory high-water mark for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1213** — Implement and verify GS memory budget for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1214** — Implement and verify IOP audio budget for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1215** — Implement and verify allocation audit for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1216** — Implement and verify worst-case draw-call count for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1217** — Implement and verify particle saturation for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1218** — Implement and verify NPC crowd stress for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1219** — Implement and verify split-camera stress for performance. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1220** — Implement and verify target profiling report for performance. **Status:** TODO. **Evidence:** pending.
+
+### ASSET — specialist follow-up
+
+- [ ] **AET-1221** — Implement and verify model scale validation for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1222** — Implement and verify polygon budget checks for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1223** — Implement and verify texture dimension checks for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1224** — Implement and verify palette conversion for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1225** — Implement and verify animation skeleton mapping for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1226** — Implement and verify missing material fallback for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1227** — Implement and verify duplicate asset detection for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1228** — Implement and verify compression quality audit for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1229** — Implement and verify asset manifest generation for asset. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1230** — Implement and verify asset import regression for asset. **Status:** TODO. **Evidence:** pending.
+
+### QA — specialist follow-up
+
+- [ ] **AET-1231** — Implement and verify test seed reproducibility for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1232** — Implement and verify regression result archive for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1233** — Implement and verify emulator boot matrix for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1234** — Implement and verify PAL timing run for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1235** — Implement and verify NTSC timing run for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1236** — Implement and verify controller matrix for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1237** — Implement and verify memory-card matrix for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1238** — Implement and verify crash reproduction template for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1239** — Implement and verify defect severity triage for qa. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1240** — Implement and verify release-candidate smoke run for qa. **Status:** TODO. **Evidence:** pending.
+
+### RELEASE — specialist follow-up
+
+- [ ] **AET-1241** — Implement and verify version metadata validation for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1242** — Implement and verify ELF checksum manifest for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1243** — Implement and verify artifact retention check for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1244** — Implement and verify disc layout validation for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1245** — Implement and verify boot entry validation for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1246** — Implement and verify legal attribution audit for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1247** — Implement and verify build reproducibility for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1248** — Implement and verify release notes for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1249** — Implement and verify known-issues disclosure for release. **Status:** TODO. **Evidence:** pending.
+- [ ] **AET-1250** — Implement and verify final packaging verification for release. **Status:** TODO. **Evidence:** pending.
+
