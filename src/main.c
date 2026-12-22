@@ -92,13 +92,23 @@ static qword_t *draw_bitmap_text(qword_t *q, float x, float y,
         int glyph = font_index(text[n]);
         int row, col;
         if (glyph < 0) continue;
-        for (row = 0; row < 7; row++) {
-            for (col = 0; col < 5; col++) {
-                if (s_font5x7[glyph][row] & (1u << (4 - col)))
-                    q = fill_rect(q, x + (float)(n * 6 + col),
-                                  y + (float)row,
-                                  x + (float)(n * 6 + col + 1),
-                                  y + (float)(row + 1), r, g, b);
+        /* Merge vertical pixel runs into one GS rectangle per run. */
+        for (col = 0; col < 5; col++) {
+            row = 0;
+            while (row < 7) {
+                int start;
+                if (!(s_font5x7[glyph][row] & (1u << (4 - col)))) {
+                    row++;
+                    continue;
+                }
+                start = row;
+                while (row < 7 &&
+                       (s_font5x7[glyph][row] & (1u << (4 - col))))
+                    row++;
+                q = fill_rect(q, x + (float)(n * 6 + col),
+                              y + (float)start,
+                              x + (float)(n * 6 + col + 1),
+                              y + (float)row, r, g, b);
             }
         }
     }
