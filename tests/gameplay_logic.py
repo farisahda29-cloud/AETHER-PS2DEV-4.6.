@@ -625,6 +625,7 @@ int main(void) {
     save_in.vehicle_health = 73u;
     save_in.vehicle_state = 1u;
     save_in.campaign_complete = 1u;
+    save_in.mission_kill_progress = 2u;
 
     aether_regions_init(&regions);
     aether_regions_update(&regions, 20);
@@ -699,6 +700,7 @@ int main(void) {
     assert(aether_save_decode(version3_image, AETHER_SAVE_SIZE, &save_out));
     assert(save_out.vehicle_health == 100u && save_out.vehicle_state == 0u);
     assert(save_out.campaign_complete == 0u);
+    assert(save_out.mission_kill_progress == 0u);
     /* Encoder must enforce the same relationship invariants as the decoder. */
     {
         AetherRelationship *person = &save_in.relationships.people[0];
