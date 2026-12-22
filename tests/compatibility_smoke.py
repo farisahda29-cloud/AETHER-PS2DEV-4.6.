@@ -31,6 +31,7 @@ checks = {
     "PS2SDK libraries linked": all(x in make for x in ("-lgraph", "-lpad", "-lkernel", "-ldma")),
     "video module is built": "src/video.o" in make and "src/video.c" in make,
     "bounded vehicle damage is compiled and integrated": "src/vehicle_damage.o" in make and "aether_vehicle_damage_apply" in main and "aether_vehicle_damage_update" in main,
+    "vehicle condition persists in v6 memory-card saves": "AETHER_SAVE_VERSION 6u" in read("src/save.h") and "out[152] = d->vehicle_health" in read("src/save.c") and "data.vehicle_state = g_vehicle_damage.state" in main,
     "memory card reader falls back to backup save": "read_slot(port, MC_SAVE_BACKUP" in read("src/mc_save.c") and "MC_SAVE_BACKUP \"/AETHER.BAK\"" in read("src/mc_save.c"),
     "AETHER avatar catalogue is compiled": "src/avatar_catalog.o" in make and "AETHER_AVATAR_COSTUME_COUNT 8u" in read("src/avatar_catalog.h"),
     "AETHER avatar selector is integrated": "g_avatar_active" in main and "AETHER_BTN_TRIANGLE" in main,
