@@ -8,9 +8,10 @@
 #define AETHER_BTN_UP    0x0010
 #define AETHER_BTN_CROSS 0x4000
 #define AETHER_BTN_R1    0x0800
+#define AETHER_BTN_L1    0x0400
 typedef struct { float x, y, z; } AetherVec3;
 typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; } AetherBuilding;
-typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; } AetherPlayer;
+typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; } AetherPlayer;
 typedef struct { AetherVec3 position; AetherVec3 target; float fov; } AetherCamera;
 typedef struct {
     AetherPlayer player;
