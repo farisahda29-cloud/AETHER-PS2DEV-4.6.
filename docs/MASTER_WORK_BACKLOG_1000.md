@@ -1,6 +1,7 @@
 # AETHER Prototype 1 — Master Development Work Backlog
 
-> **1,250 engineering work items.** These entries represent development work, not game catalog content. Every item starts as `TODO`; listing it does not mean it has been implemented or tested.
+> **Target: 228,125 engineering work items.** This is the long-term engineering-work target, not a claim that all tasks are already defined or completed.
+> **Currently registered: 1,250 detailed engineering work items.** These entries represent development work, not game catalog content. Every item starts as `TODO`; listing it does not mean it has been implemented or tested.
 
 ## Status definitions
 - `TODO` — not yet verified.
@@ -11,7 +12,7 @@
 ## Definition of done
 Each item needs a concrete output, integration with dependent systems, relevant positive and negative tests, regression coverage where applicable, bounded resource behavior, and recorded evidence. Performance tasks need measurements. PS2 hardware tasks need real-console evidence; a host build or emulator result alone is not hardware proof. Never label the project bug-free; track reproducible defects and rerun tests after fixes.
 
-## Work items — 1,250 total
+## Work items — 1,250 currently registered (of 228,125 target)
 
 ### BOOT & PLATFORM
 
