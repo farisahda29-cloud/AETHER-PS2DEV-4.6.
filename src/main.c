@@ -12,6 +12,7 @@
 #include <gs_psm.h>
 #include "world.h"
 #include "input.h"
+#include "xian_model.h"
 
 static AetherWorld g_world;
 static framebuffer_t g_frame;
@@ -31,6 +32,111 @@ static qword_t *fill_rect(qword_t *q, float x0, float y0, float x1, float y1,
     rect.v1.x = x1; rect.v1.y = y1; rect.v1.z = 0x000000;
     set_color(&rect.color, r, g, b);
     return draw_rect_filled(q, 0, &rect);
+}
+
+static void emit_vertex(qword_t **q, float x, float y, u32 rgba)
+{
+    xyz_t v;
+    v.x = (u16)ftoi4(2048.0f + x - 320.0f);
+    v.y = (u16)ftoi4(2048.0f + y - 224.0f);
+    v.z = 0x00800000;
+    (*q)->dw[0] = rgba;
+    (*q)->dw[1] = v.xyz;
+    (*q)++;
+}
+
+static void emit_triangle(qword_t **q, float x0, float y0,
+                          float x1, float y1, float x2, float y2,
+                          u32 rgba)
+{
+    emit_vertex(q, x0, y0, rgba);
+    emit_vertex(q, x1, y1, rgba);
+    emit_vertex(q, x2, y2, rgba);
+}
+
+static void emit_segment(qword_t **q, float x0, float y0,
+                         float x1, float y1, float width, u32 rgba)
+{
+    float dx = x1 - x0;
+    float dy = y1 - y0;
+    float denom = (dx < 0.0f ? -dx : dx) + (dy < 0.0f ? -dy : dy);
+    float ox = 0.0f;
+    float oy = width;
+    float ax, ay, bx, by;
+    if (denom > 0.001f) {
+        ox = (-dy / denom) * width;
+        oy = ( dx / denom) * width;
+    }
+    ax = x0 + ox; ay = y0 + oy;
+    bx = x0 - ox; by = y0 - oy;
+    emit_triangle(q, ax, ay, bx, by, x1 + ox, y1 + oy, rgba);
+    emit_triangle(q, bx, by, x1 - ox, y1 - oy, x1 + ox, y1 + oy, rgba);
+}
+
+static void draw_xian(qword_t **q, const AetherWorld *world)
+{
+    AetherXianPose pose;
+    prim_t prim;
+    color_t base;
+    float cx = 320.0f + world->player.position.x * 9.0f;
+    float ground = 420.0f;
+    float ls, rs, arm, attack;
+    u32 coat = 0xFF171C20;
+    u32 dark = 0xFF0B0E12;
+    u32 skin = 0xFFB78B73;
+    u32 red = 0xFF8E2935;
+    aether_xian_pose(world, &pose);
+    ls = pose.leg_swing;
+    rs = -pose.leg_swing;
+    arm = pose.arm_swing;
+    attack = pose.attack_extension;
+
+    prim.type = PRIM_TRIANGLE;
+    prim.shading = PRIM_SHADE_FLAT;
+    prim.mapping = DRAW_DISABLE;
+    prim.fogging = DRAW_DISABLE;
+    prim.blending = DRAW_DISABLE;
+    prim.antialiasing = DRAW_ENABLE;
+    prim.mapping_type = PRIM_MAP_ST;
+    prim.colorfix = PRIM_UNFIXED;
+    set_color(&base, 255, 255, 255);
+    *q = draw_prim_start(*q, 0, &prim, &base);
+
+    /* Legs: hips, knees and boots, animated by the walk/run cycle. */
+    emit_segment(q, cx - 5, ground - 88, cx - 7 + ls * 24, ground - 43, 6, coat);
+    emit_segment(q, cx - 7 + ls * 24, ground - 43, cx - 12 + ls * 38, ground - 5, 5, dark);
+    emit_segment(q, cx + 5, ground - 88, cx + 7 + rs * 24, ground - 43, 6, coat);
+    emit_segment(q, cx + 7 + rs * 24, ground - 43, cx + 12 + rs * 38, ground - 5, 5, dark);
+
+    /* Torso, pelvis and shoulder silhouette. */
+    emit_segment(q, cx, ground - 119, cx, ground - 76, 15, coat);
+    emit_segment(q, cx - 13, ground - 113, cx + 13, ground - 113, 7, dark);
+    emit_segment(q, cx - 8, ground - 78, cx + 8, ground - 78, 9, dark);
+
+    /* Arms: right arm extends during the attack state. */
+    emit_segment(q, cx - 13, ground - 112, cx - 22 - arm * 25,
+                 ground - 86, 5, coat);
+    emit_segment(q, cx - 22 - arm * 25, ground - 86,
+                 cx - 24 - arm * 35, ground - 63, 4, skin);
+    emit_segment(q, cx + 13, ground - 112, cx + 22 + attack * 24 + arm * 20,
+                 ground - 88, 5, coat);
+    emit_segment(q, cx + 22 + attack * 24 + arm * 20, ground - 88,
+                 cx + 24 + attack * 48, ground - 67, 4, skin);
+
+    /* Head and angular hair/face planes. */
+    emit_triangle(q, cx - 9, ground - 139, cx + 9, ground - 139,
+                  cx + 8, ground - 119, skin);
+    emit_triangle(q, cx - 9, ground - 139, cx + 8, ground - 119,
+                  cx - 8, ground - 119, skin);
+    emit_triangle(q, cx - 11, ground - 139, cx, ground - 151,
+                  cx + 11, ground - 139, dark);
+    emit_triangle(q, cx - 11, ground - 139, cx - 8, ground - 132,
+                  cx - 4, ground - 139, red);
+
+    /* Shoulder accents evoke Xian's biological red-black combat design. */
+    emit_triangle(q, cx + 9, ground - 116, cx + 19, ground - 111,
+                  cx + 12, ground - 104, red);
+    *q = draw_prim_end(*q, 2, DRAW_RGBAQ_REGLIST);
 }
 
 static void init_graphics(void)
@@ -104,16 +210,8 @@ static void render_scene(void)
         q = fill_rect(q, (float)(28 + i * 112), 370,
                       (float)(82 + i * 112), 374, 178, 166, 132);
 
-    /* Xian Nan Lian - temporary gameplay-scale silhouette. */
-    {
-        int px = 320 + (int)(g_world.player.position.x * 9.0f);
-        q = fill_rect(q, (float)(px - 15), 330, (float)(px + 15), 390, 14, 18, 24);
-        q = fill_rect(q, (float)(px - 11), 313, (float)(px + 11), 337, 18, 23, 30);
-        q = fill_rect(q, (float)(px - 19), 350, (float)(px + 19), 363, 25, 31, 39);
-        q = fill_rect(q, (float)(px - 13), 387, (float)(px - 3), 421, 10, 13, 18);
-        q = fill_rect(q, (float)(px + 3), 387, (float)(px + 13), 421, 10, 13, 18);
-        q = fill_rect(q, (float)(px - 10), 319, (float)(px + 10), 322, 117, 42, 48);
-    }
+    /* Xian Nan Lian - procedural low-poly articulated character mesh. */
+    draw_xian(&q, &g_world);
 
     /* Prototype status bars: health and biomass. */
     q = fill_rect(q, 18, 30, 138, 38, 35, 39, 43);
