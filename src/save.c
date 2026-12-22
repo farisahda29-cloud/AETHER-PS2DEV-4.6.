@@ -57,6 +57,8 @@ static int valid(const AetherSaveData *d)
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
     if (d->garage_capacity == 0u) return 0;
+    if (d->vehicle_health > 100u || d->vehicle_state > 3u) return 0;
+    if ((d->vehicle_state >= 2u) != (d->vehicle_health == 0u)) return 0;
     if (d->player_x != d->player_x || d->player_y != d->player_y ||
         d->player_z != d->player_z || d->health != d->health ||
         d->biomass != d->biomass) return 0;
@@ -139,6 +141,8 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     put_u32(out + 140u, d->indonesia.discovered_mask_low);
     put_u32(out + 144u, d->indonesia.discovered_mask_high);
     put_u32(out + 148u, d->indonesia.zone_generation);
+    out[152] = d->vehicle_health;
+    out[153] = d->vehicle_state;
     put_u32(out + SAVE_CHECKSUM_OFFSET, aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
     return 1;
 }
@@ -189,7 +193,7 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
 
     {
         u16 version = get_u16(image + 4);
-        if (version == 5u) {
+        if (version == 6u || version == 5u) {
             if (image_size != AETHER_SAVE_SIZE || get_u16(image + 6) != AETHER_SAVE_SIZE ||
                 get_u32(image + SAVE_CHECKSUM_OFFSET) != aether_save_checksum(image, SAVE_CHECKSUM_OFFSET)) return 0;
         } else if ((version == 3u || version == 4u) && image_size == SAVE_V4_SIZE &&
@@ -234,6 +238,16 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         d.indonesia.discovered_mask_low=get_u32(image+140u);
         d.indonesia.discovered_mask_high=get_u32(image+144u);
         d.indonesia.zone_generation=get_u32(image+148u);
+        if (get_u16(image + 4) >= 6u) {
+            d.vehicle_health = image[152];
+            d.vehicle_state = image[153];
+        } else {
+            d.vehicle_health = 100u;
+            d.vehicle_state = 0u;
+        }
+    } else {
+        d.vehicle_health = 100u;
+        d.vehicle_state = 0u;
     }
     {
         u32 i;
