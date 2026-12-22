@@ -109,6 +109,9 @@ int main(void) {
     assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 2u, 0u));
     assert(appearance.body_build == 4u && salon_wallet == 0u);
     assert(!aether_appearance_set_hair_color(&appearance, 99u));
+    aether_coop_camera_init(&camera, (AetherCoopCameraMode)99);
+    assert(camera.mode == AETHER_COOP_CAMERA_AUTO);
+    assert(camera.layout == AETHER_COOP_LAYOUT_SHARED);
     aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
     assert(aether_coop_camera_update(&camera, 0, 0, 10, 0) == AETHER_COOP_LAYOUT_SHARED);
     assert(aether_coop_camera_update(&camera, 0, 0, 18, 0) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
