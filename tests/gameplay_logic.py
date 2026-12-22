@@ -580,10 +580,10 @@ int main(void) {
             assert(province != 0);
             assert(province->id == province_i);
             assert(province->region < AETHER_ID_REGION_COUNT);
-            assert(province->province != 0 && province->province[0] != '\\0');
-            assert(province->capital != 0 && province->capital[0] != '\\0');
+            assert(province->province != 0 && province->province[0] != '\0');
+            assert(province->capital != 0 && province->capital[0] != '\0');
             assert(province->signature_location != 0 &&
-                   province->signature_location[0] != '\\0');
+                   province->signature_location[0] != '\0');
         }
         assert(aether_indonesia_province(AETHER_ID_PROVINCE_COUNT) == 0);
         assert(aether_indonesia_province(AETHER_ID_NO_PROVINCE) == 0);
