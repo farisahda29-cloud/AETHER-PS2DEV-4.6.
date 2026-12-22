@@ -27,20 +27,23 @@ static const AetherSkillDef s_skills[AETHER_SKILL_COUNT] = {
 };
 void aether_skills_init(AetherSkillState *s)
 {
+ if(!s)return;
  s->total_kills=0; s->skill_points=0; s->unlocked_mask=1u;
 }
 void aether_skills_update(AetherSkillState *s,u32 kills)
 {
- u32 earned=kills/5u, spent=0, i;
+ u32 earned=kills/5u, spent=0, available, i;
+ if(!s)return;
  s->total_kills=kills;
  for(i=0;i<AETHER_SKILL_COUNT;i++) if(s->unlocked_mask&(1u<<i)) spent+=s_skills[i].cost;
- if(earned>spent) s->skill_points=(u16)(earned-spent);
- else s->skill_points=0;
+ available=earned>spent?earned-spent:0u;
+ /* Skill points are stored in u16; saturate instead of wrapping at high kill counts. */
+ s->skill_points=(u16)(available>0xFFFFu?0xFFFFu:available);
 }
 int aether_skills_unlock(AetherSkillState *s,u8 id)
 {
  const AetherSkillDef *d;
- if(id>=AETHER_SKILL_COUNT) return 0;
+ if(!s||id>=AETHER_SKILL_COUNT) return 0;
  d=&s_skills[id];
  if(s->unlocked_mask&(1u<<id)) return 1;
  if(s->total_kills<d->required_kills || s->skill_points<d->cost) return 0;
