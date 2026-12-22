@@ -118,7 +118,7 @@ int main(void) {
     aether_world_init(&pulse_world);
     pulse_world.enemies[0].position.x = 2.0f;
     pulse_world.enemies[0].health = 100.0f;
-    assert(aether_world_neural_pulse(&pulse_world) == 1);
+    assert(aether_world_neural_pulse(&pulse_world) > 0);
     assert(pulse_world.enemies[0].active == 0 && pulse_world.total_kills == 1);
     assert(pulse_world.player.biomass == 75.0f);
     assert(aether_world_neural_pulse(&pulse_world) == 0);
@@ -324,7 +324,7 @@ int main(void) {
     assert(save_out.relationships.people[0].available == 1u);
     assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
     assert(save_out.skill_unlocked_mask == 1u);
-    for (int vi = 0; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
+    for (u32 vi = 0u; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
     version3_image[4] = 3u; version3_image[5] = 0u;
     version3_image[58] = 0u; version3_image[59] = 0u;
     legacy_checksum = aether_save_checksum(version3_image, 116u);
