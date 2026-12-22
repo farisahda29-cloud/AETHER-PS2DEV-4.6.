@@ -27,8 +27,11 @@
 #include "avatar_catalog.h"
 #include "economy.h"
 #include "indonesia.h"
+#include "effects.h"
 
 static AetherWorld g_world;
+static AetherEffects g_effects;
+static u32 g_effect_kill_snapshot;
 static AetherStory g_story;
 static AetherSkillState g_skills;
 static AetherRegionState g_regions;
@@ -1022,6 +1025,21 @@ static void render_scene(void)
     q = g_packet->data;
     q = draw_clear(q, 0, 0, 0, 640, 448, 8, 13, 21);
     draw_city_3d(&q);
+    for (i = 0; i < (int)AETHER_EFFECT_CAPACITY; ++i) {
+        const AetherEffect *effect = aether_effects_get(&g_effects, (u32)i);
+        AetherScreenPoint ep;
+        float half;
+        if (!effect || !effect->active) continue;
+        ep = project_city_vertex(effect->x, effect->y, effect->z);
+        if (!ep.valid) continue;
+        half = effect->size * 1.4f;
+        if (effect->type == AETHER_EFFECT_FLASH)
+            q = fill_rect(q, ep.x-half, ep.y-half, ep.x+half, ep.y+half, 255, 190, 105);
+        else if (effect->type == AETHER_EFFECT_SMOKE)
+            q = fill_rect(q, ep.x-half, ep.y-half, ep.x+half, ep.y+half, 105, 115, 125);
+        else
+            q = fill_rect(q, ep.x-half, ep.y-half, ep.x+half, ep.y+half, 190, 105, 75);
+    }
     if(g_world.swinging) {
         AetherScreenPoint p0=project_city_vertex(g_world.player.position.x,g_world.player.position.y+1.0f,g_world.player.position.z);
         AetherScreenPoint p1=project_city_vertex(g_world.player.position.x*0.67f+g_world.swing_anchor.x*0.33f,g_world.player.position.y*0.67f+g_world.swing_anchor.y*0.33f-0.7f,g_world.player.position.z*0.67f+g_world.swing_anchor.z*0.33f);
@@ -1176,6 +1194,8 @@ int main(int argc, char *argv[])
     (void)argc;
     (void)argv;
     aether_world_init(&g_world);
+    aether_effects_init(&g_effects);
+    g_effect_kill_snapshot = 0u;
     aether_story_init(&g_story);
     aether_skills_init(&g_skills);
     aether_regions_init(&g_regions);
@@ -1194,6 +1214,7 @@ int main(int argc, char *argv[])
 ");
     g_memory_card_ready = (u8)aether_mc_save_init();
     if (g_memory_card_ready) load_campaign_from_card();
+    g_effect_kill_snapshot = g_world.total_kills;
 
     printf("AETHER Prototype 1 - GS scene initialized.\\n");
     printf("Xian Nan Lian / original urban block.\\n");
@@ -1279,6 +1300,15 @@ int main(int argc, char *argv[])
         } else {
             g_coop.enabled = 0;
         }
+        if (g_world.total_kills > g_effect_kill_snapshot) {
+            u32 new_kills = g_world.total_kills - g_effect_kill_snapshot;
+            while (new_kills-- > 0u)
+                aether_effects_burst(&g_effects, g_world.player.position.x,
+                                     g_world.player.position.y + 0.7f,
+                                     g_world.player.position.z);
+            g_effect_kill_snapshot = g_world.total_kills;
+        }
+        aether_effects_update(&g_effects, g_video_delta);
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
         if (g_story.mission_changed) save_campaign_to_card();
         aether_skills_update(&g_skills, g_world.total_kills);

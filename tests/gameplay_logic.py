@@ -30,9 +30,13 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "content_catalog.h"
 #include "economy.h"
 #include "indonesia.h"
+#include "effects.h"
 
 int main(void) {
     AetherWorld w;
+    AetherEffects effects;
+    u32 effect_i;
+    volatile float effect_zero = 0.0f;
     AetherWorld pulse_world;
     AetherWorld skill_world;
     AetherStory story;
@@ -56,6 +60,23 @@ int main(void) {
     u8 legacy_image[64];
     u8 version3_image[AETHER_SAVE_SIZE];
     u32 legacy_checksum;
+    aether_effects_init(&effects);
+    assert(aether_effects_active_count(&effects) == 0u);
+    aether_effects_burst(&effects, 0.0f, 1.0f, 0.0f);
+    assert(aether_effects_active_count(&effects) == 10u);
+    aether_effects_update(&effects, 0.05f);
+    for (effect_i = 0u; effect_i < 200u; ++effect_i)
+        (void)aether_effects_spawn(&effects, AETHER_EFFECT_DEBRIS,
+            (float)effect_i * 3.0f, 1.0f, 20.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.5f);
+    assert(aether_effects_active_count(&effects) <= AETHER_EFFECT_CAPACITY);
+    assert(effects.dropped_visuals + effects.merged_visuals > 0u);
+    aether_effects_update(&effects, 5.0f);
+    assert(aether_effects_active_count(&effects) <= AETHER_EFFECT_CAPACITY);
+    aether_effects_update(&effects, -1.0f);
+    aether_effects_update(&effects, 0.0f / effect_zero);
+    assert(aether_effects_get(&effects, AETHER_EFFECT_CAPACITY) == 0);
+    aether_effects_init(&effects);
+    assert(aether_effects_active_count(&effects) == 0u);
     aether_relationship_init(&relationships);
     aether_relationship_init(&npc_relationships);
     aether_npc_register_all(&npc_relationships);
@@ -484,7 +505,7 @@ int main(void) {
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c", "src/effects.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
