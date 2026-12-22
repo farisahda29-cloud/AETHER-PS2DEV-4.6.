@@ -999,17 +999,23 @@ int main(int argc, char *argv[])
         /* Home salon controls: D-pad cycles style, color, skin and body. */
         if (g_home_interior && !g_commerce.menu_open) {
             if ((buttons & AETHER_BTN_LEFT) && !(g_previous_salon_buttons & AETHER_BTN_LEFT))
-                g_appearance.hair_style = (u8)((g_appearance.hair_style + AETHER_HAIR_STYLE_COUNT - 1u) % AETHER_HAIR_STYLE_COUNT);
+                (void)aether_salon_apply(&g_appearance, &g_commerce.credits, AETHER_SALON_HAIRCUT,
+                    (u8)((g_appearance.hair_style + AETHER_HAIR_STYLE_COUNT - 1u) % AETHER_HAIR_STYLE_COUNT), 0u);
             if ((buttons & AETHER_BTN_RIGHT) && !(g_previous_salon_buttons & AETHER_BTN_RIGHT))
-                g_appearance.hair_style = (u8)((g_appearance.hair_style + 1u) % AETHER_HAIR_STYLE_COUNT);
+                (void)aether_salon_apply(&g_appearance, &g_commerce.credits, AETHER_SALON_HAIRCUT,
+                    (u8)((g_appearance.hair_style + 1u) % AETHER_HAIR_STYLE_COUNT), 0u);
             if ((buttons & AETHER_BTN_UP) && !(g_previous_salon_buttons & AETHER_BTN_UP))
-                g_appearance.hair_color = (u8)((g_appearance.hair_color + 1u) % AETHER_HAIR_COLOR_COUNT);
+                (void)aether_salon_apply(&g_appearance, &g_commerce.credits, AETHER_SALON_DYE,
+                    (u8)((g_appearance.hair_color + 1u) % AETHER_HAIR_COLOR_COUNT), 0u);
             if ((buttons & AETHER_BTN_DOWN) && !(g_previous_salon_buttons & AETHER_BTN_DOWN))
-                g_appearance.skin_tone = (u8)((g_appearance.skin_tone + 1u) % 6u);
+                (void)aether_salon_apply(&g_appearance, &g_commerce.credits, AETHER_SALON_SKIN,
+                    (u8)((g_appearance.skin_tone + 1u) % 6u), 0u);
             if ((buttons & AETHER_BTN_L1) && !(g_previous_salon_buttons & AETHER_BTN_L1))
-                g_appearance.body_build = (u8)((g_appearance.body_build + 1u) % AETHER_BODY_BUILD_COUNT);
+                (void)aether_salon_apply(&g_appearance, &g_commerce.credits, AETHER_SALON_BODY,
+                    (u8)((g_appearance.body_build + 1u) % AETHER_BODY_BUILD_COUNT), 0u);
             if ((buttons & AETHER_BTN_R1) && !(g_previous_salon_buttons & AETHER_BTN_R1))
-                g_appearance.face_shape = (u8)((g_appearance.face_shape + 1u) % AETHER_FACE_SHAPE_COUNT);
+                (void)aether_salon_apply(&g_appearance, &g_commerce.credits, AETHER_SALON_FACE,
+                    (u8)((g_appearance.face_shape + 1u) % AETHER_FACE_SHAPE_COUNT), g_appearance.face_detail);
         }
         g_previous_salon_buttons = buttons;
         {
