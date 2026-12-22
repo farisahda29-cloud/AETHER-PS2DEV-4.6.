@@ -116,7 +116,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
         }
     }
     if(w->swinging && (buttons&(AETHER_BTN_R1|AETHER_BTN_R2))!=(AETHER_BTN_R1|AETHER_BTN_R2)) {
-        w->swinging=0; w->player.velocity.x*=1.15f; w->player.velocity.z*=1.15f; w->player.velocity.y+=1.8f;
+        w->swinging=0; w->player.jumping=1; w->player.gliding=0; w->player.velocity.x*=1.15f; w->player.velocity.z*=1.15f; w->player.velocity.y+=1.8f;
     }
     if (pressed & AETHER_BTN_L2) {
         if (w->dash_cooldown <= 0.0f && w->player.biomass >= 3.0f) {
