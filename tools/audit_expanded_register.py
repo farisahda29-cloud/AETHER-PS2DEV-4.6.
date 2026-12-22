@@ -23,7 +23,7 @@ for shard in manifest.get("shards", []):
             except Exception as exc:
                 errors.append(f"{path.name}:{n}: invalid JSON: {exc}")
                 continue
-            required = ("id","workstream","focus_area","engineering_layer","deliverable","phase","scenario","title","acceptance","verification","status","evidence")
+            required = ("id","workstream","focus_area","engineering_layer","deliverable","phase","scenario","title","acceptance","acceptance_metric","verification","status","evidence")
             if any(k not in item for k in required):
                 errors.append(f"{path.name}:{n}: required field missing")
                 continue
@@ -38,6 +38,8 @@ for shard in manifest.get("shards", []):
                 errors.append("new item not initialized TODO: " + item["id"])
             if not all(isinstance(item[k], str) and item[k].strip() for k in ("title","acceptance","verification")):
                 errors.append("empty task definition: " + item["id"])
+            if not isinstance(item["acceptance_metric"], dict) or not item["acceptance_metric"]:
+                errors.append("missing measurable acceptance metric: " + item["id"])
             if not item["id"].startswith("AETX-"):
                 errors.append("invalid generated ID: " + item["id"])
             count += 1
