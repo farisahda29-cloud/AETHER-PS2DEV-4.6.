@@ -19,6 +19,7 @@
 #include "language.h"
 #include "commerce.h"
 #include "video.h"
+#include "mc_save.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -35,6 +36,7 @@ static float g_vehicle_z = 3.5f;
 static float g_home_return_x;
 static float g_home_return_z;
 static u16 g_previous_interaction_buttons;
+static u8 g_memory_card_ready;
 #define AETHER_STARTER_CAR_X 2.0f
 #define AETHER_STARTER_CAR_Z 3.5f
 static const float s_home_door_x[AETHER_HOME_COUNT] =
@@ -695,6 +697,56 @@ static qword_t *draw_home_interior(qword_t *q)
     return q;
 }
 
+
+static void save_campaign_to_card(void)
+{
+    AetherSaveData data;
+    if (!g_memory_card_ready) return;
+    data.mission_index = g_story.mission_index;
+    data.total_kills = g_world.total_kills;
+    data.credits = g_commerce.credits;
+    data.clothing_owned = g_commerce.clothing_owned;
+    data.vehicles_owned = g_commerce.vehicles_owned;
+    data.homes_owned = g_commerce.homes_owned;
+    data.equipped_clothing = g_commerce.equipped_clothing;
+    data.selected_vehicle = g_commerce.selected_vehicle;
+    data.current_home = g_commerce.current_home;
+    data.garage_capacity = g_commerce.garage_capacity;
+    data.player_x = g_world.player.position.x;
+    data.player_y = g_world.player.position.y;
+    data.player_z = g_world.player.position.z;
+    data.health = g_world.player.health;
+    data.biomass = g_world.player.biomass;
+    (void)aether_mc_save_write(&data);
+}
+
+static void load_campaign_from_card(void)
+{
+    AetherSaveData data;
+    if (!g_memory_card_ready || !aether_mc_save_read(&data)) return;
+    if (data.mission_index >= AETHER_STORY_MISSION_COUNT) return;
+    g_story.mission_index = data.mission_index;
+    g_story.mission_start_kills = data.total_kills;
+    g_story.confirmed_kills = data.total_kills;
+    g_story.campaign_complete = 0;
+    g_story.mission_changed = 1;
+    g_world.total_kills = data.total_kills;
+    g_world.player.position.x = data.player_x;
+    g_world.player.position.y = data.player_y;
+    g_world.player.position.z = data.player_z;
+    g_world.player.health = data.health;
+    g_world.player.biomass = data.biomass;
+    g_commerce.credits = data.credits;
+    g_commerce.clothing_owned = data.clothing_owned;
+    g_commerce.vehicles_owned = data.vehicles_owned;
+    g_commerce.homes_owned = data.homes_owned;
+    g_commerce.equipped_clothing = data.equipped_clothing;
+    g_commerce.selected_vehicle = data.selected_vehicle;
+    g_commerce.current_home = data.current_home;
+    g_commerce.garage_capacity = data.garage_capacity;
+    g_commerce.last_rewarded_kill = data.total_kills;
+}
+
 static void render_scene(void)
 {
     qword_t *q;
@@ -844,6 +896,8 @@ int main(int argc, char *argv[])
     aether_regions_init(&g_regions);
     aether_language_init(&g_language);
     aether_commerce_init(&g_commerce);
+    g_memory_card_ready = (u8)aether_mc_save_init();
+    if (g_memory_card_ready) load_campaign_from_card();
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
@@ -875,6 +929,7 @@ int main(int argc, char *argv[])
             }
         }
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
+        if (g_story.mission_changed) save_campaign_to_card();
         aether_skills_update(&g_skills, g_world.total_kills);
         aether_regions_update(&g_regions, g_story.mission_index);
         aether_commerce_update_rewards(&g_commerce, g_world.total_kills);
