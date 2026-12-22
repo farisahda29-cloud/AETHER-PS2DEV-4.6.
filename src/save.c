@@ -58,6 +58,7 @@ static int valid(const AetherSaveData *d)
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
     if (d->garage_capacity == 0u) return 0;
     if (d->vehicle_health > 100u || d->vehicle_state > 3u || d->campaign_complete > 1u) return 0;
+    if (d->mission_kill_progress > 5u || d->mission_kill_progress > d->total_kills) return 0;
     if ((d->vehicle_state >= 2u) != (d->vehicle_health == 0u)) return 0;
     if (d->player_x != d->player_x || d->player_y != d->player_y ||
         d->player_z != d->player_z || d->health != d->health ||
@@ -144,7 +145,7 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     out[152] = d->vehicle_health;
     out[153] = d->vehicle_state;
     out[154] = d->campaign_complete;
-    out[155] = 0u;
+    out[155] = d->mission_kill_progress;
     put_u32(out + SAVE_CHECKSUM_OFFSET, aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
     return 1;
 }
@@ -185,6 +186,7 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         d.appearance.face_detail = image[57];
         d.avatar_active = 0u; d.avatar_costume = 0u; d.skill_unlocked_mask = 1u;
         d.campaign_complete = 0u;
+        d.mission_kill_progress = 0u;
         aether_economy_init(&d.economy);
         aether_indonesia_init(&d.indonesia);
         aether_relationship_init(&d.relationships);
@@ -246,10 +248,12 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
             d.vehicle_health = image[152];
             d.vehicle_state = image[153];
             d.campaign_complete = image[154];
+            d.mission_kill_progress = image[155];
         } else {
             d.vehicle_health = 100u;
             d.vehicle_state = 0u;
             d.campaign_complete = 0u;
+            d.mission_kill_progress = 0u;
         }
     } else {
         d.vehicle_health = 100u;
