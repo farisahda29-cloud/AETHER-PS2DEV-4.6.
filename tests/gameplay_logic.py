@@ -336,6 +336,29 @@ int main(void) {
         assert(aether_coop_camera_update(&camera, camera_nan, 0, 10000, -10000) ==
                AETHER_COOP_LAYOUT_SHARED);
     }
+    /* Direct camera API also bounds infinities and repairs corrupt policy state. */
+    {
+        volatile float zero = 0.0f;
+        float infinity = 1.0f / zero;
+        aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
+        assert(aether_coop_camera_update(&camera, infinity, 0.0f,
+                                         -infinity, 0.0f) ==
+               AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+        camera.split_distance = -1.0f;
+        camera.merge_distance = 999.0f;
+        camera.layout = (AetherCoopCameraLayout)99;
+        assert(aether_coop_camera_update(&camera, 0.0f, 0.0f,
+                                         1.0f, 1.0f) ==
+               AETHER_COOP_LAYOUT_SHARED);
+        assert(camera.split_distance == 18.0f);
+        assert(camera.merge_distance == 13.0f);
+        assert(camera.layout == AETHER_COOP_LAYOUT_SHARED);
+        camera.mode = (AetherCoopCameraMode)99;
+        assert(aether_coop_camera_update(&camera, 0.0f, 0.0f,
+                                         20.0f, 0.0f) ==
+               AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+        assert(camera.mode == AETHER_COOP_CAMERA_AUTO);
+    }
 
     aether_coop_session_init(&coop);
     assert(coop.player2.attack_timer == 0.0f);
