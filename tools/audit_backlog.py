@@ -13,10 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 BACKLOG = ROOT / "docs" / "MASTER_WORK_BACKLOG_1000.md"
 text = BACKLOG.read_text(encoding="utf-8")
 
-header = re.search(r">\s*\*\*([\d,]+)\s+engineering work items\.?\*\*", text)
-if not header:
-    raise SystemExit("ERROR: declared engineering work-item total not found")
+header = re.search(r">\s*\*\*Currently registered:\s*([\d,]+)\s+detailed engineering work items\.?\*\*", text)
+target = re.search(r">\s*\*\*Target:\s*([\d,]+)\s+engineering work items\.?\*\*", text)
+if not header or not target:
+    raise SystemExit("ERROR: registered total or engineering target not found")
 declared_total = int(header.group(1).replace(",", ""))
+target_total = int(target.group(1).replace(",", ""))
 
 pattern = re.compile(
     r"^\s*-\s+\[[ xX]\]\s+\*\*AET-(\d{4})\*\*.*?"
@@ -30,6 +32,8 @@ counts = Counter(status for _, status in entries)
 errors = []
 if len(ids) != declared_total:
     errors.append(f"declared total {declared_total} != parsed entries {len(ids)}")
+if target_total < declared_total:
+    errors.append(f"target total {target_total} is below registered entries {declared_total}")
 if len(ids) != len(set(ids)):
     errors.append("duplicate AET IDs found")
 if ids:
@@ -41,7 +45,8 @@ if ids:
 else:
     errors.append("no AET entries found")
 
-print(f"Backlog register: {len(ids)} entries (declared {declared_total})")
+print(f"Backlog register: {len(ids)} detailed entries (declared {declared_total})")
+print(f"Long-term engineering target: {target_total} (remaining to define: {max(0, target_total - len(ids))})")
 print("Status labels: " + ", ".join(
     f"{status}={counts.get(status, 0)}"
     for status in ("TODO", "IN PROGRESS", "BLOCKED", "DONE")
