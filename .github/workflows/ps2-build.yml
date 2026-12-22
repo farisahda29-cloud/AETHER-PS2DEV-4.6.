@@ -53,6 +53,26 @@ jobs:
           set -euo pipefail
           python3 tools/audit_backlog.py
 
+      - name: Generate all 228,125 engineering work items
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/generate_work_register.py
+
+      - name: Audit all generated work items
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/audit_expanded_register.py
+
+      - name: Upload complete 228,125-item engineering register
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-228125-engineering-register
+          path: build/work-register/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Run host gameplay regression tests
         shell: bash
         run: |
