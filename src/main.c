@@ -215,6 +215,10 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     rs = -pose.leg_swing;
     arm = pose.arm_swing;
     attack = pose.attack_extension;
+    /* Distinct low-cost silhouettes for jump, mantle and DNA-swing poses. */
+    if (world->player.jumping) { ls = 0.78f; rs = -0.78f; arm = 0.82f; }
+    if (world->player.parkour || world->player.climbing) { ls = 0.30f; rs = -0.30f; arm = 1.0f; }
+    if (world->swinging) { ls = 0.92f; rs = -0.92f; arm = 1.15f; }
     if (apex > 0.0f) { coat = 0xFF10151D; dark = 0xFF05080D; red = 0xFFD72D4A; }
 
     prim.type = PRIM_TRIANGLE;
