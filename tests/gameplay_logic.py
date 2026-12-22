@@ -101,6 +101,25 @@ int main(void) {
     aether_relationship_init(&relationships);
     aether_relationship_init(&npc_relationships);
     aether_npc_register_all(&npc_relationships);
+    aether_npc_world_init();
+    {
+        const AetherNpcProfile *before = aether_npc_profile(0u);
+        float start_x = before->x, start_z = before->z;
+        volatile float npc_zero_dt = 0.0f;
+        aether_npc_world_update(0.1f);
+        assert(aether_npc_profile(0u)->x != start_x || aether_npc_profile(0u)->z != start_z);
+        assert(aether_npc_profile(0u)->x >= -AETHER_NPC_QUERY_LIMIT &&
+               aether_npc_profile(0u)->x <= AETHER_NPC_QUERY_LIMIT);
+        assert(aether_npc_profile(0u)->z >= -AETHER_NPC_QUERY_LIMIT &&
+               aether_npc_profile(0u)->z <= AETHER_NPC_QUERY_LIMIT);
+        start_x = aether_npc_profile(0u)->x;
+        start_z = aether_npc_profile(0u)->z;
+        aether_npc_world_update(-0.1f);
+        aether_npc_world_update(npc_zero_dt / npc_zero_dt);
+        aether_npc_world_update(2.0f);
+        assert(aether_npc_profile(0u)->x == start_x &&
+               aether_npc_profile(0u)->z == start_z);
+    }
     assert(aether_npc_nearest(-10.0f, -10.0f) == 0u);
     assert(aether_npc_nearest(0.0f, 0.0f) == AETHER_NPC_NONE);
     /* Invalid world coordinates must never select an arbitrary NPC. */
