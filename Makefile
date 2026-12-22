@@ -1,18 +1,21 @@
 EE_BIN = aether.elf
-EE_OBJS = src/main.o src/world.o
+EE_OBJS = src/main.o src/world.o src/input.o
 EE_CC = mips64r5900el-ps2-elf-gcc
 EE_CFLAGS += -D_EE -O2 -G0 -Wall
 EE_LDFLAGS += -Wl,-zmax-page-size=128
-EE_LIBS = -ldraw -lgraph -lpacket -ldma -lkernel -lc
+EE_LIBS = -ldraw -lgraph -lpacket -ldma -lpad -lkernel -lc
 
 all: $(EE_BIN)
 
-PS2SDK_INCLUDES = -Isrc -I$(PS2SDK)/ee/include -I$(PS2SDK)/ee/kernel/include -I$(PS2SDK)/ee/graph/include -I$(PS2SDK)/ee/draw/include -I$(PS2SDK)/ee/dma/include -I$(PS2SDK)/ee/packet/include -I$(PS2SDK)/ee/math/include -I$(PS2SDK)/ee/math3d/include -I$(PS2SDK)/ee/libcglue/include -I$(PS2SDK)/common/include
+PS2SDK_INCLUDES = -Isrc -I$(PS2SDK)/ee/rpc/pad/include -I$(PS2SDK)/ee/include -I$(PS2SDK)/ee/kernel/include -I$(PS2SDK)/ee/graph/include -I$(PS2SDK)/ee/draw/include -I$(PS2SDK)/ee/dma/include -I$(PS2SDK)/ee/packet/include -I$(PS2SDK)/ee/math/include -I$(PS2SDK)/ee/math3d/include -I$(PS2SDK)/ee/libcglue/include -I$(PS2SDK)/common/include
 
 src/main.o: src/main.c src/world.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 src/world.o: src/world.c src/world.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
+src/input.o: src/input.c src/input.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 $(EE_BIN): $(EE_OBJS)
