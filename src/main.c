@@ -80,7 +80,8 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     color_t base;
     float cx = 320.0f + world->player.position.x * 9.0f;
     float ground = 420.0f;
-    float ls, rs, arm, attack;
+    float ls, rs, arm, attack, apex;
+    apex = world->player.apex_mode ? 1.0f : 0.0f;
     u32 coat = 0xFF171C20;
     u32 dark = 0xFF0B0E12;
     u32 skin = 0xFFB78B73;
@@ -90,6 +91,7 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     rs = -pose.leg_swing;
     arm = pose.arm_swing;
     attack = pose.attack_extension;
+    if (apex > 0.0f) { coat = 0xFF10151D; dark = 0xFF05080D; red = 0xFFD72D4A; }
 
     prim.type = PRIM_TRIANGLE;
     prim.shading = PRIM_SHADE_FLAT;
@@ -181,6 +183,30 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     emit_triangle(q, cx + 9 + rs * 38, ground - 5,
                   cx + 15 + rs * 38, ground - 5,
                   cx + 4 + rs * 38, ground - 13, 0xFF161B22);
+
+    /* Apex transformation: crown horns, expanded back mantle and bio-wings. */
+    if (apex > 0.0f) {
+        emit_triangle(q, cx - 8, ground - 146, cx - 17, ground - 163,
+                      cx - 3, ground - 153, 0xFF252D38);
+        emit_triangle(q, cx + 8, ground - 146, cx + 17, ground - 163,
+                      cx + 3, ground - 153, 0xFF252D38);
+        emit_triangle(q, cx - 15, ground - 113, cx - 43, ground - 124,
+                      cx - 34, ground - 91, 0xFF161D28);
+        emit_triangle(q, cx - 34, ground - 91, cx - 43, ground - 124,
+                      cx - 49, ground - 62, 0xFF252D38);
+        emit_triangle(q, cx + 15, ground - 113, cx + 43, ground - 124,
+                      cx + 34, ground - 91, 0xFF161D28);
+        emit_triangle(q, cx + 34, ground - 91, cx + 43, ground - 124,
+                      cx + 49, ground - 62, 0xFF252D38);
+        emit_triangle(q, cx - 5, ground - 118, cx, ground - 128,
+                      cx + 5, ground - 118, 0xFFD72D4A);
+        emit_triangle(q, cx - 5, ground - 118, cx + 5, ground - 118,
+                      cx, ground - 105, 0xFFFF6976);
+        emit_segment(q, cx - 18, ground - 102, cx - 34, ground - 70,
+                     3, 0xFFB72B43);
+        emit_segment(q, cx + 18, ground - 102, cx + 34, ground - 70,
+                     3, 0xFFB72B43);
+    }
 
     /* Small bio-energy vents on shoulder and mantle edges. */
     emit_triangle(q, cx + 18, ground - 112, cx + 24, ground - 108,
@@ -277,6 +303,10 @@ static void render_scene(void)
                       170, 48, 55);
         q = fill_rect(q, (float)(ax + 26), 334, (float)(ax + 50), 340,
                       220, 105, 80);
+    }
+    if (g_world.player.apex_mode) {
+        q = fill_rect(q, 500, 28, 622, 34, 45, 15, 27);
+        q = fill_rect(q, 502, 30, 618, 32, 220, 45, 66);
     }
     /* Minimal HUD identity mark. */
     q = fill_rect(q, 18, 18, 210, 20, 142, 44, 54);
