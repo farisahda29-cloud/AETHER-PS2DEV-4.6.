@@ -28,9 +28,12 @@
 #include "economy.h"
 #include "indonesia.h"
 #include "effects.h"
+#include "vehicle_damage.h"
 
 static AetherWorld g_world;
 static AetherEffects g_effects;
+static AetherVehicleDamage g_vehicle_damage;
+static u8 g_vehicle_explosion_emitted;
 static u32 g_effect_kill_snapshot;
 static AetherStory g_story;
 static AetherSkillState g_skills;
@@ -765,7 +768,8 @@ static int update_world_interaction(u16 buttons)
             g_world.player.position.y = 0.0f;
             consumed_r3 = 1;
         } else if (aether_near_vehicle() &&
-                   g_commerce.selected_vehicle != AETHER_NO_SELECTION) {
+                   g_commerce.selected_vehicle != AETHER_NO_SELECTION &&
+                   aether_vehicle_can_drive(&g_vehicle_damage)) {
             g_vehicle_mode = 1;
             consumed_r3 = 1;
         } else if (aether_near_home() &&
@@ -790,18 +794,39 @@ static void update_vehicle_driving(u16 buttons, float dt)
         aether_commerce_vehicle(g_commerce.selected_vehicle);
     float dx = 0.0f, dz = 0.0f;
     float speed = vehicle ? vehicle->speed * 8.0f : 8.0f;
+    float next_x, next_z;
+    int impact = 0;
+    if (g_vehicle_damage.state == AETHER_VEHICLE_EXPLODED) {
+        g_vehicle_mode = 0u;
+        g_world.player.position.x = g_vehicle_x + 1.4f;
+        g_world.player.position.y = 0.0f;
+        g_world.player.position.z = g_vehicle_z;
+        g_world.player.velocity.x = g_world.player.velocity.z = 0.0f;
+        return;
+    }
+    if (!aether_vehicle_can_drive(&g_vehicle_damage)) {
+        g_world.player.velocity.x = g_world.player.velocity.z = 0.0f;
+        return;
+    }
+    if (g_vehicle_damage.state == AETHER_VEHICLE_DAMAGED) speed *= 0.72f;
     if (buttons & AETHER_BTN_LEFT) dx -= 1.0f;
     if (buttons & AETHER_BTN_RIGHT) dx += 1.0f;
     if (buttons & AETHER_BTN_UP) dz -= 1.0f;
     if (buttons & AETHER_BTN_DOWN) dz += 1.0f;
     if (buttons & AETHER_BTN_R1) speed *= 1.35f;
     if (dx != 0.0f && dz != 0.0f) { dx *= 0.7071f; dz *= 0.7071f; }
-    g_vehicle_x += dx * speed * dt;
-    g_vehicle_z += dz * speed * dt;
-    if (g_vehicle_x < -22.0f) g_vehicle_x = -22.0f;
-    if (g_vehicle_x >  22.0f) g_vehicle_x =  22.0f;
-    if (g_vehicle_z < -22.0f) g_vehicle_z = -22.0f;
-    if (g_vehicle_z >  22.0f) g_vehicle_z =  22.0f;
+    next_x = g_vehicle_x + dx * speed * dt;
+    next_z = g_vehicle_z + dz * speed * dt;
+    if (next_x < -22.0f || next_x > 22.0f ||
+        next_z < -22.0f || next_z > 22.0f) impact = 1;
+    if (next_x < -22.0f) next_x = -22.0f;
+    if (next_x >  22.0f) next_x =  22.0f;
+    if (next_z < -22.0f) next_z = -22.0f;
+    if (next_z >  22.0f) next_z =  22.0f;
+    g_vehicle_x = next_x;
+    g_vehicle_z = next_z;
+    if (impact)
+        (void)aether_vehicle_damage_apply(&g_vehicle_damage, speed * 2.5f);
     g_world.player.position.x = g_vehicle_x;
     g_world.player.position.y = 0.0f;
     g_world.player.position.z = g_vehicle_z;
@@ -1200,6 +1225,8 @@ int main(int argc, char *argv[])
     (void)argv;
     aether_world_init(&g_world);
     aether_effects_init(&g_effects);
+    aether_vehicle_damage_init(&g_vehicle_damage);
+    g_vehicle_explosion_emitted = 0u;
     g_effect_kill_snapshot = 0u;
     aether_story_init(&g_story);
     aether_skills_init(&g_skills);
@@ -1279,7 +1306,14 @@ int main(int argc, char *argv[])
         }
         g_previous_salon_buttons = buttons;
         {
-            int npc_consumed = update_npc_interaction(buttons);
+            int vehicle_exploded = aether_vehicle_damage_update(
+                &g_vehicle_damage, g_video_delta);
+            int npc_consumed;
+            if (vehicle_exploded && !g_vehicle_explosion_emitted) {
+                aether_effects_burst(&g_effects, g_vehicle_x, 0.6f, g_vehicle_z);
+                g_vehicle_explosion_emitted = 1u;
+            }
+            npc_consumed = update_npc_interaction(buttons);
             int interaction_consumed = update_world_interaction(buttons);
             if (g_commerce.menu_open) {
                 aether_world_update(&g_world, g_video_delta, 0);

@@ -1,5 +1,5 @@
 EE_BIN = aether.elf
-EE_OBJS = src/main.o src/world.o src/input.o src/xian_model.o src/story.o src/skills.o src/regions.o src/language.o src/commerce.o src/video.o src/save.o src/mc_save.o src/coop_camera.o src/coop_session.o src/appearance.o src/relationship.o src/npc_world.o src/avatar_catalog.o src/content_catalog.o src/economy.o src/indonesia.o src/effects.o
+EE_OBJS = src/main.o src/world.o src/input.o src/xian_model.o src/story.o src/skills.o src/regions.o src/language.o src/commerce.o src/video.o src/save.o src/mc_save.o src/coop_camera.o src/coop_session.o src/appearance.o src/relationship.o src/npc_world.o src/avatar_catalog.o src/content_catalog.o src/economy.o src/indonesia.o src/effects.o src/vehicle_damage.o
 EE_CC = mips64r5900el-ps2-elf-gcc
 EE_CFLAGS += -D_EE -O2 -G0 -Wall
 EE_LDFLAGS += -Wl,-zmax-page-size=128
@@ -79,4 +79,7 @@ src/indonesia.o: src/indonesia.c src/indonesia.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 src/effects.o: src/effects.c src/effects.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
+src/vehicle_damage.o: src/vehicle_damage.c src/vehicle_damage.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@

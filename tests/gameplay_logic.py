@@ -31,10 +31,12 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "economy.h"
 #include "indonesia.h"
 #include "effects.h"
+#include "vehicle_damage.h"
 
 int main(void) {
     AetherWorld w;
     AetherEffects effects;
+    AetherVehicleDamage vehicle_damage;
     u32 effect_i;
     volatile float effect_zero = 0.0f;
     AetherWorld pulse_world;
@@ -60,6 +62,25 @@ int main(void) {
     u8 legacy_image[64];
     u8 version3_image[AETHER_SAVE_SIZE];
     u32 legacy_checksum;
+    aether_vehicle_damage_init(&vehicle_damage);
+    assert(vehicle_damage.health == 100.0f);
+    assert(aether_vehicle_can_drive(&vehicle_damage));
+    assert(aether_vehicle_damage_apply(&vehicle_damage, 30.0f));
+    assert(vehicle_damage.health == 70.0f && vehicle_damage.state == AETHER_VEHICLE_DAMAGED);
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 20.0f)); /* impact cooldown */
+    for (int vd = 0; vd < 8; ++vd) (void)aether_vehicle_damage_update(&vehicle_damage, 0.1f);
+    assert(aether_vehicle_damage_apply(&vehicle_damage, 200.0f));
+    assert(vehicle_damage.health == 0.0f && vehicle_damage.state == AETHER_VEHICLE_DISABLED);
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    for (int vd = 0; vd < 9; ++vd) assert(!aether_vehicle_damage_update(&vehicle_damage, 1.0f));
+    assert(aether_vehicle_damage_update(&vehicle_damage, 1.0f));
+    assert(vehicle_damage.state == AETHER_VEHICLE_EXPLODED);
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    aether_vehicle_damage_reset(&vehicle_damage);
+    assert(vehicle_damage.state == AETHER_VEHICLE_INTACT && aether_vehicle_can_drive(&vehicle_damage));
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, -1.0f));
+    assert(!aether_vehicle_damage_apply(0, 10.0f));
+    assert(!aether_vehicle_damage_update(0, 0.1f));
     aether_effects_init(&effects);
     assert(aether_effects_active_count(&effects) == 0u);
     aether_effects_burst(&effects, 0.0f, 1.0f, 0.0f);
@@ -544,7 +565,7 @@ int main(void) {
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c", "src/effects.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c", "src/effects.c", "src/vehicle_damage.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
