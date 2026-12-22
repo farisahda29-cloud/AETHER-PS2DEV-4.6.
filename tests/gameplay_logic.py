@@ -798,6 +798,9 @@ int main(void) {
     assert(aether_content_count(AETHER_CONTENT_ENEMY) == 30u);
     assert(aether_content_count(AETHER_CONTENT_SKILL) == 24u);
     assert(aether_content_count(AETHER_CONTENT_REWARD) == 32u);
+    assert(aether_content_count(AETHER_CONTENT_WORLD_EVENT) == 48u);
+    assert(aether_content_get(AETHER_CONTENT_WORLD_EVENT, 47u)->id == 47u);
+    assert(aether_content_get(AETHER_CONTENT_WORLD_EVENT, 48u) == 0);
     assert(aether_content_get(AETHER_CONTENT_CHARACTER, 1u)->name[0] == 'A');
     assert(aether_content_get(AETHER_CONTENT_COSTUME, 35u)->name[0] == 'A');
     assert(aether_content_get(AETHER_CONTENT_ACTIVITY, 49u)->name[0] == 'E');
