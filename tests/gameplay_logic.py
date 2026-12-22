@@ -29,6 +29,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "npc_world.h"
 #include "content_catalog.h"
 #include "economy.h"
+#include "indonesia.h"
 
 int main(void) {
     AetherWorld w;
@@ -37,6 +38,7 @@ int main(void) {
     AetherStory story;
     AetherCommerce shop;
     AetherEconomy economy;
+    AetherIndonesiaState indonesia;
     u32 economy_wallet = 60000u;
     AetherSkillState skills;
     AetherRegionState regions;
@@ -300,6 +302,18 @@ int main(void) {
     assert(skills.unlocked_mask & (1u << 23));
     assert(!aether_skills_unlock(&skills, 24u));
 
+    aether_indonesia_init(&indonesia);
+    assert(aether_indonesia_province_count() == 38u);
+    assert(aether_indonesia_region_name(AETHER_ID_PAPUA) != 0);
+    assert(aether_indonesia_province(14u)->capital[0] == 'S');
+    assert(aether_indonesia_find("Jawa Timur")->id == 14u);
+    assert(aether_indonesia_enter(&indonesia, 14u));
+    assert(aether_indonesia_enter(&indonesia, 32u));
+    assert(aether_indonesia_is_discovered(&indonesia, 14u));
+    assert(aether_indonesia_discovered_count(&indonesia) == 2u);
+    assert(indonesia.zone_generation == 2u);
+    assert(!aether_indonesia_enter(&indonesia, 38u));
+
     aether_regions_init(&regions);
     aether_regions_update(&regions, 20);
     assert(regions.current_region == 2 && regions.region_changed);
@@ -400,7 +414,7 @@ int main(void) {
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
