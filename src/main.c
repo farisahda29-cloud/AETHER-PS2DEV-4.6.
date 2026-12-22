@@ -1169,11 +1169,15 @@ static void render_scene(void)
     for (i = 0; i < (int)AETHER_EFFECT_CAPACITY; ++i) {
         const AetherEffect *effect = aether_effects_get(&g_effects, (u32)i);
         AetherScreenPoint ep;
+        AetherEffectLod lod;
         float half;
-        if (!effect || !effect->active) continue;
+        lod = aether_effects_lod(effect, g_world.player.position.x,
+                                 g_world.player.position.y,
+                                 g_world.player.position.z);
+        if (lod == AETHER_EFFECT_LOD_CULLED) continue;
         ep = project_city_vertex(effect->x, effect->y, effect->z);
         if (!ep.valid) continue;
-        half = effect->size * 1.4f;
+        half = effect->size * (lod == AETHER_EFFECT_LOD_FULL ? 1.4f : 0.75f);
         if (effect->type == AETHER_EFFECT_FLASH)
             q = fill_rect(q, ep.x-half, ep.y-half, ep.x+half, ep.y+half, 255, 190, 105);
         else if (effect->type == AETHER_EFFECT_SMOKE)
