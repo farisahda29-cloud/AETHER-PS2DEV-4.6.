@@ -30,6 +30,24 @@ The campaign logic is still a milestone scaffold: each step checks a kill thresh
 - SELECT: switch the visible Indonesian / English mission title and briefing in the HUD.
 - L3: open/close the Aether City Market.
 
+## Multiplayer direction (planned; single-player remains primary)
+
+AETHER is designed as a complete single-player-first experience. Multiplayer is optional and must never be required to finish the campaign or unlock its main story.
+
+Planned modes:
+- **Solo Campaign:** the full story, open-world progression, properties, vehicles, skills, and bosses are playable alone.
+- **Co-op:** optional partner sessions for selected co-op missions, boss hunts, and free-roam activities. The host's campaign remains authoritative; co-op rewards are separated from story-critical progression.
+- **PvP:** opt-in combat arenas and challenge events using balanced ability loadouts. PvP never invades or interrupts a solo campaign.
+- **Private Sessions:** invite-only sessions for friends, vehicle races, traversal challenges, and cooperative activities.
+
+PS2 technical staging:
+1. Keep the single-player build as the always-available baseline.
+2. Prototype two-controller local play first, with a dedicated split-screen performance profile and reduced per-player world/enemy budgets.
+3. Treat network co-op/PvP as a separate optional module. Use a transport abstraction so the game can run offline when no supported network adapter or server is available.
+4. Validate the network stack and adapters per hardware family; PS2 Slim Ethernet and compatible Fat network adapters are not universal proof of every third-party adapter's compatibility.
+
+No multiplayer networking, matchmaking, split-screen rendering, or online server is implemented in the current executable yet. These are design targets, not present features. The PS2 hardware budget makes two-player rendering and synchronized open-world simulation a substantial optimization task.
+
 ## Video and rendering
 
 The executable detects the PS2 ROM region and initializes the standard interlaced NTSC or PAL output path. This is not physical cable detection and does not guarantee every third-party converter or television. Progressive output is not forced.
