@@ -102,7 +102,20 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     out[56] = d->appearance.body_build;
     out[57] = d->appearance.face_detail;
     out[58] = 0u; out[59] = 0u;
-    {\n        u32 i;\n        for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {\n            const AetherRelationship *p = &d->relationships.people[i];\n            u32 o = 60u + i * 6u;\n            if (p->available && (p->age < 18u || p->affinity > 100u || p->stage > AETHER_RELATIONSHIP_PARTNER)) return 0;\n            out[o] = p->age; out[o+1u] = p->available; out[o+2u] = p->affinity;\n            out[o+3u] = p->stage; out[o+4u] = p->dates_completed; out[o+5u] = p->consent_given;\n        }\n    }\n    put_u16(out + 108u, d->relationships.public_reputation);\n    put_u16(out + 110u, d->relationships.dates_completed);\n    out[112] = out[113] = out[114] = out[115] = 0u;\n    put_u32(out + SAVE_CHECKSUM_OFFSET,
+    {
+        u32 i;
+        for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {
+            const AetherRelationship *p = &d->relationships.people[i];
+            u32 o = 60u + i * 6u;
+            if (p->available && (p->age < 18u || p->affinity > 100u || p->stage > AETHER_RELATIONSHIP_PARTNER)) return 0;
+            out[o] = p->age; out[o+1u] = p->available; out[o+2u] = p->affinity;
+            out[o+3u] = p->stage; out[o+4u] = p->dates_completed; out[o+5u] = p->consent_given;
+        }
+    }
+    put_u16(out + 108u, d->relationships.public_reputation);
+    put_u16(out + 110u, d->relationships.dates_completed);
+    out[112] = out[113] = out[114] = out[115] = 0u;
+    put_u32(out + SAVE_CHECKSUM_OFFSET,
             aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
     return 1;
 }
@@ -138,7 +151,21 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
     d.appearance.skin_tone = image[55];
     d.appearance.body_build = image[56];
     d.appearance.face_detail = image[57];
-    {\n        u32 i;\n        aether_relationship_init(&d.relationships);\n        for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {\n            AetherRelationship *p = &d.relationships.people[i];\n            u32 o = 60u + i * 6u;\n            p->age = image[o]; p->available = image[o+1u]; p->affinity = image[o+2u];\n            p->stage = image[o+3u]; p->dates_completed = image[o+4u]; p->consent_given = image[o+5u];\n            if (p->available > 1u || p->consent_given > 1u || p->affinity > 100u ||\n                p->stage > AETHER_RELATIONSHIP_PARTNER || (p->available && p->age < 18u)) return 0;\n        }\n        d.relationships.public_reputation = get_u16(image + 108u);\n        d.relationships.dates_completed = get_u16(image + 110u);\n    }\n    if (!valid(&d)) return 0;
+    {
+        u32 i;
+        aether_relationship_init(&d.relationships);
+        for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {
+            AetherRelationship *p = &d.relationships.people[i];
+            u32 o = 60u + i * 6u;
+            p->age = image[o]; p->available = image[o+1u]; p->affinity = image[o+2u];
+            p->stage = image[o+3u]; p->dates_completed = image[o+4u]; p->consent_given = image[o+5u];
+            if (p->available > 1u || p->consent_given > 1u || p->affinity > 100u ||
+                p->stage > AETHER_RELATIONSHIP_PARTNER || (p->available && p->age < 18u)) return 0;
+        }
+        d.relationships.public_reputation = get_u16(image + 108u);
+        d.relationships.dates_completed = get_u16(image + 110u);
+    }
+    if (!valid(&d)) return 0;
     *out = d;
     return 1;
 }
