@@ -170,9 +170,7 @@ void aether_coop_session_update(AetherCoopSession *session,
         /* Fast distance estimate avoids a libm dependency on the EE. */
         session->separation = major + minor * 0.41421356f;
     }
-    /* Locked SHARED mode: camera never transitions to split screen. */
-    aether_coop_camera_set_mode(&session->camera_policy,
-                                AETHER_COOP_CAMERA_SHARED);
+    /* Respect the selected AUTO, SHARED, or SPLIT camera policy. */
     (void)aether_coop_camera_update(&session->camera_policy,
                                     player1_x, player1_z,
                                     session->player2.position.x,
