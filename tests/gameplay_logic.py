@@ -36,6 +36,7 @@ int main(void) {
     AetherWorld w;
     AetherEffects effects;
     u32 effect_i;
+    volatile float effect_zero = 0.0f;
     AetherWorld pulse_world;
     AetherWorld skill_world;
     AetherStory story;
@@ -72,7 +73,7 @@ int main(void) {
     aether_effects_update(&effects, 5.0f);
     assert(aether_effects_active_count(&effects) <= AETHER_EFFECT_CAPACITY);
     aether_effects_update(&effects, -1.0f);
-    aether_effects_update(&effects, 0.0f / 0.0f);
+    aether_effects_update(&effects, 0.0f / effect_zero);
     assert(aether_effects_get(&effects, AETHER_EFFECT_CAPACITY) == 0);
     aether_effects_init(&effects);
     assert(aether_effects_active_count(&effects) == 0u);
