@@ -103,7 +103,22 @@ int main(void) {
     aether_npc_register_all(&npc_relationships);
     assert(aether_npc_nearest(-10.0f, -10.0f) == 0u);
     assert(aether_npc_nearest(0.0f, 0.0f) == AETHER_NPC_NONE);
+    /* Invalid world coordinates must never select an arbitrary NPC. */
+    {
+        volatile float npc_zero = 0.0f;
+        float npc_nan = npc_zero / npc_zero;
+        float npc_inf = 1.0f / npc_zero;
+        assert(aether_npc_nearest(npc_nan, -10.0f) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(-10.0f, npc_nan) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(npc_inf, 0.0f) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(0.0f, -npc_inf) == AETHER_NPC_NONE);
+    }
     assert(aether_npc_profile(0u) != 0);
+    assert(aether_npc_profile(AETHER_NPC_COUNT) == 0);
+    assert(!aether_npc_apply_action(&npc_relationships, AETHER_NPC_COUNT,
+                                    AETHER_NPC_ACTION_KIND, &npc_wallet));
+    assert(!aether_npc_apply_action(&npc_relationships, 0u,
+                                    (AetherNpcAction)99, &npc_wallet));
     assert(aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_KIND, &npc_wallet));
     for (int ni = 0; ni < 10; ++ni)
         assert(aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_KIND, &npc_wallet));
