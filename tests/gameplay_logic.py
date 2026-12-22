@@ -52,7 +52,7 @@ int main(void) {
     assert(aether_commerce_buy_clothing(&shop, 1));
     assert(shop.credits == 6800 && aether_commerce_equip_clothing(&shop, 1));
     assert(!aether_commerce_buy_home(&shop, 0));
-    aether_commerce_update_rewards(&shop, 10);
+    aether_commerce_update_rewards(&shop, 50);
     assert(shop.credits == 8000);
     assert(aether_commerce_buy_home(&shop, 0));
     assert(shop.current_home == 0 && shop.garage_capacity == 2);
