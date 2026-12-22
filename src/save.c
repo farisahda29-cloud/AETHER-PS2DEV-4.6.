@@ -2,7 +2,9 @@
 #include "world.h"
 
 #define SAVE_HEADER_SIZE 8u
-#define SAVE_CHECKSUM_OFFSET 116u
+#define SAVE_V4_SIZE 120u
+#define SAVE_V4_CHECKSUM_OFFSET 116u
+#define SAVE_CHECKSUM_OFFSET 156u
 #define SAVE_MAGIC_0 'A'
 #define SAVE_MAGIC_1 'E'
 #define SAVE_MAGIC_2 'T'
@@ -49,6 +51,9 @@ static int valid(const AetherSaveData *d)
     if (d->equipped_clothing >= 16u) return 0;
     if (d->avatar_active > 1u || d->avatar_costume >= 8u) return 0;
     if (d->skill_unlocked_mask & 0xFF000000u) return 0;
+    { u8 i; for (i=0u;i<AETHER_CITY_ASSET_COUNT;i++) if (d->economy.level[i] > AETHER_CITY_MAX_LEVEL) return 0; }
+    if (d->indonesia.current_province != AETHER_ID_NO_PROVINCE && d->indonesia.current_province >= AETHER_ID_PROVINCE_COUNT) return 0;
+    if (d->indonesia.discovered_mask_high & 0xFFFFFFF0u) return 0;
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
     if (d->garage_capacity == 0u) return 0;
@@ -121,8 +126,16 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     out[113] = (u8)((d->skill_unlocked_mask >> 8) & 0xFFu);
     out[114] = (u8)((d->skill_unlocked_mask >> 16) & 0xFFu);
     out[115] = 0u;
-    put_u32(out + SAVE_CHECKSUM_OFFSET,
-            aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
+    { u8 i; for (i=0u;i<AETHER_CITY_ASSET_COUNT;i++) out[116u+i]=d->economy.level[i]; }
+    put_u32(out + 124u, d->economy.bank_balance);
+    put_u32(out + 128u, d->economy.daily_income);
+    put_u32(out + 132u, d->economy.day);
+    out[136] = d->indonesia.current_province;
+    out[137] = 0u; out[138] = 0u; out[139] = 0u;
+    put_u32(out + 140u, d->indonesia.discovered_mask_low);
+    put_u32(out + 144u, d->indonesia.discovered_mask_high);
+    put_u32(out + 148u, d->indonesia.zone_generation);
+    put_u32(out + SAVE_CHECKSUM_OFFSET, aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
     return 1;
 }
 
@@ -168,11 +181,16 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         return 1;
     }
 
-    if (image_size != AETHER_SAVE_SIZE ||
-        (get_u16(image + 4) != 3u && get_u16(image + 4) != AETHER_SAVE_VERSION) ||
-        get_u16(image + 6) != AETHER_SAVE_SIZE) return 0;
-    if (get_u32(image + SAVE_CHECKSUM_OFFSET) !=
-        aether_save_checksum(image, SAVE_CHECKSUM_OFFSET)) return 0;
+    {
+        u16 version = get_u16(image + 4);
+        if (version == 5u) {
+            if (image_size != AETHER_SAVE_SIZE || get_u16(image + 6) != AETHER_SAVE_SIZE ||
+                get_u32(image + SAVE_CHECKSUM_OFFSET) != aether_save_checksum(image, SAVE_CHECKSUM_OFFSET)) return 0;
+        } else if ((version == 3u || version == 4u) && image_size == SAVE_V4_SIZE &&
+                   get_u16(image + 6) == SAVE_V4_SIZE) {
+            if (get_u32(image + SAVE_V4_CHECKSUM_OFFSET) != aether_save_checksum(image, SAVE_V4_CHECKSUM_OFFSET)) return 0;
+        } else return 0;
+    }
     d.mission_index = get_u32(image + 8);
     d.total_kills = get_u32(image + 12);
     d.credits = get_u32(image + 16);
@@ -198,6 +216,19 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         d.avatar_active = image[58]; d.avatar_costume = image[59];
         d.skill_unlocked_mask = (u32)image[112] | ((u32)image[113] << 8) | ((u32)image[114] << 16);
     } else { d.avatar_active = 0u; d.avatar_costume = 0u; d.skill_unlocked_mask = 1u; }
+    aether_economy_init(&d.economy);
+    aether_indonesia_init(&d.indonesia);
+    if (get_u16(image + 4) >= 5u) {
+        u8 i;
+        for (i=0u;i<AETHER_CITY_ASSET_COUNT;i++) d.economy.level[i]=image[116u+i];
+        d.economy.bank_balance=get_u32(image+124u);
+        d.economy.daily_income=get_u32(image+128u);
+        d.economy.day=get_u32(image+132u);
+        d.indonesia.current_province=image[136];
+        d.indonesia.discovered_mask_low=get_u32(image+140u);
+        d.indonesia.discovered_mask_high=get_u32(image+144u);
+        d.indonesia.zone_generation=get_u32(image+148u);
+    }
     {
         u32 i;
         aether_relationship_init(&d.relationships);
