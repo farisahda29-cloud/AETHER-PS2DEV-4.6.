@@ -41,7 +41,7 @@ static const AetherIndonesiaProvince s_provinces[AETHER_ID_PROVINCE_COUNT] = {
 {37,6,"Papua Barat Daya","Sorong","Raja Ampat",735,280}
 };
 static const char *s_regions[AETHER_ID_REGION_COUNT]={"Sumatra","Java","Kalimantan","Sulawesi","Bali and Nusa Tenggara","Maluku","Papua"};
-void aether_indonesia_init(AetherIndonesiaState *s){if(!s)return;s->current_province=AETHER_ID_NO_PROVINCE;s->discovered_mask=0u;s->zone_generation=0u;}
+void aether_indonesia_init(AetherIndonesiaState *s){if(!s)return;s->current_province=AETHER_ID_NO_PROVINCE;s->discovered_mask_low=0u;s->discovered_mask_high=0u;s->zone_generation=0u;}
 u32 aether_indonesia_province_count(void){return AETHER_ID_PROVINCE_COUNT;}
 const AetherIndonesiaProvince *aether_indonesia_province(u8 id){return id<AETHER_ID_PROVINCE_COUNT?&s_provinces[id]:0;}
 const AetherIndonesiaProvince *aether_indonesia_find(const char *name){u8 i;if(!name||!name[0])return 0;for(i=0;i<AETHER_ID_PROVINCE_COUNT;i++)if(strcmp(name,s_provinces[i].province)==0)return &s_provinces[i];return 0;}
