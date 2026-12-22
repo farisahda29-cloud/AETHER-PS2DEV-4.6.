@@ -35,6 +35,7 @@ typedef struct {
     u8 vehicle_health;
     u8 vehicle_state;
     u8 campaign_complete;
+    u8 mission_kill_progress;
 } AetherSaveData;
 
 /* Fixed-size, versioned save image. No pointers or compiler-dependent structs
