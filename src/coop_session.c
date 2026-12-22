@@ -31,16 +31,20 @@ void aether_coop_session_init(AetherCoopSession *session)
     session->separation = 2.5f;
     session->enabled = 0;
     session->out_of_range = 0;
+    session->previous_buttons = 0;
 }
 
 void aether_coop_session_update(AetherCoopSession *session,
-                                AetherCamera *camera,
+                                AetherWorld *world,
                                 float player1_x, float player1_z,
                                 u16 buttons, float dt)
 {
     float dx = 0.0f, dz = 0.0f, speed, mid_x, mid_z;
     float zoom;
-    if (!session || !camera) return;
+    u16 pressed;
+    int i;
+    if (!session || !world) return;
+    pressed = (u16)(buttons & (u16)(~session->previous_buttons));
 
     session->enabled = 1;
     if (buttons & AETHER_BTN_LEFT) dx -= 1.0f;
@@ -61,6 +65,74 @@ void aether_coop_session_update(AetherCoopSession *session,
         session->player2.position.z + dz * speed * dt);
     if (dx != 0.0f || dz != 0.0f) session->player2.yaw = dx;
 
+    /* Player 2 shares campaign enemies and kill rewards with Player 1. */
+    if (pressed & AETHER_BTN_CROSS) {
+        session->player2.attacking = 1;
+        session->player2.attack_timer = 0.22f;
+        for (i = 0; i < AETHER_ENEMY_COUNT; ++i) {
+            float ex, ez;
+            if (!world->enemies[i].active) continue;
+            ex = world->enemies[i].position.x - session->player2.position.x;
+            ez = world->enemies[i].position.z - session->player2.position.z;
+            if (ex * ex + ez * ez < 4.0f) {
+                world->enemies[i].health -= 35.0f;
+                if (world->enemies[i].health <= 0.0f) {
+                    world->enemies[i].active = 0;
+                    world->total_kills++;
+                }
+            }
+        }
+    }
+    if (pressed & AETHER_BTN_TRIANGLE && session->player2.biomass >= 5.0f) {
+        session->player2.biomass -= 5.0f;
+        for (i = 0; i < AETHER_ENEMY_COUNT; ++i) {
+            float ex, ez;
+            if (!world->enemies[i].active) continue;
+            ex = world->enemies[i].position.x - session->player2.position.x;
+            ez = world->enemies[i].position.z - session->player2.position.z;
+            if (ex * ex + ez * ez < 36.0f) {
+                world->enemies[i].health -= 45.0f;
+                if (world->enemies[i].health <= 0.0f) {
+                    world->enemies[i].active = 0;
+                    world->total_kills++;
+                }
+            }
+        }
+    }
+    if (pressed & AETHER_BTN_CIRCLE) {
+        for (i = 0; i < AETHER_ENEMY_COUNT; ++i) {
+            float ex, ez;
+            if (!world->enemies[i].active || world->enemies[i].health > 60.0f)
+                continue;
+            ex = world->enemies[i].position.x - session->player2.position.x;
+            ez = world->enemies[i].position.z - session->player2.position.z;
+            if (ex * ex + ez * ez < 2.25f) {
+                world->enemies[i].active = 0;
+                world->total_kills++;
+                session->player2.health += 18.0f;
+                session->player2.biomass += 25.0f;
+                if (session->player2.health > 100.0f) session->player2.health = 100.0f;
+                if (session->player2.biomass > 100.0f) session->player2.biomass = 100.0f;
+                break;
+            }
+        }
+    }
+    if (pressed & AETHER_BTN_L1) {
+        if (!session->player2.apex_mode && session->player2.biomass >= 20.0f) {
+            session->player2.apex_mode = 1;
+            session->player2.biomass -= 20.0f;
+        } else if (session->player2.apex_mode) {
+            session->player2.apex_mode = 0;
+        }
+    }
+    if (session->player2.attack_timer > 0.0f) {
+        session->player2.attack_timer -= dt;
+        if (session->player2.attack_timer <= 0.0f) {
+            session->player2.attack_timer = 0.0f;
+            session->player2.attacking = 0;
+        }
+    }
+
     {
         float px = player1_x - session->player2.position.x;
         float pz = player1_z - session->player2.position.z;
@@ -80,10 +152,11 @@ void aether_coop_session_update(AetherCoopSession *session,
     mid_z = (player1_z + session->player2.position.z) * 0.5f;
     zoom = session->separation * 0.55f;
     if (zoom > 10.0f) zoom = 10.0f;
-    camera->target.x = mid_x;
-    camera->target.y = 1.2f;
-    camera->target.z = mid_z;
-    camera->position.x = mid_x;
-    camera->position.y = 4.2f;
-    camera->position.z = mid_z + 11.0f + zoom;
+    world->camera.target.x = mid_x;
+    world->camera.target.y = 1.2f;
+    world->camera.target.z = mid_z;
+    world->camera.position.x = mid_x;
+    world->camera.position.y = 4.2f;
+    world->camera.position.z = mid_z + 11.0f + zoom;
+    session->previous_buttons = buttons;
 }

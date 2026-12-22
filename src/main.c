@@ -956,7 +956,7 @@ int main(int argc, char *argv[])
         }
         if (!g_commerce.menu_open && !g_home_interior && !g_vehicle_mode &&
             aether_input_port_ready(1)) {
-            aether_coop_session_update(&g_coop, &g_world.camera,
+            aether_coop_session_update(&g_coop, &g_world,
                 g_world.player.position.x, g_world.player.position.z,
                 player2_buttons, g_video_delta);
         } else {

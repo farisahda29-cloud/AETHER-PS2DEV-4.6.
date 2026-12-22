@@ -33,8 +33,10 @@ int aether_input_init(void)
 
 int aether_input_port_ready(int port)
 {
-    if (port < 0 || port >= AETHER_PAD_PORTS) return 0;
-    return s_pad_ready[port];
+    int state;
+    if (port < 0 || port >= AETHER_PAD_PORTS || !s_pad_ready[port]) return 0;
+    state = padGetState(port, 0);
+    return state == PAD_STATE_STABLE || state == PAD_STATE_FINDCTP1;
 }
 
 u16 aether_input_read_port(int port)

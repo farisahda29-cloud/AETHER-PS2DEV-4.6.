@@ -10,11 +10,12 @@ typedef struct {
     float separation;
     u8 enabled;
     u8 out_of_range;
+    u16 previous_buttons;
 } AetherCoopSession;
 
 void aether_coop_session_init(AetherCoopSession *session);
 void aether_coop_session_update(AetherCoopSession *session,
-                                AetherCamera *camera,
+                                AetherWorld *world,
                                 float player1_x, float player1_z,
                                 u16 player2_buttons, float dt);
 
