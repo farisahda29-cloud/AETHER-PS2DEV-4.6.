@@ -941,6 +941,18 @@ static void render_scene(void)
     q = g_packet->data;
     q = draw_clear(q, 0, 0, 0, 640, 448, 8, 13, 21);
     draw_city_3d(&q);
+    if(g_world.swinging) {
+        AetherScreenPoint p0=project_city_vertex(g_world.player.position.x,g_world.player.position.y+1.0f,g_world.player.position.z);
+        AetherScreenPoint p1=project_city_vertex(g_world.player.position.x*0.67f+g_world.swing_anchor.x*0.33f,g_world.player.position.y*0.67f+g_world.swing_anchor.y*0.33f-0.7f,g_world.player.position.z*0.67f+g_world.swing_anchor.z*0.33f);
+        AetherScreenPoint p2=project_city_vertex(g_world.player.position.x*0.33f+g_world.swing_anchor.x*0.67f,g_world.player.position.y*0.33f+g_world.swing_anchor.y*0.67f-0.7f,g_world.player.position.z*0.33f+g_world.swing_anchor.z*0.67f);
+        AetherScreenPoint p3=project_city_vertex(g_world.swing_anchor.x,g_world.swing_anchor.y,g_world.swing_anchor.z);
+        if(p0.valid&&p1.valid&&p2.valid&&p3.valid) {
+            emit_segment(&q,p0.x,p0.y,p1.x,p1.y,3,0xFF6FE8D4);
+            emit_segment(&q,p1.x,p1.y,p2.x,p2.y,2,0xFFB9FFF2);
+            emit_segment(&q,p2.x,p2.y,p3.x,p3.y,3,0xFF6FE8D4);
+            q=fill_rect(q,p3.x-3,p3.y-3,p3.x+3,p3.y+3,130,255,225);
+        }
+    }
     q = draw_city_npcs(q);
     q = draw_coop_partner(q);
     /* Every owned property has a distinct mapped entrance in the city. */

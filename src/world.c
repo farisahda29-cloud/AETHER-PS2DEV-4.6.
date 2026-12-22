@@ -39,6 +39,7 @@ void aether_world_init(AetherWorld *w)
     w->player.attacking=0;
     w->player.apex_mode=0;
     w->player.wall_running=0; w->player.gliding=0; w->player.climbing=0;
+    w->player.jumping=0; w->player.parkour=0; w->player.parkour_target_y=0.0f;
     w->camera.position.x=0; w->camera.position.y=3; w->camera.position.z=7;
     w->camera.target=w->player.position; w->camera.position.x=0.0f; w->camera.position.y=4.0f; w->camera.position.z=11.0f; w->camera.fov=60;
     for(i=0;i<AETHER_BUILDING_COUNT;i++) w->buildings[i]=s_city[i];
@@ -51,6 +52,8 @@ void aether_world_init(AetherWorld *w)
     w->combo_timer=0.0f; w->combo_count=0; w->total_kills=0; w->wave=1; w->wave_delay=0.0f;
     w->tendril_timer=0.0f; w->absorb_timer=0.0f;
     w->dash_timer=0.0f; w->dash_cooldown=0.0f;
+    w->swing_anchor.x=0.0f; w->swing_anchor.y=0.0f; w->swing_anchor.z=0.0f;
+    w->swing_length=0.0f; w->swinging=0;
     w->target_index=0; w->lock_on=0;
     w->frame=0;
     w->previous_buttons=0;
@@ -71,7 +74,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     }
     if (w->dash_cooldown > 0.0f) w->dash_cooldown -= dt;
     if (w->dash_timer > 0.0f) w->dash_timer -= dt;
-    if (pressed & AETHER_BTN_R2) {
+    if ((pressed & AETHER_BTN_R2) && !(buttons & AETHER_BTN_R1)) {
         int i, best = -1;
         float best_d2 = 100000.0f;
         for (i=0;i<AETHER_ENEMY_COUNT;i++) if (w->enemies[i].active) {
@@ -92,6 +95,28 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             if(td2<best_d2){best_d2=td2;best=i;}
         }
         if(best>=0)w->target_index=(u8)best; else w->lock_on=0;
+    }
+    if ((buttons & (AETHER_BTN_R1|AETHER_BTN_R2)) == (AETHER_BTN_R1|AETHER_BTN_R2) && !w->swinging) {
+        int bi,best=-1; float bd=576.0f;
+        for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
+            const AetherBuilding *b=&w->buildings[bi];
+            float x=b->center.x-w->player.position.x;
+            float y=b->center.y+b->half_extent.y-w->player.position.y;
+            float z=b->center.z-w->player.position.z;
+            float d2=x*x+y*y+z*z;
+            if(y>1.5f && d2<bd){bd=d2;best=bi;}
+        }
+        if(best>=0) {
+            float x,y,z,d2,len; const AetherBuilding *b=&w->buildings[best];
+            w->swing_anchor.x=b->center.x; w->swing_anchor.y=b->center.y+b->half_extent.y; w->swing_anchor.z=b->center.z;
+            x=w->player.position.x-w->swing_anchor.x; y=w->player.position.y-w->swing_anchor.y; z=w->player.position.z-w->swing_anchor.z;
+            d2=x*x+y*y+z*z; len=d2>0.0001f?d2:0.0001f;
+            {int n;for(n=0;n<5;n++)len=0.5f*(len+d2/len);}
+            w->swing_length=len; w->swinging=1; w->player.gliding=0; w->player.jumping=0; w->player.parkour=0;
+        }
+    }
+    if(w->swinging && (buttons&(AETHER_BTN_R1|AETHER_BTN_R2))!=(AETHER_BTN_R1|AETHER_BTN_R2)) {
+        w->swinging=0; w->player.velocity.x*=1.15f; w->player.velocity.z*=1.15f; w->player.velocity.y+=1.8f;
     }
     if (pressed & AETHER_BTN_L2) {
         if (w->dash_cooldown <= 0.0f && w->player.biomass >= 3.0f) {
@@ -146,19 +171,28 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
         }
     }
     if (pressed & AETHER_BTN_CROSS) {
-        int i;
-        w->player.attacking = 1;
-        w->player.attack_timer = 0.22f;
-        if (w->combo_timer > 0.0f) w->combo_count++;
-        else w->combo_count = 1;
-        if (w->combo_count > 4) w->combo_count = 4;
-        w->combo_timer = 1.15f;
-        w->player.biomass -= 2.0f;
-        if (w->player.biomass < 0.0f) w->player.biomass = 0.0f;
-        for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
-            float ex=w->enemies[i].position.x-w->player.position.x;
-            float ez=w->enemies[i].position.z-w->player.position.z;
-            if(ex*ex+ez*ez<4.0f){ w->enemies[i].health-=(w->enemies[i].is_boss ? (22.0f + (float)(w->combo_count-1)*5.0f) : (35.0f + (float)(w->combo_count-1)*9.0f)); if(w->enemies[i].health<=0.0f){w->enemies[i].active=0;w->total_kills++;} }
+        int i,near=0;
+        for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active) {
+            float x=w->enemies[i].position.x-w->player.position.x;
+            float z=w->enemies[i].position.z-w->player.position.z;
+            if(x*x+z*z<4.0f)near=1;
+        }
+        if(!near && !w->swinging && w->player.position.y<=0.05f) {
+            w->player.jumping=1; w->player.velocity.y=8.8f; w->player.gliding=0;
+        } else if(near) {
+            w->player.attacking=1; w->player.attack_timer=0.22f;
+            if(w->combo_timer>0.0f)w->combo_count++;else w->combo_count=1;
+            if(w->combo_count>4)w->combo_count=4;
+            w->combo_timer=1.15f; w->player.biomass-=2.0f;
+            if(w->player.biomass<0.0f)w->player.biomass=0.0f;
+            for(i=0;i<AETHER_ENEMY_COUNT;i++)if(w->enemies[i].active) {
+                float x=w->enemies[i].position.x-w->player.position.x;
+                float z=w->enemies[i].position.z-w->player.position.z;
+                if(x*x+z*z<4.0f) {
+                    w->enemies[i].health-=(w->enemies[i].is_boss?(22.0f+(float)(w->combo_count-1)*5.0f):(35.0f+(float)(w->combo_count-1)*9.0f));
+                    if(w->enemies[i].health<=0.0f){w->enemies[i].active=0;w->total_kills++;}
+                }
+            }
         }
     }
     if(w->tendril_timer>0.0f)w->tendril_timer-=dt;
@@ -171,51 +205,87 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             w->player.attacking = 0;
         }
     }
-    float dx=0.0f,dz=0.0f;
-    if(buttons&AETHER_BTN_LEFT) dx-=1.0f;
-    if(buttons&AETHER_BTN_RIGHT) dx+=1.0f;
-    if(buttons&AETHER_BTN_UP) dz-=1.0f;
-    if(buttons&AETHER_BTN_DOWN) dz+=1.0f;
-    w->player.velocity.x=dx*speed;
-    w->player.velocity.z=dz*speed;
-    if (w->dash_timer > 0.0f) { w->player.velocity.x *= 2.2f; w->player.velocity.z *= 2.2f; }
-    w->player.position.x+=w->player.velocity.x*dt;
-    w->player.position.z+=w->player.velocity.z*dt;
-
-    /* Traversal test lane: sprint into a district boundary to latch and climb. */
-    w->player.wall_running=0;
-    w->player.climbing=0;
-    if (w->player.sprinting && w->player.position.y < 8.0f) {
-        if ((w->player.position.x <= (-AETHER_WORLD_LIMIT + 0.5f) && dx < -0.1f) ||
-            (w->player.position.x >=  (AETHER_WORLD_LIMIT - 0.5f) && dx >  0.1f) ||
-            (w->player.position.z <= (-AETHER_WORLD_LIMIT + 0.5f) && dz < -0.1f) ||
-            (w->player.position.z >=  (AETHER_WORLD_LIMIT - 0.5f) && dz >  0.1f)) {
-            w->player.wall_running=1;
-            w->player.climbing=1;
-            w->player.gliding=0;
-            w->player.position.y += 5.2f * dt;
-            if (w->player.position.y > 8.0f) w->player.position.y=8.0f;
-            if (w->player.position.x < (-AETHER_WORLD_LIMIT + 0.5f)) w->player.position.x=(-AETHER_WORLD_LIMIT + 0.5f);
-            if (w->player.position.x >  (AETHER_WORLD_LIMIT - 0.5f)) w->player.position.x=(AETHER_WORLD_LIMIT - 0.5f);
-            if (w->player.position.z < (-AETHER_WORLD_LIMIT + 0.5f)) w->player.position.z=(-AETHER_WORLD_LIMIT + 0.5f);
-            if (w->player.position.z >  (AETHER_WORLD_LIMIT - 0.5f)) w->player.position.z=(AETHER_WORLD_LIMIT - 0.5f);
+    {
+        float dx=0.0f,dz=0.0f;
+        if(buttons&AETHER_BTN_LEFT)dx-=1.0f;
+        if(buttons&AETHER_BTN_RIGHT)dx+=1.0f;
+        if(buttons&AETHER_BTN_UP)dz-=1.0f;
+        if(buttons&AETHER_BTN_DOWN)dz+=1.0f;
+        if(dx!=0.0f&&dz!=0.0f){dx*=0.7071f;dz*=0.7071f;}
+        w->player.wall_running=0; w->player.climbing=0;
+        if(w->dash_timer>0.0f){dx*=2.2f;dz*=2.2f;}
+        if(w->swinging) {
+            float x,y,z,d2,len,radial;
+            w->player.velocity.x+=dx*5.5f*dt; w->player.velocity.z+=dz*5.5f*dt;
+            w->player.velocity.y-=9.8f*dt;
+            w->player.position.x+=w->player.velocity.x*dt;
+            w->player.position.y+=w->player.velocity.y*dt;
+            w->player.position.z+=w->player.velocity.z*dt;
+            x=w->player.position.x-w->swing_anchor.x;
+            y=w->player.position.y-w->swing_anchor.y;
+            z=w->player.position.z-w->swing_anchor.z;
+            d2=x*x+y*y+z*z; len=d2>0.0001f?d2:0.0001f;
+            {int n;for(n=0;n<5;n++)len=0.5f*(len+d2/len);}
+            if(len>0.0001f) {
+                float k=w->swing_length/len;
+                x*=k;y*=k;z*=k;
+                w->player.position.x=w->swing_anchor.x+x;
+                w->player.position.y=w->swing_anchor.y+y;
+                w->player.position.z=w->swing_anchor.z+z;
+                radial=(w->player.velocity.x*x+w->player.velocity.y*y+w->player.velocity.z*z)/(w->swing_length*w->swing_length);
+                w->player.velocity.x-=radial*x;w->player.velocity.y-=radial*y;w->player.velocity.z-=radial*z;
+            }
+        } else {
+            float tx=dx*speed,tz=dz*speed;
+            float accel=(dx!=0.0f||dz!=0.0f)?13.0f:7.0f;
+            w->player.velocity.x+=(tx-w->player.velocity.x)*accel*dt;
+            w->player.velocity.z+=(tz-w->player.velocity.z)*accel*dt;
+            w->player.position.x+=w->player.velocity.x*dt;
+            w->player.position.z+=w->player.velocity.z*dt;
+            if(w->player.jumping) {
+                w->player.position.y+=w->player.velocity.y*dt;
+                w->player.velocity.y-=19.0f*dt;
+                if(w->player.position.y<=0.0f) {
+                    w->player.position.y=0.0f;w->player.velocity.y=0.0f;
+                    w->player.jumping=0;w->player.gliding=0;
+                }
+            } else if(w->player.gliding&&w->player.position.y>0.0f) {
+                w->player.position.y-=0.65f*dt;
+                if(w->player.position.y<0.0f)w->player.position.y=0.0f;
+            } else if(w->player.position.y>0.0f) {
+                w->player.position.y-=5.5f*dt;
+                if(w->player.position.y<=0.0f){w->player.position.y=0.0f;w->player.gliding=0;}
+            }
+            /* Sprinting into a reachable facade triggers a short assisted mantle. */
+            if(w->player.sprinting&&w->player.jumping&&!w->player.parkour&&(dx!=0.0f||dz!=0.0f)) {
+                int bi;
+                for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
+                    const AetherBuilding *b=&w->buildings[bi];
+                    float roof=b->center.y+b->half_extent.y;
+                    float gap=99.0f;
+                    if(dx>0.1f&&dz==0.0f&&w->player.position.z>=b->center.z-b->half_extent.z-0.5f&&w->player.position.z<=b->center.z+b->half_extent.z+0.5f)gap=b->center.x-b->half_extent.x-w->player.position.x;
+                    if(dx< -0.1f&&dz==0.0f&&w->player.position.z>=b->center.z-b->half_extent.z-0.5f&&w->player.position.z<=b->center.z+b->half_extent.z+0.5f)gap=w->player.position.x-(b->center.x+b->half_extent.x);
+                    if(dz>0.1f&&dx==0.0f&&w->player.position.x>=b->center.x-b->half_extent.x-0.5f&&w->player.position.x<=b->center.x+b->half_extent.x+0.5f)gap=b->center.z-b->half_extent.z-w->player.position.z;
+                    if(dz< -0.1f&&dx==0.0f&&w->player.position.x>=b->center.x-b->half_extent.x-0.5f&&w->player.position.x<=b->center.x+b->half_extent.x+0.5f)gap=w->player.position.z-(b->center.z+b->half_extent.z);
+                    if(gap>=-0.5f&&gap<1.2f&&roof>w->player.position.y&&roof<=w->player.position.y+4.8f) {
+                        w->player.parkour=1;w->player.parkour_target_y=roof;w->player.velocity.y=0.0f;break;
+                    }
+                }
+            }
+            if(w->player.parkour) {
+                w->player.position.y+=7.0f*dt;w->player.climbing=1;w->player.wall_running=1;
+                if(w->player.position.y>=w->player.parkour_target_y) {
+                    w->player.position.y=w->player.parkour_target_y;w->player.parkour=0;w->player.jumping=0;
+                    w->player.velocity.y=0.0f;w->player.position.x+=dx*0.8f;w->player.position.z+=dz*0.8f;
+                }
+            }
         }
+        if(w->player.position.x< -AETHER_WORLD_LIMIT)w->player.position.x=-AETHER_WORLD_LIMIT;
+        if(w->player.position.x>AETHER_WORLD_LIMIT)w->player.position.x=AETHER_WORLD_LIMIT;
+        if(w->player.position.z< -AETHER_WORLD_LIMIT)w->player.position.z=-AETHER_WORLD_LIMIT;
+        if(w->player.position.z>AETHER_WORLD_LIMIT)w->player.position.z=AETHER_WORLD_LIMIT;
+        if(dx!=0.0f||dz!=0.0f)w->player.yaw=dx;
     }
-    if (w->player.gliding && w->player.position.y > 0.0f) {
-        w->player.position.y -= 0.65f * dt;
-        if (w->player.position.y < 0.0f) w->player.position.y=0.0f;
-    } else if (!w->player.wall_running && w->player.position.y > 0.0f) {
-        w->player.position.y -= 5.5f * dt;
-        if (w->player.position.y <= 0.0f) {
-            w->player.position.y=0.0f;
-            w->player.gliding=0;
-        }
-    }
-    if(w->player.position.x < -AETHER_WORLD_LIMIT) w->player.position.x=-AETHER_WORLD_LIMIT;
-    if(w->player.position.x >  AETHER_WORLD_LIMIT) w->player.position.x= AETHER_WORLD_LIMIT;
-    if(w->player.position.z < -AETHER_WORLD_LIMIT) w->player.position.z=-AETHER_WORLD_LIMIT;
-    if(w->player.position.z >  AETHER_WORLD_LIMIT) w->player.position.z= AETHER_WORLD_LIMIT;
-    if(dx!=0.0f || dz!=0.0f) w->player.yaw=dx;
     {
         int i;
         for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
@@ -232,7 +302,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     w->camera.target.z=w->player.position.z;
     w->camera.position.x=w->player.position.x;
     w->camera.position.y=4.2f+w->player.position.y;
-    w->camera.position.z=w->player.position.z+11.0f;
+    w->camera.position.z=w->player.position.z+(w->swinging?15.0f:11.0f);
     {
         int alive=0;
         for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active) alive++;

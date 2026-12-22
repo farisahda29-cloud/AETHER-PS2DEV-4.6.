@@ -12,14 +12,16 @@ All campaign durations are planning estimates, not measured or currently playabl
 
 ## Current playable-code status
 
-The repository currently builds a compact PS2 GS test scene. It includes basic player movement, sprint, Bio-Dash, target lock, Apex toggle, close-range and tendril attacks, absorption of weakened enemies, five active enemies, enemy archetypes, escalating waves, five-wave boss encounters with three escalating phases, combo tracking, a procedural low-poly Xian placeholder, and 50 story milestone records.
+The repository currently builds a compact PS2 GS test scene. It includes basic player movement, sprint, Bio-Dash, target lock, Apex toggle, close-range and tendril attacks, absorption of weakened enemies, five active enemies, enemy archetypes, escalating waves, five-wave boss encounters with three escalating phases, momentum-based free running, contextual jump/strike, sprint-mantle parkour, Bio-DNA rooftop swing, combo tracking, a procedural low-poly Xian placeholder, and 50 story milestone records.
 
 The campaign logic is still a milestone scaffold: each step checks a kill threshold and a target coordinate inside the small test arena. It does not yet implement 50 bespoke missions, cutscenes, branching dialogue, rescue/escort scripting, or the full story locations. A compact 5×7 bitmap HUD now displays the current localized mission title and briefing. The skills and commerce modules expose data and logic APIs but do not yet have complete in-game menus or save persistence.
 
 ## Current controller mapping
 
 - D-pad: move Xian through the expanded city test area; while driving, steer the vehicle; inside a home, explore the room. In the market, up/down selects an item and left/right changes category.
-- R1: sprint.
+- R1: sprint; hold R1+R2 together to attach Bio-DNA Swing.
+- Cross: close-range strike; when no enemy is nearby, jump. Sprint-jumps can mantle reachable rooftops.
+- Hold R1+R2: attach a DNA strand to a nearby rooftop; steer with the D-pad and release either button to launch.
 - L2: Bio-Dash.
 - R2: lock/unlock the nearest active enemy.
 - L1: toggle Apex form.
@@ -52,7 +54,7 @@ No multiplayer networking, matchmaking, split-screen rendering, or online server
 
 The executable detects the PS2 ROM region and initializes the standard interlaced NTSC or PAL output path. This is not physical cable detection and does not guarantee every third-party converter or television. Progressive output is not forced.
 
-The current renderer is a software-projected GS scene, not a production 3D open-world engine. The logical canvas is 640×448 with 16-bit color. Xian and enemy meshes are placeholders. The NTSC 60 FPS and PAL 50 FPS cadences are development targets; no sustained hardware frame-rate benchmark has been completed.
+The current renderer is a software-projected GS scene, not a production 3D open-world engine. Traversal now includes momentum-based ground movement, contextual jump/strike, assisted sprint-mantle, and a low-cost Bio-DNA swing prototype with rooftop anchor selection, pendulum constraint, steering, release impulse, and segmented GS cable. Robust building collision, full wall-run routing, dedicated animation blending, and real-hardware performance tests remain incomplete. The logical canvas is 640×448 with 16-bit color. Xian and enemy meshes are placeholders. The NTSC 60 FPS and PAL 50 FPS cadences are development targets; no sustained hardware frame-rate benchmark has been completed.
 
 ## Build and validation
 

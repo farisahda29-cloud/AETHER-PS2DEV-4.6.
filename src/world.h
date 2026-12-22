@@ -20,7 +20,7 @@
 #define AETHER_BTN_R2 0x0200
 typedef struct { float x, y, z; } AetherVec3;
 typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; } AetherBuilding;
-typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; u8 wall_running; u8 gliding; u8 climbing; } AetherPlayer;
+typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; u8 wall_running; u8 gliding; u8 climbing; u8 jumping; u8 parkour; float parkour_target_y; } AetherPlayer;
 typedef struct { AetherVec3 position; float health; float max_health; float attack_cooldown; u8 active; u8 archetype; u8 phase; u8 is_boss; } AetherEnemy;
 typedef struct { AetherVec3 position; AetherVec3 target; float fov; } AetherCamera;
 typedef struct {
@@ -34,6 +34,9 @@ typedef struct {
     float dash_cooldown;
     float combo_timer;
     float wave_delay;
+    AetherVec3 swing_anchor;
+    float swing_length;
+    u8 swinging;
     u32 combo_count;
     u32 total_kills;
     u32 wave;
