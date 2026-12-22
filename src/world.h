@@ -12,6 +12,7 @@
 #define AETHER_BTN_L1    0x0400
 #define AETHER_BTN_CIRCLE 0x2000
 #define AETHER_BTN_TRIANGLE 0x1000
+#define AETHER_BTN_L2 0x0001
 typedef struct { float x, y, z; } AetherVec3;
 typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; } AetherBuilding;
 typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; } AetherPlayer;
@@ -24,6 +25,8 @@ typedef struct {
     AetherEnemy enemies[AETHER_ENEMY_COUNT];
     float tendril_timer;
     float absorb_timer;
+    float dash_timer;
+    float dash_cooldown;
     u32 frame;
     u16 previous_buttons;
 } AetherWorld;
