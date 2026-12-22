@@ -48,12 +48,12 @@ int main(void) {
     assert(story.mission_index == 1 && story.mission_changed);
 
     aether_commerce_init(&shop);
-    assert(shop.credits == 12800);
+    assert(shop.credits == 8000);
     assert(aether_commerce_buy_clothing(&shop, 1));
     assert(shop.credits == 6800 && aether_commerce_equip_clothing(&shop, 1));
     assert(!aether_commerce_buy_home(&shop, 0));
     aether_commerce_update_rewards(&shop, 50);
-    assert(shop.credits == 8000);
+    assert(shop.credits == 12800);
     assert(aether_commerce_buy_home(&shop, 0));
     assert(shop.current_home == 0 && shop.garage_capacity == 2);
 
