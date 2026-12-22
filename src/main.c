@@ -986,7 +986,8 @@ int main(int argc, char *argv[])
     aether_coop_session_init(&g_coop);
     aether_appearance_default(&g_appearance);
     aether_relationship_init(&g_relationships);
-    { u8 npc; for (npc = 0; npc < AETHER_ROMANCE_NPC_COUNT; ++npc)\n        (void)aether_relationship_register(&g_relationships, npc, (u8)(21u + npc)); }
+    { u8 npc; for (npc = 0; npc < AETHER_ROMANCE_NPC_COUNT; ++npc)
+        (void)aether_relationship_register(&g_relationships, npc, (u8)(21u + npc)); }
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
