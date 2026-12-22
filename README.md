@@ -9,15 +9,16 @@ An original PlayStation 2 action game project led by **Xian Nan Lian**.
 - Original story, characters, world, code, models, textures, and audio created for AETHER.
 
 ## Current milestone
-**Milestone 3 — Controller-driven movement implementation**
+**Milestone 4 — Prototype movement and combat-state foundation**
 
-The EE executable contains a first 640x448 GS urban scene and now includes PS2 controller initialization and digital-pad input handling. The D-pad updates Xian's world position and moves the temporary on-screen silhouette horizontally. The world state also updates the follow-camera target.
+The PS2 EE build initializes the DualShock/digital controller and reads the D-pad, Cross, and R1 buttons. D-pad input moves Xian's temporary scene silhouette and updates the world/camera target. R1 enables a faster movement state. Cross triggers a short prototype attack effect and consumes a small amount of the biomass meter. The GS scene displays health and biomass bars.
 
-This is an early input/rendering implementation, not yet a complete 3D game. The camera is not yet rendered as a true perspective camera; 3D geometry, animation, collision, biological powers, combat, missions, and PCSX2/physical-console validation remain future work.
+The current character is still a 2D placeholder drawn with GS primitives. The attack is only a visual/state prototype: there are no enemies, hit detection, damage, 3D models, skeletal animation, real perspective camera, or missions yet. The ELF is compile-verified, but has not yet been tested in PCSX2 or on physical PS2 hardware.
 
-## Controls (current prototype code)
-- D-pad left/right: move Xian across the test scene.
-- D-pad up/down: update depth in world state (the temporary 2D silhouette does not yet show perspective movement).
+## Controls implemented in code
+- D-pad: move Xian in the test world.
+- R1: sprint.
+- Cross: short attack animation/effect and biomass cost.
 
 ## Build
-GitHub Actions installs the PS2 toolchain, compiles the EE sources, verifies the MIPS ELF, and uploads aether.elf as the aether-ps2-elf artifact.
+GitHub Actions installs the PS2 toolchain, compiles the EE sources, verifies the MIPS ELF, and uploads the aether.elf artifact.
