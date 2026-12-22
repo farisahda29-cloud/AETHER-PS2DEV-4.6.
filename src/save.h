@@ -1,9 +1,10 @@
 #ifndef AETHER_SAVE_H
 #define AETHER_SAVE_H
 #include <tamtypes.h>
+#include "appearance.h"
 
-#define AETHER_SAVE_VERSION 1u
-#define AETHER_SAVE_SIZE 56u
+#define AETHER_SAVE_VERSION 2u
+#define AETHER_SAVE_SIZE 64u
 
 typedef struct {
     u32 mission_index;
@@ -21,6 +22,7 @@ typedef struct {
     float player_z;
     float health;
     float biomass;
+    AetherAppearance appearance;
 } AetherSaveData;
 
 /* Fixed-size, versioned save image. No pointers or compiler-dependent structs
