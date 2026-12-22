@@ -72,12 +72,12 @@ void aether_story_update(AetherStory *story, u32 total_kills, float player_x, fl
     story->mission_changed = 0;
     story->target_reached = 0;
     if (story->campaign_complete) return;
-    mission = &s_missions[story->mission_index];
     if (story->mission_index >= AETHER_STORY_MISSION_COUNT) {
         story->mission_index = AETHER_STORY_MISSION_COUNT - 1;
         story->campaign_complete = 1;
         return;
     }
+    mission = &s_missions[story->mission_index];
     if (total_kills < mission->required_kills) return;
     dx = player_x - mission->target_x;
     dz = player_z - mission->target_z;
