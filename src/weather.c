@@ -16,16 +16,19 @@ static void choose_weather(AetherWeather *w){
  w->remaining_seconds=90.0f+unit_random(w)*210.0f;
 }
 void aether_weather_init(AetherWeather *w,u32 seed,AetherClimate c){
- if(!w)return; w->type=AETHER_WEATHER_CLEAR; w->climate=c<=AETHER_CLIMATE_ARCTIC?c:AETHER_CLIMATE_TEMPERATE;
+ if(!w) return;
+ w->type=AETHER_WEATHER_CLEAR; w->climate=c<=AETHER_CLIMATE_ARCTIC?c:AETHER_CLIMATE_TEMPERATE;
  w->intensity=0.0f; w->wind=0.1f; w->temperature_c=c==AETHER_CLIMATE_TROPICAL?28.0f:(c==AETHER_CLIMATE_ARCTIC?-8.0f:(c==AETHER_CLIMATE_ALPINE?2.0f:18.0f));
  w->snow_cover=0.0f; w->transition_seconds=0.0f; w->remaining_seconds=45.0f; w->random_state=seed?seed:0xA37E4u;
 }
 void aether_weather_set_climate(AetherWeather *w,AetherClimate c){
- if(!w||c>AETHER_CLIMATE_ARCTIC)return; w->climate=c;
+ if(!w||c>AETHER_CLIMATE_ARCTIC) return;
+ w->climate=c;
  if(!cold(c)&&w->type==AETHER_WEATHER_SNOW){w->type=AETHER_WEATHER_RAIN;w->transition_seconds=3.0f;}
 }
 void aether_weather_force(AetherWeather *w,AetherWeatherType t){
- if(!w||t>=AETHER_WEATHER_COUNT)return; if(t==AETHER_WEATHER_SNOW&&!cold(w->climate))return;
+ if(!w||t<0||t>=AETHER_WEATHER_COUNT) return;
+ if(t==AETHER_WEATHER_SNOW&&!cold(w->climate)) return;
  w->type=t;w->transition_seconds=3.0f;w->remaining_seconds=90.0f;
  w->intensity=t==AETHER_WEATHER_CLEAR?0.0f:0.8f;w->wind=t==AETHER_WEATHER_STORM?1.0f:0.35f;
 }
@@ -38,7 +41,8 @@ void aether_weather_update(AetherWeather *w,float dt){
  w->temperature_c+=(target-w->temperature_c)*(0.08f*dt);
  if(w->type==AETHER_WEATHER_SNOW){delta=0.012f*w->intensity*dt;w->snow_cover+=delta;}
  else if(w->temperature_c>1.0f||!cold(w->climate))w->snow_cover-=(0.004f+0.006f*w->intensity)*dt;
- if(w->snow_cover<0.0f)w->snow_cover=0.0f;if(w->snow_cover>1.0f)w->snow_cover=1.0f;
+ if(w->snow_cover<0.0f) w->snow_cover=0.0f;
+ if(w->snow_cover>1.0f) w->snow_cover=1.0f;
  if(w->type==AETHER_WEATHER_CLEAR){w->intensity=0.0f;w->wind*=0.995f;}
 }
 int aether_weather_is_precipitating(const AetherWeather *w){return w&&(w->type==AETHER_WEATHER_RAIN||w->type==AETHER_WEATHER_STORM||w->type==AETHER_WEATHER_SNOW);}
