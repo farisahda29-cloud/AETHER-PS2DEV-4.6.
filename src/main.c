@@ -216,6 +216,76 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     *q = draw_prim_end(*q, 2, DRAW_RGBAQ_REGLIST);
 }
 
+
+/* Perspective-projected original city block. Geometry is transformed in software
+ * and submitted as GS triangles, keeping the renderer compatible with PS2. */
+typedef struct { float x, y; int valid; } AetherScreenPoint;
+
+static AetherScreenPoint project_city_vertex(float x, float y, float z)
+{
+    AetherScreenPoint p;
+    float depth = 11.0f - (z - g_world.player.position.z);
+    float focal = 285.0f;
+    p.valid = depth > 1.4f;
+    if (!p.valid) { p.x = p.y = 0.0f; return p; }
+    p.x = 320.0f + (x - g_world.player.position.x) * focal / depth;
+    p.y = 310.0f - (y + depth * 0.19f) * focal / depth;
+    return p;
+}
+
+static void emit_city_quad(qword_t **q, AetherScreenPoint a,
+                           AetherScreenPoint b, AetherScreenPoint c,
+                           AetherScreenPoint d, u32 color)
+{
+    if (!a.valid || !b.valid || !c.valid || !d.valid) return;
+    emit_triangle(q,a.x,a.y,b.x,b.y,c.x,c.y,color);
+    emit_triangle(q,a.x,a.y,c.x,c.y,d.x,d.y,color);
+}
+
+static void draw_city_3d(qword_t **q)
+{
+    int i;
+    /* Perspective road plane and converging lane guides. */
+    emit_triangle(q,0,250,640,250,640,448,0xFF242B34);
+    emit_triangle(q,0,250,640,448,0,448,0xFF303943);
+    emit_segment(q,320,252,320,448,2,0xFF77736B);
+    emit_segment(q,294,254,170,448,2,0xFF555E66);
+    emit_segment(q,346,254,470,448,2,0xFF555E66);
+
+    /* Buildings are authored as box meshes with perspective and depth cues. */
+    for (i=0;i<AETHER_BUILDING_COUNT;i++) {
+        const AetherBuilding *b=&g_world.buildings[i];
+        float x0=b->center.x-b->half_extent.x, x1=b->center.x+b->half_extent.x;
+        float z0=b->center.z-b->half_extent.z, z1=b->center.z+b->half_extent.z;
+        float y0=0.0f, y1=b->center.y+b->half_extent.y;
+        AetherScreenPoint a=project_city_vertex(x0,y0,z1);
+        AetherScreenPoint bb=project_city_vertex(x1,y0,z1);
+        AetherScreenPoint c=project_city_vertex(x1,y1,z1);
+        AetherScreenPoint d=project_city_vertex(x0,y1,z1);
+        AetherScreenPoint e=project_city_vertex(x1,y0,z0);
+        AetherScreenPoint ff=project_city_vertex(x1,y1,z0);
+        AetherScreenPoint h=project_city_vertex(x0,y1,z0);
+        u32 near_col=0xFF394957, side_col=0xFF202D39, roof_col=0xFF65717A;
+        int row,col;
+        if (i & 1) { near_col=0xFF46515B; side_col=0xFF29343F; }
+        emit_city_quad(q,a,bb,c,d,near_col);
+        emit_city_quad(q,bb,e,ff,c,side_col);
+        emit_city_quad(q,d,c,ff,h,roof_col);
+        /* Repeating window bands give the block readable scale. */
+        for(row=1;row<5;row++) {
+            float wy=(float)row*(y1/5.5f);
+            for(col=0;col<2;col++) {
+                float wx=x0+(x1-x0)*(0.28f+(float)col*0.42f);
+                AetherScreenPoint w0=project_city_vertex(wx,wy,z1+0.012f);
+                AetherScreenPoint w1=project_city_vertex(wx+0.45f,wy,z1+0.012f);
+                AetherScreenPoint w2=project_city_vertex(wx+0.45f,wy+0.48f,z1+0.012f);
+                AetherScreenPoint w3=project_city_vertex(wx,wy+0.48f,z1+0.012f);
+                emit_city_quad(q,w0,w1,w2,w3,0xFFB49A68);
+            }
+        }
+    }
+}
+
 static void init_graphics(void)
 {
     g_frame.width = 640;
@@ -236,7 +306,7 @@ static void init_graphics(void)
                      g_frame.psm, 0, 0);
 
     /* Reserve enough GIF packet space for the complete city frame. */
-    g_packet = packet_init(512, PACKET_NORMAL);
+    g_packet = packet_init(4096, PACKET_NORMAL);
     {
         qword_t *q = g_packet->data;
         q = draw_setup_environment(q, 0, &g_frame, &g_z);
@@ -253,39 +323,10 @@ static void render_scene(void)
 {
     qword_t *q;
     int i;
-    static const int bx[8] = {18, 82, 151, 226, 386, 454, 525, 590};
-    static const int bw[8] = {48, 55, 58, 60, 58, 62, 54, 38};
-    static const int bh[8] = {115, 165, 132, 190, 148, 205, 160, 120};
-
     dma_wait_fast();
     q = g_packet->data;
-    q = draw_clear(q, 0, 0, 0, 640, 448, 12, 20, 31);
-
-    /* Distant skyline and atmospheric horizon. */
-    q = fill_rect(q, 0, 176, 640, 300, 24, 35, 48);
-    for (i = 0; i < 8; ++i) {
-        int top = 275 - bh[i];
-        u8 shade = (u8)(43 + (i * 3));
-        q = fill_rect(q, (float)bx[i], (float)top,
-                      (float)(bx[i] + bw[i]), 276.0f,
-                      shade, (u8)(shade + 8), (u8)(shade + 14));
-        q = fill_rect(q, (float)(bx[i] + 5), (float)(top + 12),
-                      (float)(bx[i] + bw[i] - 5), (float)(top + 15),
-                      105, 126, 137);
-        /* Lit windows. */
-        q = fill_rect(q, (float)(bx[i] + 8), (float)(top + 28),
-                      (float)(bx[i] + 13), (float)(top + 34), 174, 151, 102);
-        q = fill_rect(q, (float)(bx[i] + 22), (float)(top + 28),
-                      (float)(bx[i] + 27), (float)(top + 34), 174, 151, 102);
-    }
-
-    /* Street, sidewalks, lane markings. */
-    q = fill_rect(q, 0, 300, 640, 448, 37, 42, 48);
-    q = fill_rect(q, 0, 300, 640, 308, 78, 81, 82);
-    q = fill_rect(q, 0, 438, 640, 448, 78, 81, 82);
-    for (i = 0; i < 6; ++i)
-        q = fill_rect(q, (float)(28 + i * 112), 370,
-                      (float)(82 + i * 112), 374, 178, 166, 132);
+    q = draw_clear(q, 0, 0, 0, 640, 448, 8, 13, 21);
+    draw_city_3d(&q);
 
     /* Xian Nan Lian - procedural low-poly articulated character mesh. */
     draw_xian(&q, &g_world);
