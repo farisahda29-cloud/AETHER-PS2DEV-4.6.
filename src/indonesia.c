@@ -45,7 +45,7 @@ void aether_indonesia_init(AetherIndonesiaState *s){if(!s)return;s->current_prov
 u32 aether_indonesia_province_count(void){return AETHER_ID_PROVINCE_COUNT;}
 const AetherIndonesiaProvince *aether_indonesia_province(u8 id){return id<AETHER_ID_PROVINCE_COUNT?&s_provinces[id]:0;}
 const AetherIndonesiaProvince *aether_indonesia_find(const char *name){u8 i;if(!name||!name[0])return 0;for(i=0;i<AETHER_ID_PROVINCE_COUNT;i++)if(strcmp(name,s_provinces[i].province)==0)return &s_provinces[i];return 0;}
-int aether_indonesia_enter(AetherIndonesiaState *s,u8 id){if(!s||id>=AETHER_ID_PROVINCE_COUNT)return 0;if(s->current_province!=id){s->current_province=id;s->discovered_mask|=(1u<<id);s->zone_generation++;}return 1;}
-int aether_indonesia_is_discovered(const AetherIndonesiaState *s,u8 id){if(!s||id>=AETHER_ID_PROVINCE_COUNT)return 0;return (s->discovered_mask&(1u<<id))!=0u;}
-u32 aether_indonesia_discovered_count(const AetherIndonesiaState *s){u32 m,n=0;if(!s)return 0;m=s->discovered_mask;while(m){n+=m&1u;m>>=1;}return n;}
+int aether_indonesia_enter(AetherIndonesiaState *s,u8 id){if(!s||id>=AETHER_ID_PROVINCE_COUNT)return 0;if(s->current_province!=id){s->current_province=id;if(id<32u)s->discovered_mask_low|=(1u<<id);else s->discovered_mask_high|=(1u<<(id-32u));s->zone_generation++;}return 1;}
+int aether_indonesia_is_discovered(const AetherIndonesiaState *s,u8 id){if(!s||id>=AETHER_ID_PROVINCE_COUNT)return 0;return id<32u?((s->discovered_mask_low&(1u<<id))!=0u):((s->discovered_mask_high&(1u<<(id-32u)))!=0u);}
+u32 aether_indonesia_discovered_count(const AetherIndonesiaState *s){u32 m,n=0;if(!s)return 0;m=s->discovered_mask_low;while(m){n+=m&1u;m>>=1;}m=s->discovered_mask_high;while(m){n+=m&1u;m>>=1;}return n;}
 const char *aether_indonesia_region_name(u8 id){return id<AETHER_ID_REGION_COUNT?s_regions[id]:0;}
