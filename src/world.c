@@ -47,7 +47,7 @@ void aether_world_init(AetherWorld *w)
     w->enemies[2].position.x=0.0f;  w->enemies[2].position.y=0; w->enemies[2].position.z=4.0f;
     w->enemies[3].position.x=-6.0f; w->enemies[3].position.y=0; w->enemies[3].position.z=3.0f;
     w->enemies[4].position.x=6.0f;  w->enemies[4].position.y=0; w->enemies[4].position.z=2.0f;
-    for(i=0;i<AETHER_ENEMY_COUNT;i++){ w->enemies[i].archetype=(u8)(i%3); w->enemies[i].health=(i%3==2)?180.0f:((i%3==1)?75.0f:100.0f); w->enemies[i].attack_cooldown=0.0f; w->enemies[i].active=1; }
+    for(i=0;i<AETHER_ENEMY_COUNT;i++){ w->enemies[i].archetype=(u8)(i%3); w->enemies[i].health=(i%3==2)?180.0f:((i%3==1)?75.0f:100.0f); w->enemies[i].max_health=w->enemies[i].health; w->enemies[i].attack_cooldown=0.0f; w->enemies[i].active=1; w->enemies[i].phase=1; w->enemies[i].is_boss=0; }
     w->combo_timer=0.0f; w->combo_count=0; w->total_kills=0; w->wave=1; w->wave_delay=0.0f;
     w->tendril_timer=0.0f; w->absorb_timer=0.0f;
     w->dash_timer=0.0f; w->dash_cooldown=0.0f;
@@ -128,7 +128,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
                 float ex=w->enemies[i].position.x-w->player.position.x;
                 float ez=w->enemies[i].position.z-w->player.position.z;
-                if(ex*ex+ez*ez<36.0f) w->enemies[i].health-=45.0f;
+                if(ex*ex+ez*ez<36.0f) w->enemies[i].health-=w->enemies[i].is_boss ? 30.0f : 45.0f;
                 if(w->enemies[i].health<=0.0f) { w->enemies[i].active=0; w->total_kills++; }
             }
         }
@@ -158,7 +158,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
         for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
             float ex=w->enemies[i].position.x-w->player.position.x;
             float ez=w->enemies[i].position.z-w->player.position.z;
-            if(ex*ex+ez*ez<4.0f){ w->enemies[i].health-=(35.0f + (float)(w->combo_count-1)*9.0f); if(w->enemies[i].health<=0.0f){w->enemies[i].active=0;w->total_kills++;} }
+            if(ex*ex+ez*ez<4.0f){ w->enemies[i].health-=(w->enemies[i].is_boss ? (22.0f + (float)(w->combo_count-1)*5.0f) : (35.0f + (float)(w->combo_count-1)*9.0f)); if(w->enemies[i].health<=0.0f){w->enemies[i].active=0;w->total_kills++;} }
         }
     }
     if(w->tendril_timer>0.0f)w->tendril_timer-=dt;
@@ -222,9 +222,9 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             float ex=w->player.position.x-w->enemies[i].position.x;
             float ez=w->player.position.z-w->enemies[i].position.z;
             float d2=ex*ex+ez*ez;
-            if(d2>0.25f && d2<100.0f){ float inv=1.0f/(d2+0.001f); float chase=(w->enemies[i].archetype==1)?2.25f:((w->enemies[i].archetype==2)?0.95f:1.55f); w->enemies[i].position.x+=ex*inv*chase*dt; w->enemies[i].position.z+=ez*inv*chase*dt; }
-            if(d2<1.2f && w->enemies[i].attack_cooldown<=0.0f){ float hit=(w->enemies[i].archetype==2)?9.0f:((w->enemies[i].archetype==1)?3.0f:5.0f); w->player.health-=hit; w->enemies[i].attack_cooldown=(w->enemies[i].archetype==1)?0.62f:((w->enemies[i].archetype==2)?1.25f:0.9f); if(w->player.health<0.0f)w->player.health=0.0f; }
-            if(w->enemies[i].attack_cooldown>0.0f)w->enemies[i].attack_cooldown-=dt;
+            if(d2>0.25f && d2<100.0f){ float inv=1.0f/(d2+0.001f); float chase=w->enemies[i].is_boss ? (w->enemies[i].phase==3 ? 2.35f : 1.45f) : ((w->enemies[i].archetype==1)?2.25f:((w->enemies[i].archetype==2)?0.95f:1.55f)); w->enemies[i].position.x+=ex*inv*chase*dt; w->enemies[i].position.z+=ez*inv*chase*dt; }
+            if(d2<1.2f && w->enemies[i].attack_cooldown<=0.0f){ float hit=w->enemies[i].is_boss ? (w->enemies[i].phase==3 ? 15.0f : 11.0f) : ((w->enemies[i].archetype==2)?9.0f:((w->enemies[i].archetype==1)?3.0f:5.0f)); w->player.health-=hit; w->enemies[i].attack_cooldown=(w->enemies[i].archetype==1)?0.62f:((w->enemies[i].archetype==2)?1.25f:0.9f); if(w->player.health<0.0f)w->player.health=0.0f; }
+            if(w->enemies[i].is_boss && w->enemies[i].active){ float ratio=w->enemies[i].health/w->enemies[i].max_health; u8 phase=(ratio<=0.30f)?3:((ratio<=0.65f)?2:1); if(phase>w->enemies[i].phase)w->enemies[i].phase=phase; } if(w->enemies[i].attack_cooldown>0.0f)w->enemies[i].attack_cooldown-=dt;
         }
     }
     w->camera.target.x=w->player.position.x;
@@ -241,7 +241,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             else { w->wave_delay-=dt; if(w->wave_delay<=0.0f){
                 static const float sx[AETHER_ENEMY_COUNT]={-5.0f,5.0f,-3.0f,3.0f,0.0f};
                 static const float sz[AETHER_ENEMY_COUNT]={-4.0f,-4.0f,4.0f,4.0f,-5.0f};
-                w->wave++; for(i=0;i<AETHER_ENEMY_COUNT;i++){w->enemies[i].position.x=w->player.position.x+sx[i];w->enemies[i].position.y=0.0f;w->enemies[i].position.z=w->player.position.z+sz[i]; if(w->enemies[i].position.x < -AETHER_WORLD_LIMIT)w->enemies[i].position.x=-AETHER_WORLD_LIMIT; if(w->enemies[i].position.x > AETHER_WORLD_LIMIT)w->enemies[i].position.x=AETHER_WORLD_LIMIT; if(w->enemies[i].position.z < -AETHER_WORLD_LIMIT)w->enemies[i].position.z=-AETHER_WORLD_LIMIT; if(w->enemies[i].position.z > AETHER_WORLD_LIMIT)w->enemies[i].position.z=AETHER_WORLD_LIMIT;w->enemies[i].archetype=(u8)((i+w->wave-1)%3);w->enemies[i].health=((w->enemies[i].archetype==2)?180.0f:((w->enemies[i].archetype==1)?75.0f:100.0f))+(float)(w->wave-1)*12.0f;w->enemies[i].attack_cooldown=0.0f;w->enemies[i].active=1;}
+                w->wave++; for(i=0;i<AETHER_ENEMY_COUNT;i++){w->enemies[i].position.x=w->player.position.x+sx[i];w->enemies[i].position.y=0.0f;w->enemies[i].position.z=w->player.position.z+sz[i]; if(w->enemies[i].position.x < -AETHER_WORLD_LIMIT)w->enemies[i].position.x=-AETHER_WORLD_LIMIT; if(w->enemies[i].position.x > AETHER_WORLD_LIMIT)w->enemies[i].position.x=AETHER_WORLD_LIMIT; if(w->enemies[i].position.z < -AETHER_WORLD_LIMIT)w->enemies[i].position.z=-AETHER_WORLD_LIMIT; if(w->enemies[i].position.z > AETHER_WORLD_LIMIT)w->enemies[i].position.z=AETHER_WORLD_LIMIT;w->enemies[i].is_boss=(u8)((w->wave%5u==0u && i==AETHER_ENEMY_COUNT-1)?1:0);w->enemies[i].archetype=w->enemies[i].is_boss?3u:(u8)((i+w->wave-1)%3);w->enemies[i].max_health=w->enemies[i].is_boss?(900.0f+(float)w->wave*40.0f):(((w->enemies[i].archetype==2)?180.0f:((w->enemies[i].archetype==1)?75.0f:100.0f))+(float)(w->wave-1)*12.0f);w->enemies[i].health=w->enemies[i].max_health;w->enemies[i].phase=1;w->enemies[i].attack_cooldown=0.0f;w->enemies[i].active=1;}
             }}
         } else w->wave_delay=0.0f;
     }

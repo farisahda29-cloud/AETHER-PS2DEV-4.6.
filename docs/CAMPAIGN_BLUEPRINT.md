@@ -134,3 +134,8 @@ The current wall traversal is only a boundary-based test lane, and glide is a ba
 4. Add skill unlocks, costs, and UI feedback.
 5. Add bosses, faction behaviors, save/load, and optional content.
 6. Validate input mapping, collision, frame time, memory use, and mission flow in PCSX2 and on PS2 hardware where available.
+
+
+## Implemented combat milestone: five-wave bosses
+
+The combat loop now promotes the fifth enemy slot into a named boss-class encounter every fifth wave. Bosses have a larger health pool, dedicated silhouette/core colors, a visible multi-stage health bar, and three escalating combat phases. Phase thresholds are 65% and 30% health; the final phase increases pursuit speed and contact damage. Bosses are still procedural combat entities, not bespoke animated story characters or cinematic set pieces. The host regression test drives a wave transition and verifies the boss spawn and both phase changes.

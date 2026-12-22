@@ -975,15 +975,15 @@ static void render_scene(void)
         AetherScreenPoint ep=project_city_vertex(g_world.enemies[i].position.x,1.0f,g_world.enemies[i].position.z);
         float scale=285.0f/(11.0f-(g_world.enemies[i].position.z-g_world.player.position.z));
         float ex=ep.x, ey=ep.y+9.0f*scale/10.0f;
-        float body=5.5f*scale/10.0f, height=(g_world.enemies[i].archetype==2?24.0f:((g_world.enemies[i].archetype==1)?15.0f:18.0f))*scale/10.0f;
-        float maxhp=(g_world.enemies[i].archetype==2)?180.0f:((g_world.enemies[i].archetype==1)?75.0f:100.0f);
-        u32 enemy_col=(g_world.enemies[i].archetype==2)?0xFF4A252C:((g_world.enemies[i].archetype==1)?0xFF263D4C:0xFF202A35);
-        u32 core_col=(g_world.enemies[i].archetype==2)?0xFFFF8A32:((g_world.enemies[i].archetype==1)?0xFF49D6D0:0xFFE04452);
+        float body=(g_world.enemies[i].is_boss?10.0f:5.5f)*scale/10.0f, height=(g_world.enemies[i].is_boss?36.0f:(g_world.enemies[i].archetype==2?24.0f:((g_world.enemies[i].archetype==1)?15.0f:18.0f)))*scale/10.0f;
+        float maxhp=g_world.enemies[i].max_health;
+        u32 enemy_col=g_world.enemies[i].is_boss?0xFF351B38:((g_world.enemies[i].archetype==2)?0xFF4A252C:((g_world.enemies[i].archetype==1)?0xFF263D4C:0xFF202A35));
+        u32 core_col=g_world.enemies[i].is_boss?0xFFFF4EDB:((g_world.enemies[i].archetype==2)?0xFFFF8A32:((g_world.enemies[i].archetype==1)?0xFF49D6D0:0xFFE04452));
         if(ep.valid && scale<95.0f) {
             emit_triangle(&q,ex-body,ey,ex,ey-height,ex+body,ey,enemy_col);
             emit_triangle(&q,ex-body,ey,ex+body,ey,ex+body*0.72f,ey+height*0.48f,0xFF111820);
             emit_triangle(&q,ex-body*0.42f,ey-height*0.62f,ex+body*0.42f,ey-height*0.62f,ex,ey-height*0.3f,core_col);
-            if(g_world.enemies[i].archetype==2){emit_segment(&q,ex-body,ey-height*0.7f,ex-body*1.55f,ey-height*0.95f,2,0xFFFF8A32);emit_segment(&q,ex+body,ey-height*0.7f,ex+body*1.55f,ey-height*0.95f,2,0xFFFF8A32);}
+            if(g_world.enemies[i].is_boss){emit_segment(&q,ex-body*1.2f,ey-height*0.75f,ex-body*2.0f,ey-height*1.2f,3,0xFFFF4EDB);emit_segment(&q,ex+body*1.2f,ey-height*0.75f,ex+body*2.0f,ey-height*1.2f,3,0xFFFF4EDB);} else if(g_world.enemies[i].archetype==2){emit_segment(&q,ex-body,ey-height*0.7f,ex-body*1.55f,ey-height*0.95f,2,0xFFFF8A32);emit_segment(&q,ex+body,ey-height*0.7f,ex+body*1.55f,ey-height*0.95f,2,0xFFFF8A32);}
             if(g_world.enemies[i].archetype==1){emit_segment(&q,ex-body,ey-height*0.35f,ex-body*1.4f,ey-height*0.6f,1,0xFF49D6D0);}
             q=fill_rect(q,ex-body,ey-height-7,ex+body,ey-height-4,35,25,30);
             q=fill_rect(q,ex-body+1,ey-height-6,ex-body+1+(int)(body*2.0f*g_world.enemies[i].health/maxhp),ey-height-5,210,55,65);

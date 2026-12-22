@@ -149,6 +149,25 @@ int main(void) {
     aether_world_update(&w, 1.0f/60.0f, AETHER_BTN_RIGHT);
     assert(w.player.position.x <= AETHER_WORLD_LIMIT);
 
+    /* Every fifth combat wave ends with a three-phase sovereign boss. */
+    for (int bi = 0; bi < AETHER_ENEMY_COUNT; ++bi) w.enemies[bi].active = 0;
+    w.wave = 4;
+    w.wave_delay = 0.01f;
+    aether_world_update(&w, 0.02f, 0);
+    assert(w.wave == 5);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].active);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].is_boss);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].archetype == 3);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].max_health >= 1100.0f);
+    w.enemies[AETHER_ENEMY_COUNT-1].health = w.enemies[AETHER_ENEMY_COUNT-1].max_health * 0.60f;
+    w.player.position.x = w.enemies[AETHER_ENEMY_COUNT-1].position.x;
+    w.player.position.z = w.enemies[AETHER_ENEMY_COUNT-1].position.z;
+    aether_world_update(&w, 1.0f/60.0f, 0);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].phase == 2);
+    w.enemies[AETHER_ENEMY_COUNT-1].health = w.enemies[AETHER_ENEMY_COUNT-1].max_health * 0.25f;
+    aether_world_update(&w, 1.0f/60.0f, 0);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].phase == 3);
+
     aether_story_init(&story);
     assert(aether_story_current(&story)->required_kills == 3);
     aether_story_update(&story, 3, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);

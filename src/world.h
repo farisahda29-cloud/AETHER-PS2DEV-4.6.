@@ -21,7 +21,7 @@
 typedef struct { float x, y, z; } AetherVec3;
 typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; } AetherBuilding;
 typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; u8 wall_running; u8 gliding; u8 climbing; } AetherPlayer;
-typedef struct { AetherVec3 position; float health; float attack_cooldown; u8 active; u8 archetype; } AetherEnemy;
+typedef struct { AetherVec3 position; float health; float max_health; float attack_cooldown; u8 active; u8 archetype; u8 phase; u8 is_boss; } AetherEnemy;
 typedef struct { AetherVec3 position; AetherVec3 target; float fov; } AetherCamera;
 typedef struct {
     AetherPlayer player;
