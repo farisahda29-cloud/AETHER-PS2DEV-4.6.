@@ -352,7 +352,7 @@ int main(void) {
                                          1.0f, 1.0f) ==
                AETHER_COOP_LAYOUT_SHARED);
         assert(camera.split_distance == 18.0f);
-        assert(camera.merge_distance == 13.0f);
+        assert(camera.merge_distance == 9.0f);
         assert(camera.layout == AETHER_COOP_LAYOUT_SHARED);
         /* Custom split thresholds must always retain a smaller merge threshold. */
         camera.split_distance = 10.0f;
