@@ -59,3 +59,19 @@ void aether_weather_apply_province(AetherWeather *w,u8 province_id){
  if(!w||province_id==AETHER_ID_NO_PROVINCE)return;
  aether_weather_set_climate(w,aether_weather_climate_for_province(province_id));
 }
+
+AetherClimate aether_weather_climate_for_region(u8 region_id){
+ /* Veyra/Eden are tropical urban districts; Ironhaven is temperate;
+    Meridian's elevated towers are alpine; the Hollow remains temperate underground. */
+ switch(region_id){
+ case 0u: case 1u: return AETHER_CLIMATE_TROPICAL;
+ case 2u: return AETHER_CLIMATE_TEMPERATE;
+ case 3u: return AETHER_CLIMATE_ALPINE;
+ case 4u: return AETHER_CLIMATE_TEMPERATE;
+ default: return AETHER_CLIMATE_TEMPERATE;
+ }
+}
+void aether_weather_apply_region(AetherWeather *w,u8 region_id){
+ if(!w||region_id>=5u)return;
+ aether_weather_set_climate(w,aether_weather_climate_for_region(region_id));
+}
