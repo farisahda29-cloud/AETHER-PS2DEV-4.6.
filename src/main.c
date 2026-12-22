@@ -16,11 +16,13 @@
 #include "story.h"
 #include "skills.h"
 #include "regions.h"
+#include "language.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
 static AetherSkillState g_skills;
 static AetherRegionState g_regions;
+static AetherLanguage g_language;
 static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
@@ -442,6 +444,7 @@ int main(int argc, char *argv[])
     aether_story_init(&g_story);
     aether_skills_init(&g_skills);
     aether_regions_init(&g_regions);
+    aether_language_init(&g_language);
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
@@ -449,12 +452,19 @@ int main(int argc, char *argv[])
     printf("AETHER Prototype 1 - GS scene initialized.\n");
     printf("Xian Nan Lian / original urban block.\n");
 
-    for (;;) {
-        aether_world_update(&g_world, 1.0f / 60.0f, aether_input_read());
+    {
+        u16 previous_language_buttons = 0;
+        for (;;) {
+        u16 buttons = aether_input_read();
+        if ((buttons & AETHER_BTN_SELECT) && !(previous_language_buttons & AETHER_BTN_SELECT))
+            aether_language_toggle(&g_language);
+        previous_language_buttons = buttons;
+        aether_world_update(&g_world, 1.0f / 60.0f, buttons);
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
         aether_skills_update(&g_skills, g_world.total_kills);
         aether_regions_update(&g_regions, g_story.mission_index);
         render_scene();
+        }
     }
     return 0;
 }
