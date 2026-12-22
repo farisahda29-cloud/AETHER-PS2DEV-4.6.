@@ -34,6 +34,7 @@ typedef struct {
     AetherIndonesiaState indonesia;
     u8 vehicle_health;
     u8 vehicle_state;
+    u8 campaign_complete;
 } AetherSaveData;
 
 /* Fixed-size, versioned save image. No pointers or compiler-dependent structs
