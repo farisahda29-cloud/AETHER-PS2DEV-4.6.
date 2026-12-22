@@ -115,6 +115,20 @@ static void render_scene(void)
         q = fill_rect(q, (float)(px - 10), 319, (float)(px + 10), 322, 117, 42, 48);
     }
 
+    /* Prototype status bars: health and biomass. */
+    q = fill_rect(q, 18, 30, 138, 38, 35, 39, 43);
+    q = fill_rect(q, 20, 32, 20 + (int)(g_world.player.health * 1.16f), 36,
+                  160, 48, 55);
+    q = fill_rect(q, 18, 44, 138, 52, 35, 39, 43);
+    q = fill_rect(q, 20, 46, 20 + (int)(g_world.player.biomass * 1.16f), 50,
+                  54, 145, 105);
+    if (g_world.player.attacking) {
+        int ax = 320 + (int)(g_world.player.position.x * 9.0f);
+        q = fill_rect(q, (float)(ax + 16), 344, (float)(ax + 47), 350,
+                      170, 48, 55);
+        q = fill_rect(q, (float)(ax + 26), 334, (float)(ax + 50), 340,
+                      220, 105, 80);
+    }
     /* Minimal HUD identity mark. */
     q = fill_rect(q, 18, 18, 210, 20, 142, 44, 54);
     q = fill_rect(q, 18, 18, 20, 42, 142, 44, 54);
