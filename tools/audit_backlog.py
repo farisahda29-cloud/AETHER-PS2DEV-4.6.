@@ -15,8 +15,8 @@ text = BACKLOG.read_text(encoding="utf-8")
 
 header = re.search(r">\s*\*\*([\d,]+)\s+engineering work items\.?\*\*", text)
 if not header:
+    raise SystemExit("ERROR: declared engineering work-item total not found")
 declared_total = int(header.group(1).replace(",", ""))
-declared_total = int(header.group(1))
 
 pattern = re.compile(
     r"^\s*-\s+\[[ xX]\]\s+\*\*AET-(\d{4})\*\*.*?"
