@@ -51,7 +51,7 @@ int main(void) {
     w.enemies[0].position.x = 3.5f; w.enemies[0].position.z = 0.0f;
     w.enemies[0].health = 20.0f;
     aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
-                               AETHER_BTN_RIGHT, 1.0f);
+                               AETHER_BTN_RIGHT, 1.0f/60.0f);
     assert(coop.enabled && coop.player2.position.x > 2.5f);
     assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
     assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
@@ -65,6 +65,7 @@ int main(void) {
     assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
     assert(w.camera.position.x >= -22.0f && w.camera.position.x <= 22.0f);
 
+    aether_world_init(&w);
     assert(w.player.health == 100.0f && w.total_kills == 0 && w.wave == 1);
     assert(w.enemies[0].active && w.enemies[AETHER_ENEMY_COUNT-1].active);
     w.enemies[0].position.x = 1.0f;
