@@ -29,6 +29,7 @@ void aether_world_init(AetherWorld *w)
     w->enemies[2].position.x=0.0f;  w->enemies[2].position.y=0; w->enemies[2].position.z=4.0f;
     for(i=0;i<AETHER_ENEMY_COUNT;i++){ w->enemies[i].health=100.0f; w->enemies[i].attack_cooldown=0.0f; w->enemies[i].active=1; }
     w->tendril_timer=0.0f; w->absorb_timer=0.0f;
+    w->dash_timer=0.0f; w->dash_cooldown=0.0f;
     w->frame=0;
     w->previous_buttons=0;
 }
@@ -38,6 +39,24 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
     w->player.sprinting = (buttons & AETHER_BTN_R1) ? 1 : 0;
     speed = w->player.sprinting ? 8.0f : 5.0f;
+    if (w->dash_cooldown > 0.0f) w->dash_cooldown -= dt;
+    if (w->dash_timer > 0.0f) w->dash_timer -= dt;
+    if (pressed & AETHER_BTN_L2) {
+        if (w->dash_cooldown <= 0.0f && w->player.biomass >= 3.0f) {
+            float ddx = w->player.velocity.x;
+            float ddz = w->player.velocity.z;
+            if (ddx == 0.0f && ddz == 0.0f) { ddx = 0.0f; ddz = -1.0f; }
+            w->player.position.x += ddx * 0.42f;
+            w->player.position.z += ddz * 0.42f;
+            if (w->player.position.x < -7.0f) w->player.position.x = -7.0f;
+            if (w->player.position.x > 7.0f) w->player.position.x = 7.0f;
+            if (w->player.position.z < -5.0f) w->player.position.z = -5.0f;
+            if (w->player.position.z > 5.0f) w->player.position.z = 5.0f;
+            w->player.biomass -= 3.0f;
+            w->dash_timer = 0.22f;
+            w->dash_cooldown = 0.75f;
+        }
+    }
     if (pressed & AETHER_BTN_L1) {
         if (!w->player.apex_mode && w->player.biomass >= 20.0f) {
             w->player.apex_mode = 1;
@@ -97,6 +116,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     if(buttons&AETHER_BTN_DOWN) dz+=1.0f;
     w->player.velocity.x=dx*speed;
     w->player.velocity.z=dz*speed;
+    if (w->dash_timer > 0.0f) { w->player.velocity.x *= 2.2f; w->player.velocity.z *= 2.2f; }
     w->player.position.x+=w->player.velocity.x*dt;
     w->player.position.z+=w->player.velocity.z*dt;
     if(w->player.position.x < -7.0f) w->player.position.x=-7.0f;
