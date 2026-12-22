@@ -718,7 +718,14 @@ int main(void) {
     assert(!aether_commerce_set_home(0, 1u));
     aether_commerce_init(0);
 
+    /* Skill APIs must reject null state and saturate their u16 point balance. */
+    aether_skills_init(0);
+    aether_skills_update(0, 0xFFFFFFFFu);
+    assert(!aether_skills_unlock(0, 0u));
+    assert(!aether_skills_unlock(&skills, 0u)); /* not initialized: still no points */
     aether_skills_init(&skills);
+    aether_skills_update(&skills, 0xFFFFFFFFu);
+    assert(skills.skill_points == 0xFFFFu);
     aether_skills_update(&skills, 30);
     assert(aether_skills_unlock(&skills, 2));
     assert(skills.unlocked_mask & (1u << 2));
