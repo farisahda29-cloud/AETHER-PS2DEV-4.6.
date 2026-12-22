@@ -15,7 +15,7 @@ Each workstream therefore expands to 5 × 3 × 5 × 11 × 11 = 9,075 distinct ta
 
 ## Task identity and measurability
 
-Every generated record has its own AETX ID and unique six-part decomposition key: workstream, focus area, engineering layer, deliverable, lifecycle phase, and verification scenario. Every record includes a title, acceptance rule, verification method, status, and evidence field.
+Every generated record has its own AETX ID and unique six-part decomposition key: workstream, focus area, engineering layer, deliverable, lifecycle phase, and verification scenario. Every record includes a title, acceptance rule, numeric acceptance metric, verification method, status, and evidence field. Scenario metrics include minimum/maximum boundary cases, zero partial mutations, 100% enum coverage, at least three corruption fixtures, 100 reset cycles with zero leaks, at least 100 performance samples with zero budget overruns, 100% operation-boundary fault injection, and 100% relevant regression-test pass rate.
 
 Performance tasks require at least 100 measured samples and a p95 budget comparison. Resource tasks require measured peak usage against a declared cap. Compatibility tasks require host regression and PS2 cross-compile evidence.
 
