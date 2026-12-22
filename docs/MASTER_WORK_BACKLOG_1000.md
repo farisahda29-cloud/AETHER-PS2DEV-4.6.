@@ -11,7 +11,7 @@
 ## Definition of done
 Each item needs a concrete output, integration with dependent systems, relevant positive and negative tests, regression coverage where applicable, bounded resource behavior, and recorded evidence. Performance tasks need measurements. PS2 hardware tasks need real-console evidence; a host build or emulator result alone is not hardware proof. Never label the project bug-free; track reproducible defects and rerun tests after fixes.
 
-## Work items — 1,000 total
+## Work items — 1,250 total
 
 ### BOOT & PLATFORM
 
