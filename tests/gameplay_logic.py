@@ -48,13 +48,15 @@ int main(void) {
     assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_FACE, 3u, 2u));
     assert(appearance.face_shape == 3u && appearance.face_detail == 2u);
     assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 4u, 0u));
-    assert(appearance.body_build == 4u);
+    assert(appearance.body_build == 4u && salon_wallet == 640u);
     aether_appearance_save_preset(&appearance, presets, 1u);
     aether_appearance_default(&appearance);
     assert(aether_appearance_load_preset(&appearance, presets, 1u));
     assert(appearance.hair_style == 7u && appearance.body_build == 4u);
     assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_HAIRCUT, 99u, 0u));
-    assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 2u, 0u) == 0);
+    salon_wallet = 0u;
+    assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 2u, 0u));
+    assert(appearance.body_build == 4u && salon_wallet == 0u);
     assert(!aether_appearance_set_hair_color(&appearance, 99u));
     aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
     assert(aether_coop_camera_update(&camera, 0, 0, 10, 0) == AETHER_COOP_LAYOUT_SHARED);
