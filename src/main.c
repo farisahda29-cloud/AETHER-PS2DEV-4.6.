@@ -1289,6 +1289,7 @@ int main(int argc, char *argv[])
     aether_appearance_default(&g_appearance);
     aether_relationship_init(&g_relationships);
     aether_npc_register_all(&g_relationships);
+    aether_npc_world_init();
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\
@@ -1362,6 +1363,8 @@ int main(int argc, char *argv[])
                 aether_effects_burst(&g_effects, g_vehicle_x, 0.6f, g_vehicle_z);
                 g_vehicle_explosion_emitted = 1u;
             }
+            if (!g_home_interior && !g_vehicle_mode && !g_commerce.menu_open)
+                aether_npc_world_update(g_video_delta);
             npc_consumed = update_npc_interaction(buttons);
             int interaction_consumed = update_world_interaction(buttons);
             if (g_commerce.menu_open) {
