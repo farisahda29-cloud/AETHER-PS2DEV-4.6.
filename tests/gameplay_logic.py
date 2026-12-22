@@ -112,6 +112,8 @@ int main(void) {
         assert(aether_npc_nearest(-10.0f, npc_nan) == AETHER_NPC_NONE);
         assert(aether_npc_nearest(npc_inf, 0.0f) == AETHER_NPC_NONE);
         assert(aether_npc_nearest(0.0f, -npc_inf) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(1000.0f, 0.0f) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(0.0f, -1000.0f) == AETHER_NPC_NONE);
     }
     assert(aether_npc_profile(0u) != 0);
     assert(aether_npc_profile(AETHER_NPC_COUNT) == 0);
