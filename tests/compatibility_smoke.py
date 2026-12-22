@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix="aether-video-test-") as td:
     )
     (td / "test.c").write_text("""
 #include <stdio.h>
+#include "graph.h"
 #include "video.h"
 static int region = GRAPH_MODE_NTSC;
 int graph_get_region(void) { return region; }
