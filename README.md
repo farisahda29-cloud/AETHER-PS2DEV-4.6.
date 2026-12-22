@@ -18,16 +18,17 @@ The campaign logic is still a milestone scaffold: each step checks a kill thresh
 
 ## Current controller mapping
 
-- D-pad: move Xian in the test block.
+- D-pad: move Xian in the test block; in the market, up/down selects an item and left/right changes category.
 - R1: sprint.
 - L2: Bio-Dash.
 - R2: lock/unlock the nearest active enemy.
 - L1: toggle Apex form.
 - Triangle: tendril shock attack.
-- Circle: absorb a weakened nearby enemy.
-- Cross: close bio-blade strike.
+- Circle: absorb a weakened nearby enemy; in the market, close the menu.
+- Cross: close bio-blade strike; in the market, purchase/equip/select the highlighted item.
 - R3: toggle the current glide test state.
-- SELECT: switch the visible Indonesian / English mission title and briefing in the HUD.\n- L3: open/close the Aether City Market. D-pad left/right changes category, up/down changes item, Cross purchases/equips/selects, Circle closes.
+- SELECT: switch the visible Indonesian / English mission title and briefing in the HUD.
+- L3: open/close the Aether City Market.
 
 ## Video and rendering
 
