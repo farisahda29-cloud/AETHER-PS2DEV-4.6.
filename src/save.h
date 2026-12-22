@@ -2,9 +2,10 @@
 #define AETHER_SAVE_H
 #include <tamtypes.h>
 #include "appearance.h"
+#include "relationship.h"
 
-#define AETHER_SAVE_VERSION 2u
-#define AETHER_SAVE_SIZE 64u
+#define AETHER_SAVE_VERSION 3u
+#define AETHER_SAVE_SIZE 120u
 
 typedef struct {
     u32 mission_index;
@@ -23,6 +24,7 @@ typedef struct {
     float health;
     float biomass;
     AetherAppearance appearance;
+    AetherRelationshipSystem relationships;
 } AetherSaveData;
 
 /* Fixed-size, versioned save image. No pointers or compiler-dependent structs
