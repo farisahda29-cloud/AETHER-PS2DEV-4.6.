@@ -582,7 +582,27 @@ int main(void) {
     assert(aether_content_get(AETHER_CONTENT_REWARD, 31u)->id == 31u);
     assert(aether_content_get(AETHER_CONTENT_REWARD, 32u) == 0);
     assert(aether_content_count((AetherContentCategory)99) == 0u);
-    puts("PASS: gameplay systems plus 200-entry character/content catalogue");
+    /* Effects pool remains bounded and rejects invalid or extreme input. */
+    {
+        AetherEffects fx;
+        u32 fi;
+        aether_effects_init(&fx);
+        assert(!aether_effects_spawn(&fx,(AetherEffectType)-1,0,0,0,0,0,0,1,1));
+        assert(!aether_effects_spawn(&fx,AETHER_EFFECT_FLASH,5000,0,0,0,0,0,1,1));
+        for(fi=0;fi<AETHER_EFFECT_CAPACITY;fi++)
+            assert(aether_effects_spawn(&fx,AETHER_EFFECT_DEBRIS,(float)fi,0,0,0,1,0,1,1));
+        assert(aether_effects_active_count(&fx)==AETHER_EFFECT_CAPACITY);
+        assert(aether_effects_spawn(&fx,AETHER_EFFECT_DEBRIS,0.5f,0,0,0,1,0,1,1));
+        assert(aether_effects_active_count(&fx)==AETHER_EFFECT_CAPACITY);
+        assert(fx.merged_visuals==1u);
+        assert(!aether_effects_spawn(&fx,AETHER_EFFECT_FLASH,1000,0,0,0,0,0,1,1));
+        assert(fx.dropped_visuals==1u);
+        aether_effects_update(&fx,0.05f);
+        assert(aether_effects_active_count(&fx)<=AETHER_EFFECT_CAPACITY);
+        aether_effects_update(&fx,1000.0f);
+        assert(aether_effects_active_count(&fx)<=AETHER_EFFECT_CAPACITY);
+    }
+    puts("PASS: gameplay systems plus 200-entry catalogue and effects stress");
     return 0;
 }
 """)
