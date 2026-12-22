@@ -48,8 +48,8 @@ int aether_appearance_set_body(AetherAppearance *a, u8 build)
 
 u32 aether_salon_price(AetherSalonService service)
 {
-    static const u32 prices[4] = {180u, 260u, 420u, 500u};
-    return (u32)service < 4u ? prices[(u32)service] : 0xFFFFFFFFu;
+    static const u32 prices[5] = {180u, 260u, 420u, 500u, 350u};
+    return (u32)service < 5u ? prices[(u32)service] : 0xFFFFFFFFu;
 }
 
 int aether_salon_apply(AetherAppearance *a, u32 *credits,
@@ -57,7 +57,7 @@ int aether_salon_apply(AetherAppearance *a, u32 *credits,
 {
     u32 price;
     AetherAppearance next;
-    if (!a || !credits || (u32)service >= 4u) return 0;
+    if (!a || !credits || (u32)service >= 5u) return 0;
     price = aether_salon_price(service);
     if (*credits < price) return 0;
     next = *a;
@@ -73,6 +73,9 @@ int aether_salon_apply(AetherAppearance *a, u32 *credits,
         break;
     case AETHER_SALON_BODY:
         if (!aether_appearance_set_body(&next, value_a)) return 0;
+        break;
+    case AETHER_SALON_SKIN:
+        if (!aether_appearance_set_skin(&next, value_a)) return 0;
         break;
     default: return 0;
     }
