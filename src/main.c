@@ -1344,6 +1344,7 @@ int main(int argc, char *argv[])
     aether_story_init(&g_story);
     aether_skills_init(&g_skills);
     aether_regions_init(&g_regions);
+    aether_weather_apply_region(&g_weather, g_regions.current_region);
     aether_language_init(&g_language);
     aether_commerce_init(&g_commerce);
     aether_economy_init(&g_economy);
@@ -1469,6 +1470,8 @@ int main(int argc, char *argv[])
         if (g_story.mission_changed) save_campaign_to_card();
         aether_skills_update(&g_skills, g_world.total_kills);
         aether_regions_update(&g_regions, g_story.mission_index);
+        if (g_regions.region_changed)
+            aether_weather_apply_region(&g_weather, g_regions.current_region);
         aether_commerce_update_rewards(&g_commerce, g_world.total_kills);
         g_economy_clock += g_video_delta;
         if (g_economy_clock >= 300.0f) {
