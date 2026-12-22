@@ -75,11 +75,34 @@ int main(void) {
         aether_weather_apply_province(&a,14u);assert(a.climate==AETHER_CLIMATE_TROPICAL);
         aether_weather_apply_province(&a,36u);assert(a.climate==AETHER_CLIMATE_ALPINE);
         assert(aether_weather_climate_for_region(0u)==AETHER_CLIMATE_TROPICAL);
+        assert(aether_weather_climate_for_region(1u)==AETHER_CLIMATE_TROPICAL);
         assert(aether_weather_climate_for_region(2u)==AETHER_CLIMATE_TEMPERATE);
         assert(aether_weather_climate_for_region(3u)==AETHER_CLIMATE_ALPINE);
         assert(aether_weather_climate_for_region(4u)==AETHER_CLIMATE_TEMPERATE);
+        assert(aether_weather_climate_for_region(255u)==AETHER_CLIMATE_TEMPERATE);
         aether_weather_apply_region(&a,0u);assert(a.climate==AETHER_CLIMATE_TROPICAL);
+        aether_weather_apply_region(&a,1u);assert(a.climate==AETHER_CLIMATE_TROPICAL);
         aether_weather_apply_region(&a,3u);assert(a.climate==AETHER_CLIMATE_ALPINE);
+        /* Exercise the actual campaign-region progression and climate hand-off. */
+        {
+            AetherRegionState rs;
+            aether_regions_init(&rs);
+            assert(rs.current_region==0u && rs.region_changed);
+            aether_weather_apply_region(&a,rs.current_region);
+            assert(a.climate==AETHER_CLIMATE_TROPICAL);
+            aether_regions_update(&rs,10u);
+            assert(rs.current_region==1u && rs.region_changed);
+            aether_weather_apply_region(&a,rs.current_region);
+            assert(a.climate==AETHER_CLIMATE_TROPICAL);
+            aether_regions_update(&rs,20u);
+            assert(rs.current_region==2u && rs.region_changed);
+            aether_weather_apply_region(&a,rs.current_region);
+            assert(a.climate==AETHER_CLIMATE_TEMPERATE);
+            aether_regions_update(&rs,30u);
+            assert(rs.current_region==3u && rs.region_changed);
+            aether_weather_apply_region(&a,rs.current_region);
+            assert(a.climate==AETHER_CLIMATE_ALPINE);
+        }
         aether_weather_apply_region(&a,255u);assert(a.climate==AETHER_CLIMATE_ALPINE);
         aether_weather_apply_region(0,3u);
         aether_weather_apply_province(&a,255u);assert(a.climate==AETHER_CLIMATE_ALPINE);
