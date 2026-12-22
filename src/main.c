@@ -512,7 +512,8 @@ static void init_graphics(void)
     dma_channel_fast_waits(DMA_CHANNEL_GIF);
     if (!aether_video_initialize(g_frame.address, g_frame.width,
                                  g_frame.height, g_frame.psm)) {
-        printf("AETHER: video initialization failed.\\n");
+        printf("AETHER: video initialization failed.\
+");
     }
 
     /* Reserve enough GIF packet space for the complete city frame. */
@@ -622,7 +623,14 @@ static qword_t *draw_shop_menu(qword_t *q)
     snprintf(line, sizeof(line), "ITEM %02u / %02u",
              (unsigned)(g_shop_cursor + 1), (unsigned)shop_item_count());
     q = draw_bitmap_text(q, 150, 220, line, 24, 195, 205, 220);
-    if (g_shop_category == 4) {\n        snprintf(line, sizeof(line), "BANK %lu AC / DAY %lu", (unsigned long)g_economy.bank_balance, (unsigned long)g_economy.daily_income);\n        q = draw_bitmap_text(q, 150, 234, line, 24, 130, 225, 175);\n        if (g_shop_cursor < AETHER_CITY_ASSET_COUNT) snprintf(line, sizeof(line), "RENOVATION LEVEL %u / 3", (unsigned)g_economy.level[g_shop_cursor]);\n        else snprintf(line, sizeof(line), "COLLECT CITY INCOME");\n        q = draw_bitmap_text(q, 150, 250, line, 24, 235, 215, 150);\n    }\n    q = draw_bitmap_text(q, 150, 274, "UP DOWN SELECT ITEM", 28, 220, 225, 235);
+    if (g_shop_category == 4) {
+        snprintf(line, sizeof(line), "BANK %lu AC / DAY %lu", (unsigned long)g_economy.bank_balance, (unsigned long)g_economy.daily_income);
+        q = draw_bitmap_text(q, 150, 234, line, 24, 130, 225, 175);
+        if (g_shop_cursor < AETHER_CITY_ASSET_COUNT) snprintf(line, sizeof(line), "RENOVATION LEVEL %u / 3", (unsigned)g_economy.level[g_shop_cursor]);
+        else snprintf(line, sizeof(line), "COLLECT CITY INCOME");
+        q = draw_bitmap_text(q, 150, 250, line, 24, 235, 215, 150);
+    }
+    q = draw_bitmap_text(q, 150, 274, "UP DOWN SELECT ITEM", 28, 220, 225, 235);
     q = draw_bitmap_text(q, 150, 288, "LEFT RIGHT CHANGE CATEGORY", 34, 220, 225, 235);
     q = draw_bitmap_text(q, 150, 302, "CROSS RENOVATE / COLLECT", 24, 220, 225, 235);
     q = draw_bitmap_text(q, 150, 316, "CIRCLE OR L3 CLOSE", 28, 220, 225, 235);
@@ -1168,12 +1176,15 @@ int main(int argc, char *argv[])
     aether_npc_register_all(&g_relationships);
     init_graphics();
     if (!aether_input_init())
-        printf("AETHER: controller unavailable; demo mode.\\n");
+        printf("AETHER: controller unavailable; demo mode.\
+");
     g_memory_card_ready = (u8)aether_mc_save_init();
     if (g_memory_card_ready) load_campaign_from_card();
 
-    printf("AETHER Prototype 1 - GS scene initialized.\n");
-    printf("Xian Nan Lian / original urban block.\n");
+    printf("AETHER Prototype 1 - GS scene initialized.
+");
+    printf("Xian Nan Lian / original urban block.
+");
 
     {
         u16 previous_language_buttons = 0;
