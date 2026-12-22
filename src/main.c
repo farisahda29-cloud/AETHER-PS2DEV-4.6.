@@ -304,7 +304,8 @@ static void init_graphics(void)
     g_frame.width = 640;
     g_frame.height = 448;
     g_frame.mask = 0;
-    g_frame.psm = GS_PSM_32;
+    /* 16-bit color halves the GS framebuffer footprint versus 32-bit. */
+    g_frame.psm = GS_PSM_16;
     g_frame.address = graph_vram_allocate(g_frame.width, g_frame.height,
                                           g_frame.psm, GRAPH_ALIGN_PAGE);
 
