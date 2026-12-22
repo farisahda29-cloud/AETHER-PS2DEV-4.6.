@@ -2,6 +2,7 @@
 #define AETHER_WORLD_H
 #include <tamtypes.h>
 #define AETHER_BUILDING_COUNT 8
+#define AETHER_ENEMY_COUNT 3
 #define AETHER_BTN_LEFT  0x0080
 #define AETHER_BTN_DOWN  0x0040
 #define AETHER_BTN_RIGHT 0x0020
@@ -9,14 +10,20 @@
 #define AETHER_BTN_CROSS 0x4000
 #define AETHER_BTN_R1    0x0800
 #define AETHER_BTN_L1    0x0400
+#define AETHER_BTN_CIRCLE 0x2000
+#define AETHER_BTN_TRIANGLE 0x1000
 typedef struct { float x, y, z; } AetherVec3;
 typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; } AetherBuilding;
 typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; } AetherPlayer;
+typedef struct { AetherVec3 position; float health; float attack_cooldown; u8 active; } AetherEnemy;
 typedef struct { AetherVec3 position; AetherVec3 target; float fov; } AetherCamera;
 typedef struct {
     AetherPlayer player;
     AetherCamera camera;
     AetherBuilding buildings[AETHER_BUILDING_COUNT];
+    AetherEnemy enemies[AETHER_ENEMY_COUNT];
+    float tendril_timer;
+    float absorb_timer;
     u32 frame;
     u16 previous_buttons;
 } AetherWorld;
