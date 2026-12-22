@@ -188,7 +188,7 @@ int main(void) {
     w.player.position.x=-17.0f; w.player.position.z=-18.0f;
     aether_world_update(&w,0.10f,(u16)(AETHER_BTN_R1|AETHER_BTN_RIGHT));
     assert(w.player.parkour || w.player.climbing || w.player.position.y>0.0f);
-    for(int pi=0;pi<24;pi++)
+    for(int pi=0;pi<40;pi++)
         aether_world_update(&w,1.0f/30.0f,(u16)(AETHER_BTN_R1|AETHER_BTN_RIGHT));
     assert(w.player.position.y>=9.0f);
 

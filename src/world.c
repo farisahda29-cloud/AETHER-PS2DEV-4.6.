@@ -285,8 +285,10 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             int bi;
             w->player.velocity.x+=(tx-w->player.velocity.x)*accel*dt;
             w->player.velocity.z+=(tz-w->player.velocity.z)*accel*dt;
-            w->player.position.x+=w->player.velocity.x*dt;
-            w->player.position.z+=w->player.velocity.z*dt;
+            if(!w->player.parkour) {
+                w->player.position.x+=w->player.velocity.x*dt;
+                w->player.position.z+=w->player.velocity.z*dt;
+            }
 
             /* Wall-run: sprint parallel to a nearby facade while airborne. */
             if(w->player.sprinting && w->player.position.y>0.35f) {
