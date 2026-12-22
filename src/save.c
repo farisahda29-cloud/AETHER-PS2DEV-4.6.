@@ -53,7 +53,7 @@ static int valid(const AetherSaveData *d)
     if (d->skill_unlocked_mask & 0xFF000000u) return 0;
     { u8 i; for (i=0u;i<AETHER_CITY_ASSET_COUNT;i++) if (d->economy.level[i] > AETHER_CITY_MAX_LEVEL) return 0; }
     if (d->indonesia.current_province != AETHER_ID_NO_PROVINCE && d->indonesia.current_province >= AETHER_ID_PROVINCE_COUNT) return 0;
-    if (d->indonesia.discovered_mask_high & 0xFFFFFFF0u) return 0;
+    if (d->indonesia.discovered_mask_high & 0xFFFFFFC0u) return 0;
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
     if (d->garage_capacity == 0u) return 0;
