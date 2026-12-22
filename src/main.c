@@ -1214,6 +1214,7 @@ int main(int argc, char *argv[])
 ");
     g_memory_card_ready = (u8)aether_mc_save_init();
     if (g_memory_card_ready) load_campaign_from_card();
+    g_effect_kill_snapshot = g_world.total_kills;
 
     printf("AETHER Prototype 1 - GS scene initialized.\\n");
     printf("Xian Nan Lian / original urban block.\\n");
