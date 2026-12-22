@@ -299,6 +299,33 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     emit_triangle(q, cx - 11, ground - 139, cx - 8, ground - 132,
                   cx - 4, ground - 139, red);
 
+    /*
+     * Face planes: subtle cheek shadow, brow, eyes, nose bridge and mouth.
+     * This is a low-cost screen-space character pass, not a photoreal asset.
+     */
+    emit_triangle(q, cx - 8, ground - 130, cx - 1, ground - 126,
+                  cx - 7, ground - 122, 0xFFB98269);
+    emit_triangle(q, cx + 8, ground - 130, cx + 1, ground - 126,
+                  cx + 7, ground - 122, 0xFFB98269);
+    emit_segment(q, cx - 6, ground - 133, cx - 2, ground - 133,
+                 1, 0xFF352A27);
+    emit_segment(q, cx + 2, ground - 133, cx + 6, ground - 133,
+                 1, 0xFF352A27);
+    emit_segment(q, cx - 5, ground - 131, cx - 2, ground - 131,
+                 2, 0xFFE8E2D8);
+    emit_segment(q, cx + 2, ground - 131, cx + 5, ground - 131,
+                 2, 0xFFE8E2D8);
+    emit_segment(q, cx - 1, ground - 132, cx, ground - 127,
+                 1, 0xFFE6B59A);
+    emit_triangle(q, cx - 1, ground - 127, cx + 2, ground - 127,
+                  cx + 1, ground - 125, 0xFF9B6856);
+    emit_segment(q, cx - 3, ground - 122, cx + 3, ground - 122,
+                 1, 0xFF70413D);
+    emit_segment(q, cx - 9, ground - 134, cx - 10, ground - 128,
+                 2, 0xFFC18B72);
+    emit_segment(q, cx + 9, ground - 134, cx + 10, ground - 128,
+                 2, 0xFFC18B72);
+
     /* Shoulder accents evoke Xian's biological red-black combat design. */
     emit_triangle(q, cx + 9, ground - 116, cx + 19, ground - 111,
                   cx + 12, ground - 104, red);
@@ -321,6 +348,19 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
                   cx + 1, ground - 91, 0xFFB83D4A);
     emit_triangle(q, cx - 2, ground - 108, cx + 1, ground - 91,
                   cx - 1, ground - 91, 0xFF6D1728);
+    /* Cloth folds, seams and directional highlights add material depth. */
+    emit_segment(q, cx - 7, ground - 112, cx - 4, ground - 96,
+                 1, 0xFF59616A);
+    emit_segment(q, cx + 7, ground - 112, cx + 4, ground - 96,
+                 1, 0xFF59616A);
+    emit_segment(q, cx - 6, ground - 82, cx - 10, ground - 70,
+                 1, 0xFF3D4650);
+    emit_segment(q, cx + 6, ground - 82, cx + 10, ground - 70,
+                 1, 0xFF3D4650);
+    emit_segment(q, cx - 6 + ls * 24, ground - 45,
+                 cx - 8 + ls * 30, ground - 18, 1, 0xFF68717B);
+    emit_segment(q, cx + 6 + rs * 24, ground - 45,
+                 cx + 8 + rs * 30, ground - 18, 1, 0xFF68717B);
 
     /* Armored forearm and retractable bio-blade; extends on Cross attack. */
     emit_triangle(q, cx + 20, ground - 91, cx + 30, ground - 83,
