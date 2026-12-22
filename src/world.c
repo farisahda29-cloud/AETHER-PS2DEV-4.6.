@@ -70,10 +70,16 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
         }
     }
     if (pressed & AETHER_BTN_CROSS) {
+        int i;
         w->player.attacking = 1;
         w->player.attack_timer = 0.18f;
         w->player.biomass -= 2.0f;
         if (w->player.biomass < 0.0f) w->player.biomass = 0.0f;
+        for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
+            float ex=w->enemies[i].position.x-w->player.position.x;
+            float ez=w->enemies[i].position.z-w->player.position.z;
+            if(ex*ex+ez*ez<4.0f){ w->enemies[i].health-=35.0f; if(w->enemies[i].health<=0.0f)w->enemies[i].active=0; }
+        }
     }
     if(w->tendril_timer>0.0f)w->tendril_timer-=dt;
     if(w->absorb_timer>0.0f)w->absorb_timer-=dt;
