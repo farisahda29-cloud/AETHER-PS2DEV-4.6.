@@ -21,18 +21,15 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends curl ca-certificates tar make
+          sudo apt-get install -y --no-install-recommends curl ca-certificates tar make file
           export PS2DEV="$HOME/ps2dev"
           mkdir -p "$PS2DEV"
-          curl -fL --retry 3 \
-            https://github.com/ps2dev/ps2dev/releases/download/latest/ps2dev-ubuntu-latest.tar.gz \
-            -o /tmp/ps2dev.tar.gz
+          curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/latest/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
           tar -tzf /tmp/ps2dev.tar.gz >/dev/null
           tar -xzf /tmp/ps2dev.tar.gz --strip-components 1 -C "$PS2DEV"
           {
             echo "PS2DEV=$PS2DEV"
             echo "PS2SDK=$PS2DEV/ps2sdk"
-            echo "GSKIT=$PS2DEV/gsKit"
           } >> "$GITHUB_ENV"
           {
             echo "$PS2DEV/bin"
@@ -42,37 +39,23 @@ jobs:
             echo "$PS2DEV/ps2sdk/bin"
           } >> "$GITHUB_PATH"
 
-      - name: Verify PS2 compilers
+      - name: Compile and verify AETHER ELF
         shell: bash
         run: |
           set -euo pipefail
-          echo "PS2DEV=$PS2DEV"
-          find "$PS2DEV" -type f -name '*gcc' -print | sort
-          if ! find "$PS2DEV" -type f -name '*gcc' -print -quit | grep -q .; then
-            echo "::error::No GCC compiler was found in the downloaded PS2DEV toolchain."
-            exit 1
-          fi
+          command -v mips64r5900el-ps2-elf-gcc
+          test -f "$PS2SDK/ee/startup/linkfile"
+          make clean
+          make V=1
+          test -s aether.elf
+          file aether.elf
+          mkdir -p build
+          cp aether.elf build/aether.elf
 
-      - name: Build AETHER when build files are present
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -f Makefile ] || [ -f makefile ]; then
-            make -j2
-          else
-            echo "::warning::Toolchain is ready, but this repository has no Makefile yet. Add the AETHER PS2 source and build configuration to enable ELF compilation."
-            mkdir -p build
-            printf '%s\n' "PS2DEV installed successfully; project Makefile not present yet." > build/BUILD_STATUS.txt
-          fi
-
-      - name: Upload build output and status
-        if: always()
+      - name: Upload verified PS2 ELF
         uses: actions/upload-artifact@v4
         with:
-          name: aether-ps2-build
-          path: |
-            build/
-            **/*.elf
-            **/*.map
-          if-no-files-found: warn
+          name: aether-ps2-elf
+          path: build/aether.elf
+          if-no-files-found: error
           retention-days: 14
