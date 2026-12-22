@@ -26,6 +26,49 @@ static const AetherBuilding s_city[AETHER_BUILDING_COUNT] = {
     {{26.0f,12.0f,-2.0f},{4.0f,12.0f,4.0f},0x35404A}
 
 };
+
+static int aether_on_roof(const AetherWorld *w,float x,float y,float z)
+{
+    int i;
+    for(i=0;i<AETHER_BUILDING_COUNT;i++) {
+        const AetherBuilding *b=&w->buildings[i];
+        float roof=b->center.y+b->half_extent.y;
+        float dx=x-b->center.x, dz=z-b->center.z, dy=y-roof;
+        if(dx<0.0f)dx=-dx;
+        if(dz<0.0f)dz=-dz;
+        if(dy<0.0f)dy=-dy;
+        if(dx<=b->half_extent.x-0.15f &&
+           dz<=b->half_extent.z-0.15f && dy<=0.28f) return 1;
+    }
+    return 0;
+}
+static void aether_resolve_building_sides(AetherWorld *w)
+{
+    int i;
+    for(i=0;i<AETHER_BUILDING_COUNT;i++) {
+        const AetherBuilding *b=&w->buildings[i];
+        float roof=b->center.y+b->half_extent.y;
+        float minx=b->center.x-b->half_extent.x;
+        float maxx=b->center.x+b->half_extent.x;
+        float minz=b->center.z-b->half_extent.z;
+        float maxz=b->center.z+b->half_extent.z;
+        float x=w->player.position.x,z=w->player.position.z;
+        float left=x-(minx-0.42f),right=(maxx+0.42f)-x;
+        float back=z-(minz-0.42f),front=(maxz+0.42f)-z;
+        float nearest=left;
+        int side=0;
+        if(w->player.position.y>=roof-0.28f) continue;
+        if(left<=0.0f||right<=0.0f||back<=0.0f||front<=0.0f) continue;
+        if(right<nearest){nearest=right;side=1;}
+        if(back<nearest){nearest=back;side=2;}
+        if(front<nearest){nearest=front;side=3;}
+        if(side==0)w->player.position.x=minx-0.42f;
+        else if(side==1)w->player.position.x=maxx+0.42f;
+        else if(side==2)w->player.position.z=minz-0.42f;
+        else w->player.position.z=maxz+0.42f;
+    }
+}
+
 void aether_world_init(AetherWorld *w)
 {
     int i;
@@ -177,7 +220,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             float z=w->enemies[i].position.z-w->player.position.z;
             if(x*x+z*z<4.0f)near=1;
         }
-        if(!near && !w->swinging && w->player.position.y<=0.05f) {
+        if(!near && !w->swinging && !w->player.jumping && !w->player.parkour && (w->player.position.y<=0.05f || aether_on_roof(w,w->player.position.x,w->player.position.y,w->player.position.z))) {
             w->player.jumping=1; w->player.velocity.y=8.8f; w->player.gliding=0;
         } else if(near) {
             w->player.attacking=1; w->player.attack_timer=0.22f;
@@ -207,6 +250,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     }
     {
         float dx=0.0f,dz=0.0f;
+        float old_y=w->player.position.y;
         if(buttons&AETHER_BTN_LEFT)dx-=1.0f;
         if(buttons&AETHER_BTN_RIGHT)dx+=1.0f;
         if(buttons&AETHER_BTN_UP)dz-=1.0f;
@@ -238,13 +282,42 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
         } else {
             float tx=dx*speed,tz=dz*speed;
             float accel=(dx!=0.0f||dz!=0.0f)?13.0f:7.0f;
+            int bi;
             w->player.velocity.x+=(tx-w->player.velocity.x)*accel*dt;
             w->player.velocity.z+=(tz-w->player.velocity.z)*accel*dt;
             w->player.position.x+=w->player.velocity.x*dt;
             w->player.position.z+=w->player.velocity.z*dt;
+
+            /* Wall-run: sprint parallel to a nearby facade while airborne. */
+            if(w->player.sprinting && w->player.position.y>0.35f) {
+                for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
+                    const AetherBuilding *b=&w->buildings[bi];
+                    float roof=b->center.y+b->half_extent.y;
+                    float x=w->player.position.x,z=w->player.position.z;
+                    float ax=x-(b->center.x-b->half_extent.x);
+                    float bx=x-(b->center.x+b->half_extent.x);
+                    float az=z-(b->center.z-b->half_extent.z);
+                    float bz=z-(b->center.z+b->half_extent.z);
+                    if(ax<0.0f)ax=-ax;if(bx<0.0f)bx=-bx;
+                    if(az<0.0f)az=-az;if(bz<0.0f)bz=-bz;
+                    if(w->player.position.y<roof-0.35f &&
+                       ((ax<0.72f||bx<0.72f) &&
+                        z>b->center.z-b->half_extent.z+0.2f &&
+                        z<b->center.z+b->half_extent.z-0.2f &&
+                        (dz!=0.0f||w->player.jumping)) ||
+                       (w->player.position.y<roof-0.35f &&
+                        (az<0.72f||bz<0.72f) &&
+                        x>b->center.x-b->half_extent.x+0.2f &&
+                        x<b->center.x+b->half_extent.x-0.2f &&
+                        (dx!=0.0f||w->player.jumping))) {
+                        w->player.wall_running=1;
+                        break;
+                    }
+                }
+            }
             if(w->player.jumping) {
                 w->player.position.y+=w->player.velocity.y*dt;
-                w->player.velocity.y-=19.0f*dt;
+                w->player.velocity.y-=(w->player.wall_running?3.0f:19.0f)*dt;
                 if(w->player.position.y<=0.0f) {
                     w->player.position.y=0.0f;w->player.velocity.y=0.0f;
                     w->player.jumping=0;w->player.gliding=0;
@@ -252,13 +325,16 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             } else if(w->player.gliding&&w->player.position.y>0.0f) {
                 w->player.position.y-=0.65f*dt;
                 if(w->player.position.y<0.0f)w->player.position.y=0.0f;
-            } else if(w->player.position.y>0.0f) {
+            } else if(w->player.wall_running) {
+                w->player.position.y-=0.55f*dt;
+            } else if(w->player.position.y>0.0f &&
+                      !aether_on_roof(w,w->player.position.x,w->player.position.y,w->player.position.z)) {
                 w->player.position.y-=5.5f*dt;
                 if(w->player.position.y<=0.0f){w->player.position.y=0.0f;w->player.gliding=0;}
             }
-            /* Sprinting into a reachable facade triggers a short assisted mantle. */
-            if(w->player.sprinting&&w->player.jumping&&!w->player.parkour&&(dx!=0.0f||dz!=0.0f)) {
-                int bi;
+
+            /* Sprint into a facade to climb; a jump is optional. */
+            if(w->player.sprinting&&!w->player.parkour&&(dx!=0.0f||dz!=0.0f)) {
                 for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
                     const AetherBuilding *b=&w->buildings[bi];
                     float roof=b->center.y+b->half_extent.y;
@@ -267,18 +343,41 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
                     if(dx< -0.1f&&dz==0.0f&&w->player.position.z>=b->center.z-b->half_extent.z-0.5f&&w->player.position.z<=b->center.z+b->half_extent.z+0.5f)gap=w->player.position.x-(b->center.x+b->half_extent.x);
                     if(dz>0.1f&&dx==0.0f&&w->player.position.x>=b->center.x-b->half_extent.x-0.5f&&w->player.position.x<=b->center.x+b->half_extent.x+0.5f)gap=b->center.z-b->half_extent.z-w->player.position.z;
                     if(dz< -0.1f&&dx==0.0f&&w->player.position.x>=b->center.x-b->half_extent.x-0.5f&&w->player.position.x<=b->center.x+b->half_extent.x+0.5f)gap=w->player.position.z-(b->center.z+b->half_extent.z);
-                    if(gap>=-0.5f&&gap<1.2f&&roof>w->player.position.y&&roof<=w->player.position.y+4.8f) {
-                        w->player.parkour=1;w->player.parkour_target_y=roof;w->player.velocity.y=0.0f;break;
+                    if(gap>=-0.35f&&gap<1.05f&&roof>w->player.position.y+0.45f) {
+                        w->player.parkour=1;w->player.parkour_target_y=roof;
+                        w->player.velocity.y=0.0f;w->player.jumping=0;break;
                     }
                 }
             }
             if(w->player.parkour) {
-                w->player.position.y+=7.0f*dt;w->player.climbing=1;w->player.wall_running=1;
+                w->player.position.y+=7.0f*dt;
+                w->player.climbing=1;w->player.wall_running=1;
                 if(w->player.position.y>=w->player.parkour_target_y) {
-                    w->player.position.y=w->player.parkour_target_y;w->player.parkour=0;w->player.jumping=0;
-                    w->player.velocity.y=0.0f;w->player.position.x+=dx*0.8f;w->player.position.z+=dz*0.8f;
+                    w->player.position.y=w->player.parkour_target_y;
+                    w->player.parkour=0;w->player.jumping=0;w->player.velocity.y=0.0f;
+                    w->player.position.x+=dx*0.8f;w->player.position.z+=dz*0.8f;
                 }
             }
+
+            /* Land on rooftop surfaces and keep the roof solid underfoot. */
+            for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
+                const AetherBuilding *b=&w->buildings[bi];
+                float roof=b->center.y+b->half_extent.y;
+                float rx=w->player.position.x-b->center.x;
+                float rz=w->player.position.z-b->center.z;
+                if(rx<0.0f)rx=-rx;if(rz<0.0f)rz=-rz;
+                if(rx<=b->half_extent.x-0.15f&&rz<=b->half_extent.z-0.15f) {
+                    if(old_y>=roof-0.25f && w->player.position.y<=roof+0.08f &&
+                       w->player.position.y>=roof-1.5f) {
+                        w->player.position.y=roof;w->player.velocity.y=0.0f;
+                        w->player.jumping=0;w->player.parkour=0;w->player.gliding=0;
+                    } else if(!w->player.jumping&&!w->player.parkour&&
+                              w->player.position.y<roof&&old_y>=roof-0.25f) {
+                        w->player.position.y=roof;w->player.velocity.y=0.0f;
+                    }
+                }
+            }
+            if(!w->player.parkour) aether_resolve_building_sides(w);
         }
         if(w->player.position.x< -AETHER_WORLD_LIMIT)w->player.position.x=-AETHER_WORLD_LIMIT;
         if(w->player.position.x>AETHER_WORLD_LIMIT)w->player.position.x=AETHER_WORLD_LIMIT;
