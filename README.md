@@ -108,3 +108,15 @@ The evolution tree now contains 24 actual skill definitions across Blade, Tendri
 
 
 Implemented passive skill effects now feed the simulation: Super Sprint (skill 9 in the menu / bit 8) increases sprint speed by 25%; Rapid Regeneration (bit 7) restores health gradually; Biomass Siphon (bit 20) returns biomass on kills. The world receives the saved skill mask from the campaign state before each player simulation step.
+
+
+## City economy: Brotherhood-inspired renovation loop
+
+The city market's fifth category is **CITY RENOVATION**. It replaces the experimental bond/investment menu with a city-rebuilding loop inspired by the broad economic structure of Assassin's Creed Brotherhood, implemented with original AETHER locations and business identities.
+
+- Eight establishments can be renovated: blacksmith, tailor, doctor, food market, garage, courier office, bio-tech lab, and entertainment hall.
+- Each establishment has three renovation levels. Each level has a purchase cost and a higher daily income.
+- A game day advances every five minutes of active gameplay. Owned businesses deposit their combined income into a city bank balance.
+- The player visits the market's **BANK COLLECT** entry to transfer the stored balance into their AC wallet.
+- Owned homes also provide a small daily rent payment.
+- This is a first logic/UI integration pass. Business ownership, renovation levels, and bank balance are not yet included in the memory-card save format; district map ownership, physical storefront renovation visuals, and NPC shop activity remain future implementation work.
