@@ -28,6 +28,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "relationship.h"
 #include "npc_world.h"
 #include "content_catalog.h"
+#include "economy.h"
 
 int main(void) {
     AetherWorld w;
@@ -35,6 +36,8 @@ int main(void) {
     AetherWorld skill_world;
     AetherStory story;
     AetherCommerce shop;
+    AetherEconomy economy;
+    u32 economy_wallet = 60000u;
     AetherSkillState skills;
     AetherRegionState regions;
     AetherLanguage language;
@@ -248,6 +251,21 @@ int main(void) {
     aether_story_update(&story, 6, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
     assert(story.mission_index == 2 && story.mission_changed);
 
+    aether_economy_init(&economy);
+    assert(aether_economy_buy_business(&economy, &economy_wallet, 0u));
+    assert(economy_wallet == 51000u);
+    assert(aether_economy_collect_income(&economy, &economy_wallet) == 420u);
+    assert(economy_wallet == 51420u);
+    assert(aether_economy_buy_bond(&economy, &economy_wallet, 0u));
+    assert(economy_wallet == 48420u);
+    aether_economy_advance_day(&economy, &economy_wallet);
+    aether_economy_advance_day(&economy, &economy_wallet);
+    assert(economy.bond_days_left[0] == 1u);
+    aether_economy_advance_day(&economy, &economy_wallet);
+    assert(!(economy.bond_active & 1u));
+    assert(economy_wallet == 54096u);
+    assert(aether_economy_property_rent(2u) == 180u);
+    assert(!aether_economy_buy_business(&economy, &economy_wallet, 99u));
     aether_commerce_init(&shop);
     assert(shop.credits == 8000);
     assert(aether_commerce_buy_clothing(&shop, 1));
