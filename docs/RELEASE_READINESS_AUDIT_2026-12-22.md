@@ -86,3 +86,12 @@ Documentation-only audit update commit `2609a6574cf8afc320e79c461118d3236780924d
 Additional source inspection confirms that weather state logic, bounded visual-effects allocation/merging, vehicle damage state transitions, and selectable co-op camera policy (AUTO, forced shared, forced split) have host regression coverage. In forced shared mode the camera policy remains shared at large player distances; this is a logic-level guarantee only. It does not verify a complete in-game multiplayer experience, camera composition/rendering, or runtime behavior on PCSX2/physical PS2.
 
 Outstanding release gates remain unchanged: emulator and hardware boot/playability tests, frame-time and memory profiling, production 3D art/animation/audio/UI, complete campaign scripting and world assets, full vehicle/property presentation, and final distribution packaging. Build #310 is a CI pass, not a declaration that the game is complete or bug-free.
+
+
+## 2026-12-23 — Engineering backlog and verification update
+
+- Added `docs/MASTER_WORK_BACKLOG_1000.md`: exactly 1,000 individually numbered engineering work items (AET-0001 through AET-1000) across 25 workstreams. These are work tasks, not game catalog entries. All start as TODO; no task is implied complete by its presence in the backlog.
+- README now links to the master backlog.
+- Build #315 completed successfully (7/7 workflow steps): compatibility guards, host gameplay regression tests, PS2 ELF compilation and verification, and artifact upload all passed for commit `d6aef2a3cd64240fd2d53496af0658ac80907979`.
+- Build #316 was queued for backlog commit `69ffd661858eb74f468b4d01d7d1c0f5f32b02a7`; its outcome must be checked separately. The README update creates another commit and may trigger another run.
+- A successful CI build is not proof of complete game content, emulator playability, real PS2 hardware compatibility, performance targets, or zero defects. Those remain release gates and must be closed with runtime evidence.
