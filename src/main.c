@@ -1105,6 +1105,14 @@ static void save_campaign_to_card(void)
     data.vehicle_health = (u8)(g_vehicle_damage.health + 0.5f);
     data.vehicle_state = g_vehicle_damage.state;
     data.campaign_complete = g_story.campaign_complete;
+    data.mission_kill_progress = 0u;
+    if (!g_story.campaign_complete) {
+        const AetherStoryMission *current = aether_story_current(&g_story);
+        u32 progress = g_world.total_kills >= g_story.mission_start_kills ?
+            g_world.total_kills - g_story.mission_start_kills : 0u;
+        if (progress > current->required_kills) progress = current->required_kills;
+        data.mission_kill_progress = (u8)progress;
+    }
     (void)aether_mc_save_write(&data);
 }
 
@@ -1114,7 +1122,8 @@ static void load_campaign_from_card(void)
     if (!g_memory_card_ready || !aether_mc_save_read(&data)) return;
     if (data.mission_index >= AETHER_STORY_MISSION_COUNT) return;
     g_story.mission_index = data.mission_index;
-    g_story.mission_start_kills = data.total_kills;
+    g_story.mission_start_kills = data.total_kills >= data.mission_kill_progress ?
+        data.total_kills - data.mission_kill_progress : data.total_kills;
     g_story.confirmed_kills = data.total_kills;
     g_story.campaign_complete = data.campaign_complete;
     g_story.mission_changed = 1;
