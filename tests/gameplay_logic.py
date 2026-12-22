@@ -285,6 +285,9 @@ int main(void) {
     assert(!aether_world_damage_building(&w,0u,10.0f));
     assert(!aether_world_damage_building(&w,AETHER_BUILDING_COUNT,10.0f));
     assert(!aether_world_damage_building(&w,0u,-1.0f));
+    aether_world_init(&w);
+    assert(aether_world_neural_pulse(&w)==5);
+    assert(w.buildings[22].health<=90.0f || w.buildings[22].collapse_stage>0u);
 
     /* Facade sprint starts a mantle; the climb reaches a rooftop. */
     aether_world_init(&w);
