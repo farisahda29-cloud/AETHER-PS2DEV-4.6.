@@ -151,7 +151,21 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
         }
         if(best>=0) {
             float x,y,z,d2,len; const AetherBuilding *b=&w->buildings[best];
-            w->swing_anchor.x=b->center.x; w->swing_anchor.y=b->center.y+b->half_extent.y; w->swing_anchor.z=b->center.z;
+            {
+                float ox=w->player.position.x-b->center.x;
+                float oz=w->player.position.z-b->center.z;
+                float ax,az;
+                if(ox<0.0f)ax=-ox;else ax=ox;
+                if(oz<0.0f)az=-oz;else az=oz;
+                if(ax+az<0.05f)ox=(w->player.yaw>=0.0f)?1.0f:-1.0f;
+                w->swing_anchor.x=b->center.x;
+                w->swing_anchor.z=b->center.z;
+                if((ox<0.0f?-ox:ox)>=(oz<0.0f?-oz:oz))
+                    w->swing_anchor.x+=((ox>=0.0f)?1.0f:-1.0f)*b->half_extent.x*0.82f;
+                else
+                    w->swing_anchor.z+=((oz>=0.0f)?1.0f:-1.0f)*b->half_extent.z*0.82f;
+                w->swing_anchor.y=b->center.y+b->half_extent.y;
+            }
             x=w->player.position.x-w->swing_anchor.x; y=w->player.position.y-w->swing_anchor.y; z=w->player.position.z-w->swing_anchor.z;
             d2=x*x+y*y+z*z; len=d2>0.0001f?d2:0.0001f;
             {int n;for(n=0;n<5;n++)len=0.5f*(len+d2/len);}

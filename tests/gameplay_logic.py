@@ -178,6 +178,7 @@ int main(void) {
     w.player.position.x=-12.0f;w.player.position.z=-18.0f;
     aether_world_update(&w,1.0f/60.0f,(u16)(AETHER_BTN_R1|AETHER_BTN_R2));
     assert(w.swinging&&w.swing_length>1.0f);
+    assert(w.swing_anchor.x>w.player.position.x+1.0f || w.swing_anchor.z>w.player.position.z+1.0f);
     aether_world_update(&w,1.0f/60.0f,(u16)(AETHER_BTN_R1|AETHER_BTN_R2|AETHER_BTN_UP));
     assert(w.swinging);
     aether_world_update(&w,1.0f/60.0f,0);
