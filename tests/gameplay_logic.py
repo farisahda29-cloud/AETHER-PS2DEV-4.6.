@@ -36,7 +36,8 @@ int main(void) {
     AetherSaveData save_in, save_out;
     AetherCoopCameraState camera;
     AetherCoopSession coop;
-    AetherAppearance appearance, presets[AETHER_APPEARANCE_PRESET_COUNT];\n    u32 salon_wallet = 2000u;
+    AetherAppearance appearance, presets[AETHER_APPEARANCE_PRESET_COUNT];
+    u32 salon_wallet = 2000u;
     u8 save_image[AETHER_SAVE_SIZE];
     aether_appearance_default(&appearance);
     assert(aether_appearance_valid(&appearance));
