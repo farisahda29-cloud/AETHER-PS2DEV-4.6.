@@ -71,6 +71,9 @@ int main(void) {
     assert(appearance.face_shape == 3u && appearance.face_detail == 2u);
     assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 4u, 0u));
     assert(appearance.body_build == 4u && salon_wallet == 640u);
+    assert(aether_salon_price(AETHER_SALON_SKIN) == 350u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_SKIN, 5u, 0u));
+    assert(appearance.skin_tone == 5u && salon_wallet == 290u);
     aether_appearance_save_preset(&appearance, presets, 1u);
     aether_appearance_default(&appearance);
     assert(aether_appearance_load_preset(&appearance, presets, 1u));
