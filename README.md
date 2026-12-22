@@ -63,3 +63,17 @@ The current renderer is a software-projected GS scene, not a production 3D open-
 GitHub Actions installs the PS2 toolchain, runs NTSC/PAL host tests and gameplay-logic regression tests, compiles the EE sources, verifies the MIPS ELF, and uploads the aether-ps2-elf artifact. A successful CI build confirms compilation and packaging only. It does not prove visual correctness, gameplay completeness, performance, or operation on PCSX2 or physical PS2 hardware.
 
 See docs/PS2_SCPH77000_PERFORMANCE_PROFILE.md for the hardware test plan.
+
+
+## Playable avatar: AETHER
+
+AETHER is a distinct optional playable character: the luminous architect of the bio-network, with silver-white hair, cyan eyes, a dark tailored coat, a star-shaped neural core and cyan energy filaments. AETHER does not replace Xian Nan Lian, who remains the campaign protagonist. The PS2 implementation uses a dedicated procedural palette and low-cost silhouette accents, not a high-poly imported model.
+
+AETHER has one signature exclusive identity and seven alternate costumes. Other playable characters and NPCs keep their own identities and receive separate costume collections as the roster expands.
+
+Field controls:
+- SELECT + TRIANGLE: switch between Xian and AETHER.
+- SELECT + LEFT / RIGHT: cycle AETHER's eight costumes.
+- SELECT alone: toggle Indonesian / English.
+
+The 200+ content target applies across the whole project: character entries, costume designs, missions, enemy variants, abilities, traversal challenges, city activities, props, rewards and test cases. It does not mean 200 AETHER skins. Content should be data-driven and reused where possible to fit PS2 memory and CPU limits.

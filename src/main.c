@@ -24,6 +24,7 @@
 #include "appearance.h"
 #include "relationship.h"
 #include "npc_world.h"
+#include "avatar_catalog.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -34,6 +35,8 @@ static AetherCommerce g_commerce;
 static AetherCoopSession g_coop;
 static AetherAppearance g_appearance;
 static AetherRelationshipSystem g_relationships;
+static u8 g_avatar_active;
+static u8 g_avatar_costume;
 static u16 g_previous_salon_buttons;
 static u8 g_shop_category;
 static u8 g_shop_cursor;
@@ -209,7 +212,9 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     u32 skin = skin_palette[g_appearance.skin_tone < 6u ? g_appearance.skin_tone : 2u];
     u32 hair = hair_palette[g_appearance.hair_color < 8u ? g_appearance.hair_color : 0u];
     u32 red = 0xFF8E2935;
+    AetherAvatarPalette avatar_palette;
     float build_width = 1.0f + ((float)g_appearance.body_build - 2.0f) * 0.055f;
+    if (g_avatar_active) { avatar_palette = aether_avatar_palette(g_avatar_costume); coat = avatar_palette.primary; dark = avatar_palette.secondary; red = avatar_palette.glow; hair = avatar_palette.hair; }
     aether_xian_pose(world, &pose);
     ls = pose.leg_swing;
     rs = -pose.leg_swing;
@@ -232,6 +237,15 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     set_color(&base, 255, 255, 255);
     *q = draw_prim_start(*q, 0, &prim, &base);
 
+    if (g_avatar_active) {
+        emit_triangle(q,cx-11,ground-139,cx,ground-151,cx+11,ground-139,avatar_palette.hair);
+        emit_segment(q,cx-6,ground-132,cx-2,ground-132,2,0xFF54F4FF);
+        emit_segment(q,cx+2,ground-132,cx+6,ground-132,2,0xFF54F4FF);
+        emit_triangle(q,cx-5,ground-108,cx,ground-115,cx+5,ground-108,avatar_palette.glow);
+        emit_triangle(q,cx-5,ground-108,cx+5,ground-108,cx,ground-98,0xFFB8FFFF);
+        emit_segment(q,cx-18,ground-101,cx-29,ground-74,2,0xFF54DFFF);
+        emit_segment(q,cx+18,ground-101,cx+29,ground-74,2,0xFF54DFFF);
+    }
     /* Legs: hips, knees and boots, animated by the walk/run cycle. */
     emit_segment(q, cx - 5, ground - 88, cx - 7 + ls * 24, ground - 43, 6, coat);
     emit_segment(q, cx - 7 + ls * 24, ground - 43, cx - 12 + ls * 38, ground - 5, 5, dark);
@@ -1119,8 +1133,12 @@ int main(int argc, char *argv[])
         for (;;) {
         u16 buttons = aether_input_read();
         u16 player2_buttons = aether_input_read_port(1);
-        if ((buttons & AETHER_BTN_SELECT) && !(previous_language_buttons & AETHER_BTN_SELECT))
-            aether_language_toggle(&g_language);
+        if ((buttons & AETHER_BTN_SELECT) && !(previous_language_buttons & AETHER_BTN_SELECT)) {
+            if (buttons & AETHER_BTN_TRIANGLE) g_avatar_active = (u8)!g_avatar_active;
+            else if (buttons & AETHER_BTN_LEFT) g_avatar_costume = (u8)((g_avatar_costume + 7u) % AETHER_AVATAR_COSTUME_COUNT);
+            else if (buttons & AETHER_BTN_RIGHT) g_avatar_costume = (u8)((g_avatar_costume + 1u) % AETHER_AVATAR_COSTUME_COUNT);
+            else aether_language_toggle(&g_language);
+        }
         previous_language_buttons = buttons;
         update_shop_menu(buttons, &previous_menu_buttons);
         /* Home salon controls: D-pad cycles style, color, skin and body. */
