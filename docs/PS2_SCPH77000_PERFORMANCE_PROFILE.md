@@ -42,3 +42,14 @@ The current repository scene is still a compact prototype renderer with a small 
 - The main loop currently advances simulation with a fixed 1/60-second step and waits for vertical sync. This must be made video-mode-aware before PAL timing can be considered correct.
 - Do not use frame-rate claims from CI builds as evidence of console performance. CI verifies compilation and ELF structure only.
 - The 60 FPS goal applies first to a controlled test scene. Full open-world streaming, dense combat, and maximum bio-effects must each pass separate hardware profiling.
+
+
+## Universal video compatibility profile
+
+- Detect the console region with PS2SDK `graph_get_region()`; use the returned NTSC or PAL region rather than assuming the user's country or cable type.
+- Boot through the SDK's standard interlaced output path for broad composite/component/RGB display compatibility. The game cannot reliably identify the physical cable or query every television's supported timings.
+- Explicitly apply the detected region with `graph_set_mode(GRAPH_MODE_INTERLACED, region, GRAPH_MODE_FIELD, GRAPH_ENABLE)`, configure the logical 640×448 screen, and bind the framebuffer.
+- Use a 1/60 s simulation step for NTSC and 1/50 s for PAL so gameplay timing follows the selected video cadence. This is a region-based fixed-step baseline; a later timer/accumulator implementation is still preferable for robust frame pacing.
+- Progressive modes (480p/576p) must be optional user-selected modes with a safe interlaced fallback. Do not automatically force progressive because composite displays and some converters/TVs will not accept it. PS2SDK exposes 480p and 576p mode constants, but actual support depends on the output path, display, and system software/BIOS.
+- A universal PS2 build does not mean universal 120 Hz output. Standard NTSC/PAL output remains tied to the console's video timing; 120 FPS can only be an internal/rendering experiment and cannot be promised as 120 distinct displayed frames per second.
+- The current renderer still uses a fixed 640×448 logical canvas. PAL timing is selected, but PAL-specific vertical layout/overscan and progressive-mode UI selection require further implementation and real-console validation.
