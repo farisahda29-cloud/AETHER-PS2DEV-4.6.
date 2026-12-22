@@ -1010,6 +1010,8 @@ static void save_campaign_to_card(void)
     data.skill_unlocked_mask = g_skills.unlocked_mask;
     data.economy = g_economy;
     data.indonesia = g_indonesia;
+    data.vehicle_health = (u8)(g_vehicle_damage.health + 0.5f);
+    data.vehicle_state = g_vehicle_damage.state;
     (void)aether_mc_save_write(&data);
 }
 
@@ -1045,6 +1047,13 @@ static void load_campaign_from_card(void)
     g_commerce.last_rewarded_kill = data.total_kills;
     g_economy = data.economy;
     g_indonesia = data.indonesia;
+    aether_vehicle_damage_init(&g_vehicle_damage);
+    g_vehicle_damage.health = (float)data.vehicle_health;
+    g_vehicle_damage.state = data.vehicle_state;
+    if (g_vehicle_damage.state == AETHER_VEHICLE_DISABLED)
+        g_vehicle_damage.explosion_timer = 0.75f;
+    g_vehicle_damage.hit_cooldown = 0.0f;
+    g_vehicle_explosion_emitted = (u8)(g_vehicle_damage.state == AETHER_VEHICLE_EXPLODED);
 }
 
 static void render_scene(void)
