@@ -184,6 +184,9 @@ int main(void) {
     save_in.garage_capacity = 5; save_in.player_x = -3.5f;
     save_in.player_y = 2.0f; save_in.player_z = 8.25f;
     save_in.health = 87.5f; save_in.biomass = 61.0f;
+    aether_appearance_default(&save_in.appearance);
+    save_in.appearance.hair_style = 7u;
+    save_in.appearance.skin_tone = 5u;
     assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
     assert(aether_save_decode(save_image, sizeof(save_image), &save_out));
     assert(save_out.mission_index == save_in.mission_index);
@@ -191,6 +194,7 @@ int main(void) {
     assert(save_out.credits == save_in.credits);
     assert(save_out.vehicles_owned == save_in.vehicles_owned);
     assert(save_out.player_x == save_in.player_x && save_out.health == save_in.health);
+    assert(save_out.appearance.hair_style == 7u && save_out.appearance.skin_tone == 5u);
     save_image[18] ^= 0x40u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
     assert(!aether_save_decode(save_image, sizeof(save_image)-1u, &save_out));
