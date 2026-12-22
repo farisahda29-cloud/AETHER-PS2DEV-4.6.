@@ -1364,7 +1364,7 @@ int main(int argc, char *argv[])
                 g_vehicle_explosion_emitted = 1u;
             }
             if (!g_home_interior && !g_vehicle_mode && !g_commerce.menu_open)
-                aether_npc_world_update(g_video_delta);
+                aether_npc_world_update(g_video_delta, g_economy_clock);
             npc_consumed = update_npc_interaction(buttons);
             int interaction_consumed = update_world_interaction(buttons);
             if (g_commerce.menu_open) {
