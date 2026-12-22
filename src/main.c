@@ -418,6 +418,9 @@ static void draw_city_3d(qword_t **q)
         float x0=b->center.x-b->half_extent.x, x1=b->center.x+b->half_extent.x;
         float z0=b->center.z-b->half_extent.z, z1=b->center.z+b->half_extent.z;
         float y0=0.0f, y1=b->center.y+b->half_extent.y;
+        if (b->collapse_stage>=3u) y1=0.45f;
+        else if (b->collapse_stage==2u) y1=0.9f;
+        else if (b->collapse_stage==1u) y1*=0.88f;
         AetherScreenPoint a=project_city_vertex(x0,y0,z1);
         AetherScreenPoint bb=project_city_vertex(x1,y0,z1);
         AetherScreenPoint c=project_city_vertex(x1,y1,z1);
@@ -426,13 +429,15 @@ static void draw_city_3d(qword_t **q)
         AetherScreenPoint ff=project_city_vertex(x1,y1,z0);
         AetherScreenPoint h=project_city_vertex(x0,y1,z0);
         u32 near_col=0xFF394957, side_col=0xFF202D39, roof_col=0xFF65717A;
+        if (b->collapse_stage==1u) { near_col=0xFF76513D; side_col=0xFF49352D; }
+        if (b->collapse_stage>=2u) { near_col=0xFF514B46; side_col=0xFF393633; roof_col=0xFF665D55; }
         int row,col;
         if (i & 1) { near_col=0xFF46515B; side_col=0xFF29343F; }
         emit_city_quad(q,a,bb,c,d,near_col);
         emit_city_quad(q,bb,e,ff,c,side_col);
         emit_city_quad(q,d,c,ff,h,roof_col);
-        /* Repeating window bands give the block readable scale. */
-        for(row=1;row<5;row++) {
+        /* Repeating windows are omitted on damaged/collapsed structures. */
+        for(row=1;row<5 && b->collapse_stage==0u;row++) {
             float wy=(float)row*(y1/5.5f);
             for(col=0;col<2;col++) {
                 float wx=x0+(x1-x0)*(0.28f+(float)col*0.42f);
