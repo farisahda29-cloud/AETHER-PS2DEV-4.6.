@@ -67,13 +67,28 @@ int main(void) {
     {
         AetherWeather a,b;
         aether_weather_init(&a,1234u,AETHER_CLIMATE_ALPINE);
-        assert(aether_weather_climate_for_province(14u)==AETHER_CLIMATE_TROPICAL);
-        assert(aether_weather_climate_for_province(32u)==AETHER_CLIMATE_ALPINE);
-        assert(aether_weather_climate_for_province(35u)==AETHER_CLIMATE_ALPINE);
-        assert(aether_weather_climate_for_province(36u)==AETHER_CLIMATE_ALPINE);
-        assert(aether_weather_climate_for_province(255u)==AETHER_CLIMATE_TEMPERATE);
-        aether_weather_apply_province(&a,14u);assert(a.climate==AETHER_CLIMATE_TROPICAL);
-        aether_weather_apply_province(&a,36u);assert(a.climate==AETHER_CLIMATE_ALPINE);
+        /* Exhaustively validate all 38 province IDs against metadata and climate presets. */
+        {
+            u8 province_id;
+            for (province_id = 0u; province_id < AETHER_ID_PROVINCE_COUNT; ++province_id) {
+                const AetherIndonesiaProvince *province = aether_indonesia_province(province_id);
+                AetherClimate expected = (province_id == 32u || province_id == 35u ||
+                    province_id == 36u) ? AETHER_CLIMATE_ALPINE : AETHER_CLIMATE_TROPICAL;
+                assert(province != 0);
+                assert(province->id == province_id);
+                assert(province->province != 0 && province->province[0] != '\\0');
+                assert(aether_weather_climate_for_province(province_id) == expected);
+                aether_weather_apply_province(&a, province_id);
+                assert(a.climate == expected);
+            }
+            assert(aether_indonesia_province(AETHER_ID_PROVINCE_COUNT) == 0);
+            assert(aether_weather_climate_for_province(AETHER_ID_PROVINCE_COUNT) ==
+                   AETHER_CLIMATE_TEMPERATE);
+            assert(aether_weather_climate_for_province(255u) == AETHER_CLIMATE_TEMPERATE);
+            /* The sentinel means "no active province": do not reset current climate. */
+            aether_weather_apply_province(&a, AETHER_ID_NO_PROVINCE);
+            assert(a.climate == AETHER_CLIMATE_TROPICAL);
+        }
         assert(aether_weather_climate_for_region(0u)==AETHER_CLIMATE_TROPICAL);
         assert(aether_weather_climate_for_region(1u)==AETHER_CLIMATE_TROPICAL);
         assert(aether_weather_climate_for_region(2u)==AETHER_CLIMATE_TEMPERATE);
