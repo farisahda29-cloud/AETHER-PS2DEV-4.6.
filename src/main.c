@@ -766,6 +766,8 @@ static qword_t *draw_home_interior(qword_t *q)
     q = draw_bitmap_text(q, 52, 54,
         aether_commerce_home(g_commerce.current_home)->name, 32, 245, 235, 225);
     q = draw_bitmap_text(q, 52, 94, "WARDROBE", 16, 235, 200, 145);
+    q = draw_bitmap_text(q, 52, 112, "SALON D-PAD HAIR STYLE", 24, 220, 190, 145);
+    q = draw_bitmap_text(q, 52, 124, "UP COLOR DOWN SKIN L1 BODY R1 FACE", 34, 220, 190, 145);
     q = draw_bitmap_text(q, 425, 94, "GARAGE", 16, 235, 200, 145);
     q = draw_bitmap_text(q, 260, 306, "RECOVERY AND SAFEHOUSE", 28, 220, 225, 235);
     q = draw_bitmap_text(q, 52, 372, "D PAD EXPLORE ROOM", 24, 220, 225, 235);
