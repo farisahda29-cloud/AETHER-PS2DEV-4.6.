@@ -51,7 +51,8 @@ static void init_graphics(void)
     graph_initialize(g_frame.address, g_frame.width, g_frame.height,
                      g_frame.psm, 0, 0);
 
-    g_packet = packet_init(128, PACKET_NORMAL);
+    /* Reserve enough GIF packet space for the complete city frame. */
+    g_packet = packet_init(512, PACKET_NORMAL);
     {
         qword_t *q = g_packet->data;
         q = draw_setup_environment(q, 0, &g_frame, &g_z);
