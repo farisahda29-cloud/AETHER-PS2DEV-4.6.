@@ -29,10 +29,12 @@
 #include "indonesia.h"
 #include "effects.h"
 #include "vehicle_damage.h"
+#include "weather.h"
 
 static AetherWorld g_world;
 static AetherEffects g_effects;
 static AetherVehicleDamage g_vehicle_damage;
+static AetherWeather g_weather;
 static u8 g_vehicle_explosion_emitted;
 static u32 g_effect_kill_snapshot;
 static AetherStory g_story;
@@ -1088,6 +1090,7 @@ static void load_campaign_from_card(void)
     g_economy = data.economy;
     g_indonesia = data.indonesia;
     aether_vehicle_damage_init(&g_vehicle_damage);
+    aether_weather_init(&g_weather, 0xA37E4u, AETHER_CLIMATE_TEMPERATE);
     g_vehicle_damage.health = (float)data.vehicle_health;
     g_vehicle_damage.state = data.vehicle_state;
     if (g_vehicle_damage.state == AETHER_VEHICLE_DISABLED)
@@ -1363,6 +1366,7 @@ int main(int argc, char *argv[])
                 aether_effects_burst(&g_effects, g_vehicle_x, 0.6f, g_vehicle_z);
                 g_vehicle_explosion_emitted = 1u;
             }
+            aether_weather_update(&g_weather, g_video_delta);
             if (!g_home_interior && !g_vehicle_mode && !g_commerce.menu_open)
                 aether_npc_world_update(g_video_delta, g_economy_clock);
             npc_consumed = update_npc_interaction(buttons);
