@@ -47,6 +47,12 @@ jobs:
           set -euo pipefail
           python3 tests/compatibility_smoke.py
 
+      - name: Audit engineering backlog integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/audit_backlog.py
+
       - name: Run host gameplay regression tests
         shell: bash
         run: |
