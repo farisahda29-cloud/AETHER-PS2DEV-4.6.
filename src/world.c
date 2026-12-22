@@ -339,8 +339,13 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             float tx=dx*speed,tz=dz*speed;
             float accel=(dx!=0.0f||dz!=0.0f)?13.0f:7.0f;
             int bi;
-            w->player.velocity.x+=(tx-w->player.velocity.x)*accel*dt;
-            w->player.velocity.z+=(tz-w->player.velocity.z)*accel*dt;
+            /* Keep the discrete velocity response stable for the capped 0.25 s step. */
+            {
+                float response=accel*dt;
+                if(response>1.0f) response=1.0f;
+                w->player.velocity.x+=(tx-w->player.velocity.x)*response;
+                w->player.velocity.z+=(tz-w->player.velocity.z)*response;
+            }
             if(!w->player.parkour) {
                 w->player.position.x+=w->player.velocity.x*dt;
                 w->player.position.z+=w->player.velocity.z*dt;
