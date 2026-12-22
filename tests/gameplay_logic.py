@@ -431,6 +431,8 @@ int main(void) {
     assert(!aether_indonesia_enter(&indonesia, 38u));
     save_in.economy = economy;
     save_in.indonesia = indonesia;
+    save_in.vehicle_health = 73u;
+    save_in.vehicle_state = 1u;
 
     aether_regions_init(&regions);
     aether_regions_update(&regions, 20);
@@ -477,6 +479,28 @@ int main(void) {
     assert(save_out.indonesia.current_province == save_in.indonesia.current_province);
     assert(save_out.indonesia.discovered_mask_high == save_in.indonesia.discovered_mask_high);
     assert(aether_indonesia_discovered_count(&save_out.indonesia) == 3u);
+    assert(save_out.vehicle_health == 73u && save_out.vehicle_state == 1u);
+    save_in.vehicle_health = 101u;
+    assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_in.vehicle_health = 0u; save_in.vehicle_state = 0u;
+    assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_in.vehicle_state = 2u;
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    assert(aether_save_decode(save_image, sizeof(save_image), &save_out));
+    assert(save_out.vehicle_health == 0u && save_out.vehicle_state == 2u);
+    save_in.vehicle_health = 73u; save_in.vehicle_state = 1u;
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    /* v5 saves predate vehicle state and migrate to a pristine vehicle. */
+    for (u32 vi = 0u; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
+    version3_image[4] = 5u; version3_image[5] = 0u;
+    version3_image[152] = 0u; version3_image[153] = 0u;
+    legacy_checksum = aether_save_checksum(version3_image, 156u);
+    version3_image[156] = (u8)(legacy_checksum & 0xFFu);
+    version3_image[157] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    version3_image[158] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    version3_image[159] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(aether_save_decode(version3_image, AETHER_SAVE_SIZE, &save_out));
+    assert(save_out.vehicle_health == 100u && save_out.vehicle_state == 0u);
     /* Encoder must enforce the same relationship invariants as the decoder. */
     {
         AetherRelationship *person = &save_in.relationships.people[0];

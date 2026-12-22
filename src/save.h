@@ -6,7 +6,7 @@
 #include "economy.h"
 #include "indonesia.h"
 
-#define AETHER_SAVE_VERSION 5u
+#define AETHER_SAVE_VERSION 6u
 #define AETHER_SAVE_SIZE 160u
 
 typedef struct {
@@ -32,6 +32,8 @@ typedef struct {
     u32 skill_unlocked_mask;
     AetherEconomy economy;
     AetherIndonesiaState indonesia;
+    u8 vehicle_health;
+    u8 vehicle_state;
 } AetherSaveData;
 
 /* Fixed-size, versioned save image. No pointers or compiler-dependent structs
