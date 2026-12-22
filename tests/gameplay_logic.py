@@ -418,6 +418,40 @@ int main(void) {
                                    AETHER_BTN_RIGHT, -1.0f);
         assert(coop.player2.position.x == before);
     }
+    {
+        /* SHARED policy must never split, even at maximum player separation. */
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        coop.player2.position.x = 42.0f;
+        aether_coop_session_update(&coop, &w, -42.0f, 0.0f, 0u, 1.0f / 60.0f);
+        assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+        assert(coop.out_of_range == 1u);
+        assert(w.camera.position.x == 0.0f);
+        assert(w.camera.position.z == 21.0f);
+    }
+    {
+        /* Player 2 attacks are edge-triggered and award a shared campaign kill. */
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        for (int ei = 0; ei < AETHER_ENEMY_COUNT; ++ei) w.enemies[ei].active = 0;
+        w.enemies[0].active = 1u;
+        w.enemies[0].health = 50.0f;
+        w.enemies[0].position.x = coop.player2.position.x;
+        w.enemies[0].position.z = coop.player2.position.z;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_CROSS, 1.0f / 60.0f);
+        assert(w.enemies[0].active && w.enemies[0].health == 15.0f);
+        assert(w.total_kills == 0u);
+        /* Holding the attack button does not repeat a one-shot attack. */
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_CROSS, 1.0f / 60.0f);
+        assert(w.enemies[0].health == 15.0f);
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_CROSS, 1.0f / 60.0f);
+        assert(!w.enemies[0].active && w.total_kills == 1u);
+    }
     aether_world_init(&w);
     aether_world_init(&pulse_world);
     aether_world_init(&skill_world);
