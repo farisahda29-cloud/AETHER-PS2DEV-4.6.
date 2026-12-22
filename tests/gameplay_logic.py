@@ -278,6 +278,16 @@ int main(void) {
     assert(aether_coop_camera_update(&camera, 0, 0, 1, 1) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
     aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_SHARED);
     assert(aether_coop_camera_update(&camera, 0, 0, 100, 100) == AETHER_COOP_LAYOUT_SHARED);
+    {
+        volatile float camera_zero = 0.0f;
+        float camera_nan = camera_zero / camera_zero;
+        aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_SHARED);
+        assert(aether_coop_camera_update(&camera, camera_nan, 0, 10000, -10000) ==
+               AETHER_COOP_LAYOUT_SHARED);
+        aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_AUTO);
+        assert(aether_coop_camera_update(&camera, camera_nan, 0, 10000, -10000) ==
+               AETHER_COOP_LAYOUT_SHARED);
+    }
 
     aether_coop_session_init(&coop);
     assert(coop.player2.attack_timer == 0.0f);
@@ -561,12 +571,35 @@ int main(void) {
     assert(skills.unlocked_mask & (1u << 23));
     assert(!aether_skills_unlock(&skills, 24u));
 
+    /* Province catalogue integrity: all 38 entries are addressable and stable. */
+    {
+        u32 province_i;
+        for (province_i = 0u; province_i < AETHER_ID_PROVINCE_COUNT; ++province_i) {
+            const AetherIndonesiaProvince *province =
+                aether_indonesia_province((u8)province_i);
+            assert(province != 0);
+            assert(province->id == province_i);
+            assert(province->region < AETHER_ID_REGION_COUNT);
+            assert(province->province != 0 && province->province[0] != '\0');
+            assert(province->capital != 0 && province->capital[0] != '\0');
+            assert(province->signature_location != 0 &&
+                   province->signature_location[0] != '\0');
+        }
+        assert(aether_indonesia_province(AETHER_ID_PROVINCE_COUNT) == 0);
+        assert(aether_indonesia_province(AETHER_ID_NO_PROVINCE) == 0);
+        assert(aether_indonesia_find(0) == 0);
+        assert(aether_indonesia_find("") == 0);
+        assert(aether_indonesia_region_name(AETHER_ID_REGION_COUNT) == 0);
+    }
     aether_indonesia_init(&indonesia);
     assert(aether_indonesia_province_count() == 38u);
     assert(aether_indonesia_region_name(AETHER_ID_PAPUA) != 0);
     assert(aether_indonesia_province(14u)->capital[0] == 'S');
     assert(aether_indonesia_find("Jawa Timur")->id == 14u);
     assert(aether_indonesia_enter(&indonesia, 14u));
+    assert(indonesia.zone_generation == 1u);
+    assert(aether_indonesia_enter(&indonesia, 14u));
+    assert(indonesia.zone_generation == 1u); /* same zone does not reload */
     assert(aether_indonesia_enter(&indonesia, 32u));
     assert(aether_indonesia_enter(&indonesia, 37u));
     assert(aether_indonesia_is_discovered(&indonesia, 14u));
@@ -582,6 +615,11 @@ int main(void) {
     aether_regions_init(&regions);
     aether_regions_update(&regions, 20);
     assert(regions.current_region == 2 && regions.region_changed);
+    aether_regions_update(&regions, 0xFFFFFFFFu);
+    assert(regions.current_region == AETHER_REGION_COUNT - 1u);
+    assert(aether_region_get(AETHER_REGION_COUNT) == 0);
+    aether_regions_init(0);
+    aether_regions_update(0, 0xFFFFFFFFu);
 
     aether_language_init(&language);
     assert(aether_language_mission_title(0, &language)[0] != '\0');
