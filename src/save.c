@@ -47,7 +47,7 @@ static int valid(const AetherSaveData *d)
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
     if (d->garage_capacity == 0u) return 0;
-    if (d->player_x < -22.0f || d->player_x > 22.0f) return 0;
+    if (d->player_x != d->player_x || d->player_y != d->player_y ||\n        d->player_z != d->player_z || d->health != d->health ||\n        d->biomass != d->biomass) return 0;\n    if (d->player_x < -22.0f || d->player_x > 22.0f) return 0;
     if (d->player_z < -22.0f || d->player_z > 22.0f) return 0;
     if (d->player_y < 0.0f || d->player_y > 8.0f) return 0;
     if (d->health < 0.0f || d->health > 100.0f) return 0;
