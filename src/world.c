@@ -115,7 +115,8 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     int i;
     if (!w) return;
     /* Reject invalid time and cap long stalls to prevent giant simulation steps. */
-    if (dt != dt || dt < 0.0f) dt = 0.0f;
+    /* Invalid deltas are rejected without mutating input edges or frame state. */
+    if (dt != dt || dt < 0.0f) return;
     if (dt > 0.25f) dt = 0.25f;
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
     /* Staged structural collapse; fixed 24-building update, no allocation. */
