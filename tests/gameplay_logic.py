@@ -163,6 +163,21 @@ int main(void) {
     assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
     assert(w.camera.position.x >= -22.0f && w.camera.position.x <= 22.0f);
 
+    /* Session updates must preserve all three selectable camera policies. */
+    for (int ci = 0; ci < AETHER_ENEMY_COUNT; ++ci) w.enemies[ci].active = 0;
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_AUTO);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_AUTO);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_SHARED);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_SPLIT);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SPLIT);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+
     aether_world_init(&w);
     assert(AETHER_BUILDING_COUNT == 24);
     assert(w.buildings[AETHER_BUILDING_COUNT-1].center.x == 26.0f);
