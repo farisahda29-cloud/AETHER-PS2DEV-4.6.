@@ -120,3 +120,12 @@ The city market's fifth category is **CITY RENOVATION**. It replaces the experim
 - The player visits the market's **BANK COLLECT** entry to transfer the stored balance into their AC wallet.
 - Owned homes also provide a small daily rent payment.
 - This is a first logic/UI integration pass. Business ownership, renovation levels, and bank balance are not yet included in the memory-card save format; district map ownership, physical storefront renovation visuals, and NPC shop activity remain future implementation work.
+
+
+## Indonesia Archipelago expansion (38 provinces)
+
+The optional **AETHER: Indonesia Archipelago** world pack now has a compiled data foundation for all 38 Indonesian provinces. Each province record includes its province name, capital, representative landmark, island-region grouping, and schematic overview-map coordinates. The seven macro regions are Sumatra, Java, Kalimantan, Sulawesi, Bali–Nusa Tenggara, Maluku, and Papua.
+
+The lightweight zone-state API tracks the active province, discovered-province bitmask, and zone-generation counter. It is designed for one active province zone at a time so future scene streaming can unload distant geometry and stay within PS2 memory limits. The overview coordinates are illustrative map-layout coordinates, not GPS or a surveyed road network.
+
+This batch adds province metadata and tested discovery/zone-state logic. It does **not** yet contain detailed 3D city meshes, drivable inter-island transport, complete road networks, interiors, or all landmark models. Those must be authored and profiled as separate zone assets; the whole country is never resident in memory at once.
