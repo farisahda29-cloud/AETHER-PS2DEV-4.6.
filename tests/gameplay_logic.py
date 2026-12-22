@@ -119,6 +119,7 @@ int main(void) {
     aether_world_init(&pulse_world);
     aether_world_init(&skill_world);
     skill_world.player.health = 50.0f;
+    for (int si = 0; si < AETHER_ENEMY_COUNT; ++si) skill_world.enemies[si].active = 0;
     skill_world.skill_mask = (1u << 7) | (1u << 8);
     aether_world_update(&skill_world, 1.0f, AETHER_BTN_RIGHT | AETHER_BTN_R1);
     assert(skill_world.player.health > 50.0f);
