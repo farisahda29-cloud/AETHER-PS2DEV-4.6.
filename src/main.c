@@ -11,6 +11,7 @@
 #include <draw.h>
 #include <gs_psm.h>
 #include "world.h"
+#include "input.h"
 
 static AetherWorld g_world;
 static framebuffer_t g_frame;
@@ -104,12 +105,15 @@ static void render_scene(void)
                       (float)(82 + i * 112), 374, 178, 166, 132);
 
     /* Xian Nan Lian - temporary gameplay-scale silhouette. */
-    q = fill_rect(q, 305, 330, 335, 390, 14, 18, 24);
-    q = fill_rect(q, 309, 313, 331, 337, 18, 23, 30);
-    q = fill_rect(q, 301, 350, 339, 363, 25, 31, 39);
-    q = fill_rect(q, 307, 387, 317, 421, 10, 13, 18);
-    q = fill_rect(q, 323, 387, 333, 421, 10, 13, 18);
-    q = fill_rect(q, 310, 319, 330, 322, 117, 42, 48);
+    {
+        int px = 320 + (int)(g_world.player.position.x * 9.0f);
+        q = fill_rect(q, (float)(px - 15), 330, (float)(px + 15), 390, 14, 18, 24);
+        q = fill_rect(q, (float)(px - 11), 313, (float)(px + 11), 337, 18, 23, 30);
+        q = fill_rect(q, (float)(px - 19), 350, (float)(px + 19), 363, 25, 31, 39);
+        q = fill_rect(q, (float)(px - 13), 387, (float)(px - 3), 421, 10, 13, 18);
+        q = fill_rect(q, (float)(px + 3), 387, (float)(px + 13), 421, 10, 13, 18);
+        q = fill_rect(q, (float)(px - 10), 319, (float)(px + 10), 322, 117, 42, 48);
+    }
 
     /* Minimal HUD identity mark. */
     q = fill_rect(q, 18, 18, 210, 20, 142, 44, 54);
@@ -127,12 +131,14 @@ int main(int argc, char *argv[])
     (void)argv;
     aether_world_init(&g_world);
     init_graphics();
+    if (!aether_input_init())
+        printf("AETHER: controller unavailable; demo mode.\\n");
 
     printf("AETHER Prototype 1 - GS scene initialized.\n");
     printf("Xian Nan Lian / original urban block.\n");
 
     for (;;) {
-        aether_world_update(&g_world, 1.0f / 60.0f);
+        aether_world_update(&g_world, 1.0f / 60.0f, aether_input_read());
         render_scene();
     }
     return 0;
