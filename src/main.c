@@ -579,23 +579,30 @@ static const char *shop_item_name(u8 id, u32 *price)
 static void shop_confirm_selection(void)
 {
     u8 id = g_shop_cursor;
+    int changed = 0;
     if (g_shop_category == 0) {
-        if (aether_commerce_buy_clothing(&g_commerce, id))
-            aether_commerce_equip_clothing(&g_commerce, id);
+        if (aether_commerce_buy_clothing(&g_commerce, id)) {
+            (void)aether_commerce_equip_clothing(&g_commerce, id);
+            changed = 1;
+        }
     } else if (g_shop_category == 1) {
-        if (aether_commerce_buy_vehicle(&g_commerce, id))
-            aether_commerce_select_vehicle(&g_commerce, id);
+        if (aether_commerce_buy_vehicle(&g_commerce, id)) {
+            (void)aether_commerce_select_vehicle(&g_commerce, id);
+            changed = 1;
+        }
     } else if (g_shop_category == 2) {
-        if (aether_commerce_buy_home(&g_commerce, id))
-            aether_commerce_set_home(&g_commerce, id);
+        if (aether_commerce_buy_home(&g_commerce, id)) {
+            (void)aether_commerce_set_home(&g_commerce, id);
+            changed = 1;
+        }
     } else if (g_shop_category == 3) {
-        (void)aether_skills_unlock(&g_skills, id);
-        save_campaign_to_card();
+        changed = aether_skills_unlock(&g_skills, id);
     } else if (id == AETHER_CITY_ASSET_COUNT) {
-        (void)aether_economy_collect_bank(&g_economy, &g_commerce.credits);
+        changed = aether_economy_collect_bank(&g_economy, &g_commerce.credits) > 0u;
     } else {
-        (void)aether_economy_renovate(&g_economy, &g_commerce.credits, id);
+        changed = aether_economy_renovate(&g_economy, &g_commerce.credits, id);
     }
+    if (changed) save_campaign_to_card();
 }
 
 static qword_t *draw_shop_menu(qword_t *q)
