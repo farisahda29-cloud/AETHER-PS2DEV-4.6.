@@ -185,6 +185,12 @@ int main(void) {
     save_in.player_y = 2.0f; save_in.player_z = 8.25f;
     save_in.health = 87.5f; save_in.biomass = 61.0f;
     aether_appearance_default(&save_in.appearance);
+    aether_relationship_init(&save_in.relationships);
+    assert(aether_relationship_register(&save_in.relationships, 0u, 22u));
+    save_in.relationships.people[0].affinity = 48u;
+    save_in.relationships.people[0].stage = AETHER_RELATIONSHIP_FRIEND;
+    save_in.relationships.public_reputation = 73u;
+    save_in.relationships.dates_completed = 2u;
     save_in.appearance.hair_style = 7u;
     save_in.appearance.skin_tone = 5u;
     assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
@@ -195,6 +201,8 @@ int main(void) {
     assert(save_out.vehicles_owned == save_in.vehicles_owned);
     assert(save_out.player_x == save_in.player_x && save_out.health == save_in.health);
     assert(save_out.appearance.hair_style == 7u && save_out.appearance.skin_tone == 5u);
+    assert(save_out.relationships.people[0].affinity == 48u);
+    assert(save_out.relationships.public_reputation == 73u && save_out.relationships.dates_completed == 2u);
     save_image[18] ^= 0x40u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
     assert(!aether_save_decode(save_image, sizeof(save_image)-1u, &save_out));
