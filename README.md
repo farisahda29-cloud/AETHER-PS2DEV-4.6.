@@ -133,6 +133,6 @@ This batch adds province metadata and tested discovery/zone-state logic. It does
 
 ## Master engineering work backlog
 
-AETHER Prototype 1 is tracked through **1,000 individual engineering work items** across 25 workstreams. These are development tasks, not in-game catalog entries. Each starts unverified and must be marked complete only with implementation/integration evidence and passing relevant tests.
+AETHER Prototype 1 is tracked through **1,250 individual engineering work items** across 25 workstreams. These are development tasks, not in-game catalog entries. Each starts unverified and must be marked complete only with implementation/integration evidence and passing relevant tests.
 
 See [`docs/MASTER_WORK_BACKLOG_1000.md`](docs/MASTER_WORK_BACKLOG_1000.md).
