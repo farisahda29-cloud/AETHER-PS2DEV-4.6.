@@ -20,6 +20,7 @@ void aether_world_init(AetherWorld *w)
     w->player.attack_timer=0.0f;
     w->player.sprinting=0;
     w->player.attacking=0;
+    w->player.apex_mode=0;
     w->camera.position.x=0; w->camera.position.y=3; w->camera.position.z=7;
     w->camera.target=w->player.position; w->camera.fov=60;
     for(i=0;i<AETHER_BUILDING_COUNT;i++) w->buildings[i]=s_city[i];
@@ -32,6 +33,14 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
     w->player.sprinting = (buttons & AETHER_BTN_R1) ? 1 : 0;
     speed = w->player.sprinting ? 8.0f : 5.0f;
+    if (pressed & AETHER_BTN_L1) {
+        if (!w->player.apex_mode && w->player.biomass >= 20.0f) {
+            w->player.apex_mode = 1;
+            w->player.biomass -= 20.0f;
+        } else if (w->player.apex_mode) {
+            w->player.apex_mode = 0;
+        }
+    }
     if (pressed & AETHER_BTN_CROSS) {
         w->player.attacking = 1;
         w->player.attack_timer = 0.18f;
