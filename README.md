@@ -2,23 +2,18 @@
 
 An original PlayStation 2 action game project led by **Xian Nan Lian**.
 
-## Direction
-- Third-person action with an explorable urban environment.
-- Biological abilities, body transformations, traversal, combat, and enemy encounters.
-- Cinematic atmosphere adapted to real PlayStation 2 limits.
-- Original story, characters, world, code, models, textures, and audio created for AETHER.
-
 ## Current milestone
-**Milestone 4 — Prototype movement and combat-state foundation**
+**Milestone 5 — Procedural low-poly Xian character and animation**
 
-The PS2 EE build initializes the DualShock/digital controller and reads the D-pad, Cross, and R1 buttons. D-pad input moves Xian's temporary scene silhouette and updates the world/camera target. R1 enables a faster movement state. Cross triggers a short prototype attack effect and consumes a small amount of the biomass meter. The GS scene displays health and biomass bars.
-
-The current character is still a 2D placeholder drawn with GS primitives. The attack is only a visual/state prototype: there are no enemies, hit detection, damage, 3D models, skeletal animation, real perspective camera, or missions yet. The ELF is compile-verified, but has not yet been tested in PCSX2 or on physical PS2 hardware.
+The GS scene now contains an original articulated low-poly character built from triangle geometry: head, torso, shoulders, arms, pelvis, legs, boots, and red-black accents. A lightweight procedural pose controller animates the limbs during movement, accelerates the gait while sprinting, and extends the right arm during the attack state. Geometry is emitted through PS2 GS triangle primitives; no external copyrighted character assets are used.
 
 ## Controls implemented in code
-- D-pad: move Xian in the test world.
-- R1: sprint.
-- Cross: short attack animation/effect and biomass cost.
+- D-pad: move Xian in the test block.
+- R1: sprint and faster run cycle.
+- Cross: attack state, short arm extension, and biomass cost.
+
+## Current limitations
+The character is a first low-poly prototype mesh, not a finished sculpted or textured production model. The camera/world scene still uses a fixed 2D city composition; true perspective third-person camera, collision, enemies, hit detection, detailed animation rigging, powers, missions, and PCSX2/physical-console validation remain future work. Build success confirms compilation only.
 
 ## Build
-GitHub Actions installs the PS2 toolchain, compiles the EE sources, verifies the MIPS ELF, and uploads the aether.elf artifact.
+GitHub Actions installs the PS2 toolchain, compiles the EE sources, verifies the MIPS ELF, and uploads the `aether.elf` artifact.
