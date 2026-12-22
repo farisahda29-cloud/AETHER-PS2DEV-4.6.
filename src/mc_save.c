@@ -105,7 +105,7 @@ int aether_mc_save_write(const AetherSaveData *data)
 static int read_slot(int port, u8 *image)
 {
     int fd, result = -1;
-    fd = mc_open(port, MC_SAVE_FILE, FIO_O_RDONLY);
+    fd = mc_open(port, MC_SAVE_FILE, MC_FIO_O_RDONLY);
     if (fd < 0) return 0;
     if (mcRead(fd, image, AETHER_SAVE_SIZE) < 0 ||
         mc_wait(&result) != (int)AETHER_SAVE_SIZE) {
