@@ -17,12 +17,13 @@ static void choose_weather(AetherWeather *w){
 }
 void aether_weather_init(AetherWeather *w,u32 seed,AetherClimate c){
  if(!w) return;
- w->type=AETHER_WEATHER_CLEAR; w->climate=c<=AETHER_CLIMATE_ARCTIC?c:AETHER_CLIMATE_TEMPERATE;
- w->intensity=0.0f; w->wind=0.1f; w->temperature_c=c==AETHER_CLIMATE_TROPICAL?28.0f:(c==AETHER_CLIMATE_ARCTIC?-8.0f:(c==AETHER_CLIMATE_ALPINE?2.0f:18.0f));
+ w->type=AETHER_WEATHER_CLEAR;
+ w->climate=(c>=AETHER_CLIMATE_TROPICAL&&c<=AETHER_CLIMATE_ARCTIC)?c:AETHER_CLIMATE_TEMPERATE;
+ w->intensity=0.0f; w->wind=0.1f; w->temperature_c=w->climate==AETHER_CLIMATE_TROPICAL?28.0f:(w->climate==AETHER_CLIMATE_ARCTIC?-8.0f:(w->climate==AETHER_CLIMATE_ALPINE?2.0f:18.0f));
  w->snow_cover=0.0f; w->transition_seconds=0.0f; w->remaining_seconds=45.0f; w->random_state=seed?seed:0xA37E4u;
 }
 void aether_weather_set_climate(AetherWeather *w,AetherClimate c){
- if(!w||c>AETHER_CLIMATE_ARCTIC) return;
+ if(!w||c<AETHER_CLIMATE_TROPICAL||c>AETHER_CLIMATE_ARCTIC) return;
  w->climate=c;
  if(!cold(c)&&w->type==AETHER_WEATHER_SNOW){w->type=AETHER_WEATHER_RAIN;w->transition_seconds=3.0f;}
 }
