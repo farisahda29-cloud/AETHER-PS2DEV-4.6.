@@ -151,12 +151,12 @@ int main(void) {
 
     aether_story_init(&story);
     assert(aether_story_current(&story)->required_kills == 3);
-    aether_story_update(&story, 3, -5.0f, -3.5f);
+    aether_story_update(&story, 3, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
     assert(story.mission_index == 1 && story.mission_changed);
     /* Mission quotas are local, not ever-growing campaign-wide kill totals. */
     aether_story_update(&story, 3, 0.0f, -4.0f);
     assert(story.mission_index == 1 && !story.mission_changed);
-    aether_story_update(&story, 6, 0.0f, -4.0f);
+    aether_story_update(&story, 6, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
     assert(story.mission_index == 2 && story.mission_changed);
 
     aether_commerce_init(&shop);

@@ -1,7 +1,7 @@
 #include "story.h"
 
-/* Fifty original mission milestones. Coordinates currently map to the compact
- * prototype arena; full district navigation is a separate implementation step. */
+/* Fifty original mission milestones distributed across five geographic bands
+ * in the expanded city. Each act occupies its own north-to-south district lane. */
 static const AetherStoryMission s_missions[AETHER_STORY_MISSION_COUNT] = {
     {"Dead Frequency", "Escape an evacuated transit terminal as the first containment sweep closes in.", 3, -36.0f, -32.0f},
     {"Sealed District", "Cross blocked streets and rooftops to locate the quarantine barrier's power source.", 3, -28.0f, -32.0f},
