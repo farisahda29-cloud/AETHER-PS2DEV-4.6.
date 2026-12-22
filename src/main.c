@@ -469,6 +469,7 @@ int main(int argc, char *argv[])
         aether_regions_update(&g_regions, g_story.mission_index);
         aether_commerce_update_rewards(&g_commerce, g_world.total_kills);
         render_scene();
+        /* 60 FPS is the NTSC performance target; real hardware profiling is required. */
         }
     }
     return 0;

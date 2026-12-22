@@ -4,7 +4,7 @@ This profile targets an unmodified PlayStation 2 Slim SCPH-77000. The console ha
 
 ## Rendering baseline
 
-- Target: 30 frames per second as a design goal, not a measured guarantee.
+- Primary target: 60 FPS on NTSC (approximately 59.94 Hz), as a design goal, not a measured guarantee. PAL target: 50 FPS to match its standard refresh cadence.
 - Current scene buffer: 640×448, 16-bit color (GS_PSM_16).
 - Keep the internal render resolution fixed initially; only raise it after profiling on real hardware.
 - Use 16-bit framebuffer color to reduce the nominal color-buffer footprint from 1,146,880 bytes at 32-bit to 573,440 bytes at 16-bit, before GS page alignment.
@@ -27,9 +27,18 @@ This profile targets an unmodified PlayStation 2 Slim SCPH-77000. The console ha
 - Build and verify the ELF in CI.
 - Test on SCPH-77000 hardware, not only an emulator.
 - Measure frame time in quiet city traversal, combat with the maximum intended enemy count, wall-running, glide, and heavy bio-effects.
-- Treat 30 FPS as accepted only after sustained real-hardware measurements; otherwise reduce scene complexity before reducing gameplay responsiveness.
+- Treat 60 FPS (NTSC) / 50 FPS (PAL) as accepted only after sustained real-hardware measurements. If the target is missed, reduce distant geometry, active enemy count, transparent effects, and draw submissions before sacrificing input responsiveness.
 - Check for GS memory over-allocation, GIF packet overflow, visible color banding, and video-mode compatibility.
 
 ## Current limitations
 
 The current repository scene is still a compact prototype renderer with a small procedural city block and placeholder character/enemy geometry. The profile is a performance baseline, not proof that a complete open world or 30 FPS build has been achieved.
+
+
+## 60 FPS performance policy
+
+- Prioritize a stable frame budget of about 16.7 ms per NTSC frame.
+- A 60 FPS target is substantially more demanding than 30 FPS; the current software-projected prototype is not yet proven to sustain it.
+- The main loop currently advances simulation with a fixed 1/60-second step and waits for vertical sync. This must be made video-mode-aware before PAL timing can be considered correct.
+- Do not use frame-rate claims from CI builds as evidence of console performance. CI verifies compilation and ELF structure only.
+- The 60 FPS goal applies first to a controlled test scene. Full open-world streaming, dense combat, and maximum bio-effects must each pass separate hardware profiling.
