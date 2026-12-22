@@ -1,6 +1,6 @@
 # AETHER Prototype 1
 
-An original PlayStation 2 bio-action game project led by **Xian Nan Lian**.
+An original PlayStation 2 bio-action game project led by **Xian Nan Lian**. The compatibility target is the broad retail PS2 Fat and Slim family, not only SCPH-77000.
 
 ## Campaign and world direction
 

@@ -1,6 +1,6 @@
-# AETHER PS2 performance profile — SCPH-77000
+# AETHER PS2 performance and compatibility profile
 
-This profile targets an unmodified PlayStation 2 Slim SCPH-77000. It defines development targets and acceptance tests; it does not claim measured performance.
+This profile defines development targets for unmodified retail PlayStation 2 Fat and Slim consoles. SCPH-77000 is one reference test unit, not the only supported target. Compatibility remains provisional until physical-console testing across revisions.
 
 ## Rendering baseline
 
