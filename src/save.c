@@ -48,6 +48,16 @@ static int valid(const AetherSaveData *d)
     if (!d || d->mission_index >= 50u) return 0;
     if (!aether_appearance_valid(&d->appearance)) return 0;
     if (d->relationships.public_reputation > 100u) return 0;
+    {
+        u32 i;
+        for (i = 0u; i < AETHER_ROMANCE_NPC_COUNT; ++i) {
+            const AetherRelationship *person = &d->relationships.people[i];
+            if (person->available > 1u || person->consent_given > 1u ||
+                person->affinity > 100u ||
+                person->stage > AETHER_RELATIONSHIP_PARTNER ||
+                (person->available && person->age < 18u)) return 0;
+        }
+    }
     if (d->equipped_clothing >= 16u) return 0;
     if (d->avatar_active > 1u || d->avatar_costume >= 8u) return 0;
     if (d->skill_unlocked_mask & 0xFF000000u) return 0;
@@ -120,9 +130,6 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
         for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {
             const AetherRelationship *p = &d->relationships.people[i];
             u32 o = 60u + i * 6u;
-            if (p->available > 1u || p->consent_given > 1u ||
-                p->affinity > 100u || p->stage > AETHER_RELATIONSHIP_PARTNER ||
-                (p->available && p->age < 18u)) return 0;
             out[o] = p->age; out[o+1u] = p->available; out[o+2u] = p->affinity;
             out[o+3u] = p->stage; out[o+4u] = p->dates_completed; out[o+5u] = p->consent_given;
         }
