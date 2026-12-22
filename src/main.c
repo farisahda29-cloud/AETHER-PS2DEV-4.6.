@@ -204,6 +204,7 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     float cx = player_screen.valid ? player_screen.x : 320.0f;
     float ground = player_screen.valid ? player_screen.y + 108.0f : 420.0f;
     float ls, rs, arm, attack, apex;
+    int is_avatar = (world == &g_world && g_avatar_active);
     apex = world->player.apex_mode ? 1.0f : 0.0f;
     static const u32 skin_palette[6] = {0xFFE7B99A,0xFFD5A17F,0xFFB78B73,0xFF95674F,0xFF704B3B,0xFF493329};
     static const u32 hair_palette[8] = {0xFF17191E,0xFF3B241A,0xFF76502F,0xFFB58A4A,0xFFB9BFC8,0xFF7D2635,0xFF263E65,0xFFEEEEEA};
@@ -214,7 +215,7 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     u32 red = 0xFF8E2935;
     AetherAvatarPalette avatar_palette;
     float build_width = 1.0f + ((float)g_appearance.body_build - 2.0f) * 0.055f;
-    if (g_avatar_active) { avatar_palette = aether_avatar_palette(g_avatar_costume); coat = avatar_palette.primary; dark = avatar_palette.secondary; red = avatar_palette.glow; hair = avatar_palette.hair; }
+    if (is_avatar) { avatar_palette = aether_avatar_palette(g_avatar_costume); coat = avatar_palette.primary; dark = avatar_palette.secondary; red = avatar_palette.glow; hair = avatar_palette.hair; }
     aether_xian_pose(world, &pose);
     ls = pose.leg_swing;
     rs = -pose.leg_swing;
@@ -237,7 +238,7 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     set_color(&base, 255, 255, 255);
     *q = draw_prim_start(*q, 0, &prim, &base);
 
-    if (g_avatar_active) {
+    if (is_avatar) {
         emit_triangle(q,cx-11,ground-139,cx,ground-151,cx+11,ground-139,avatar_palette.hair);
         emit_segment(q,cx-6,ground-132,cx-2,ground-132,2,0xFF54F4FF);
         emit_segment(q,cx+2,ground-132,cx+6,ground-132,2,0xFF54F4FF);
