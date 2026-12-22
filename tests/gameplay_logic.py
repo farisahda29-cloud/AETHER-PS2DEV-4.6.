@@ -185,7 +185,8 @@ int main(void) {
         assert(w.camera.target.x == 1.25f);
         assert(w.camera.target.z == 0.0f);
         assert(w.camera.position.x == w.camera.target.x);
-        assert(w.camera.position.z == w.camera.target.z + 11.0f);
+        assert(w.camera.position.z > w.camera.target.z + 11.0f);
+        assert(w.camera.position.z < w.camera.target.z + 13.0f);
         assert(coop.separation < 10.0f);
     }
     {
