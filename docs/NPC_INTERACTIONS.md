@@ -9,4 +9,4 @@ Eight named adult NPCs are placed in the city block and rendered as lightweight 
 - TRIANGLE: date (150 AC; great-date affinity result)
 - CIRCLE: toggle consent (only after reaching dating stage)
 
-Successful changes are written through the memory-card save path. Relationship data and NPC interaction logic are covered by host regression tests. Intimacy remains consent-gated and fade-to-black only; no explicit sexual content is rendered. NPCs currently use fixed positions and lightweight silhouettes; schedules, navigation, voiced dialogue, branching quests, and full character meshes remain unfinished.
+Successful changes are written through the memory-card save path. Relationship data and NPC interaction logic are covered by host regression tests. Intimacy remains consent-gated and fade-to-black only; no explicit sexual content is rendered. NPCs use lightweight silhouettes and bounded four-waypoint patrols. A prototype 300-second day cycle shifts each NPC between authored home, work, and social patrol centers. This is a lightweight schedule simulation, not full pathfinding, collision avoidance, voiced dialogue, branching quests, or finished character meshes.

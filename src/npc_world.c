@@ -17,6 +17,10 @@ static const float s_npc_home_z[AETHER_NPC_COUNT] = {
     -10.0f, -13.0f, -10.0f, 0.0f, 0.0f, 12.0f, 14.0f, 12.0f
 };
 static u8 s_npc_waypoint[AETHER_NPC_COUNT];
+static const float s_npc_work_x[AETHER_NPC_COUNT] = {-2.5f,2.5f,-2.5f,2.5f,-2.5f,2.5f,-2.5f,2.5f};
+static const float s_npc_work_z[AETHER_NPC_COUNT] = {2.0f,2.0f,-2.0f,-2.0f,2.0f,2.0f,-2.0f,-2.0f};
+static const float s_npc_social_x[AETHER_NPC_COUNT] = {1.5f,-1.5f,1.5f,-1.5f,1.5f,-1.5f,1.5f,-1.5f};
+static const float s_npc_social_z[AETHER_NPC_COUNT] = {-1.5f,-1.5f,1.5f,1.5f,-1.5f,-1.5f,1.5f,1.5f};
 
 void aether_npc_world_init(void)
 {
@@ -35,16 +39,31 @@ static float aether_npc_axis_step(float value, float target, float step)
     return value;
 }
 
-void aether_npc_world_update(float delta_time)
+void aether_npc_world_update(float delta_time, float day_clock_seconds)
 {
     u8 i;
+    u8 schedule_phase = 0u;
     float step;
+    if (day_clock_seconds >= 100.0f && day_clock_seconds < 200.0f)
+        schedule_phase = 1u;
+    else if (day_clock_seconds >= 200.0f && day_clock_seconds < 300.0f)
+        schedule_phase = 2u;
     /* Ignore invalid/paused clocks; cap large frames to bound simulation work. */
     if (!(delta_time > 0.0f) || delta_time > 1.0f) return;
     if (delta_time > 0.1f) delta_time = 0.1f;
     step = 0.55f * delta_time;
     for (i = 0; i < AETHER_NPC_COUNT; ++i) {
-        float tx = s_npc_home_x[i], tz = s_npc_home_z[i];
+        float center_x = s_npc_home_x[i], center_z = s_npc_home_z[i];
+        float tx, tz;
+        if (schedule_phase == 1u) {
+            center_x += s_npc_work_x[i];
+            center_z += s_npc_work_z[i];
+        } else if (schedule_phase == 2u) {
+            center_x += s_npc_social_x[i];
+            center_z += s_npc_social_z[i];
+        }
+        tx = center_x;
+        tz = center_z;
         switch (s_npc_waypoint[i]) {
         case 0u: tx -= 1.25f; tz -= 1.25f; break;
         case 1u: tx += 1.25f; tz -= 1.25f; break;

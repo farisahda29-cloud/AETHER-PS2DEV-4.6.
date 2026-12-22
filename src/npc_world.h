@@ -12,7 +12,7 @@ typedef enum {
     AETHER_NPC_ACTION_DATE = 4, AETHER_NPC_ACTION_CONSENT = 5
 } AetherNpcAction;
 void aether_npc_world_init(void);
-void aether_npc_world_update(float delta_time);
+void aether_npc_world_update(float delta_time, float day_clock_seconds);
 void aether_npc_register_all(AetherRelationshipSystem *relationships);
 const AetherNpcProfile *aether_npc_profile(u8 npc);
 u8 aether_npc_nearest(float x, float z);
