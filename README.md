@@ -14,7 +14,7 @@ All campaign durations are planning estimates, not measured or currently playabl
 
 The repository currently builds a compact PS2 GS test scene. It includes basic player movement, sprint, Bio-Dash, target lock, Apex toggle, close-range and tendril attacks, absorption of weakened enemies, five active enemies, enemy archetypes, escalating waves, combo tracking, a procedural low-poly Xian placeholder, and 50 story milestone records.
 
-The campaign logic is still a milestone scaffold: each step checks a kill threshold and a target coordinate inside the small test arena. It does not yet implement 50 bespoke missions, cutscenes, branching dialogue, rescue/escort scripting, or the full story locations. The skills and commerce modules expose data and logic APIs but do not yet have complete in-game menus or save persistence.
+The campaign logic is still a milestone scaffold: each step checks a kill threshold and a target coordinate inside the small test arena. It does not yet implement 50 bespoke missions, cutscenes, branching dialogue, rescue/escort scripting, or the full story locations. A compact 5×7 bitmap HUD now displays the current localized mission title and briefing. The skills and commerce modules expose data and logic APIs but do not yet have complete in-game menus or save persistence.
 
 ## Current controller mapping
 
@@ -27,7 +27,7 @@ The campaign logic is still a milestone scaffold: each step checks a kill thresh
 - Circle: absorb a weakened nearby enemy.
 - Cross: close bio-blade strike.
 - R3: toggle the current glide test state.
-- SELECT: switch the internal language state between Indonesian and English (visible localization menus/text are not yet rendered).
+- SELECT: switch the visible Indonesian / English mission title and briefing in the HUD.
 
 ## Video and rendering
 
@@ -37,6 +37,6 @@ The current renderer is a software-projected GS scene, not a production 3D open-
 
 ## Build and validation
 
-GitHub Actions installs the PS2 toolchain, compiles the EE sources, verifies the MIPS ELF, and uploads the aether-ps2-elf artifact. A successful CI build confirms compilation and packaging only. It does not prove visual correctness, gameplay completeness, performance, or operation on PCSX2 or physical PS2 hardware.
+GitHub Actions installs the PS2 toolchain, runs NTSC/PAL host tests and gameplay-logic regression tests, compiles the EE sources, verifies the MIPS ELF, and uploads the aether-ps2-elf artifact. A successful CI build confirms compilation and packaging only. It does not prove visual correctness, gameplay completeness, performance, or operation on PCSX2 or physical PS2 hardware.
 
 See docs/PS2_SCPH77000_PERFORMANCE_PROFILE.md for the hardware test plan.

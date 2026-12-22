@@ -42,7 +42,7 @@ Build one conservative PS2 ELF for the broadest practical range of retail PlaySt
 
 - src/video.c/.h detects the ROM region and initializes the standard SDK interlaced output path.
 - The game uses 1/60-second simulation cadence for NTSC and 1/50-second cadence for PAL.
-- src/input.c uses standard PS2SDK SIO2/PAD modules and pad APIs.
+- src/input.c uses standard PS2SDK SIO2/PAD modules and pad APIs.\n- Host-side regression tests exercise the region selector, combat, campaign milestone progression, commerce, skill unlocks, region mapping, and localization; these tests are not a substitute for physical-console validation.
 - The current build is a single EE executable, not a per-SCPH collection of binaries.
 
 ## Honest support statement
