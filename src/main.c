@@ -665,6 +665,15 @@ static qword_t *draw_coop_partner(qword_t *q)
                   p.x, p.y + 13.0f*s, 0xFF39D9E6);
     emit_triangle(&q, p.x, p.y - 16.0f*s, p.x - 9.0f*s, p.y,
                   p.x, p.y + 13.0f*s, 0xFF168AAB);
+    q = fill_rect(q, 500, 78, 622, 85, 35, 39, 43);
+    q = fill_rect(q, 502, 80, 502 + (int)(116.0f * g_coop.player2.health / 100.0f), 83,
+                  55, 175, 195);
+    q = fill_rect(q, 500, 90, 622, 97, 35, 39, 43);
+    q = fill_rect(q, 502, 92, 502 + (int)(116.0f * g_coop.player2.biomass / 100.0f), 95,
+                  70, 150, 115);
+    q = draw_bitmap_text(q, 500, 102, "P2 D PAD MOVE", 20, 205, 225, 235);
+    q = draw_bitmap_text(q, 500, 112, "CROSS ATTACK", 20, 205, 225, 235);
+    q = draw_bitmap_text(q, 500, 122, "TRIANGLE BIO", 20, 205, 225, 235);
     if (g_coop.out_of_range)
         q = draw_bitmap_text(q, 490, 420, "P2 OUT OF RANGE", 20, 255, 190, 105);
     return q;
