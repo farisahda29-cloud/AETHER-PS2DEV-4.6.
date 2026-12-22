@@ -79,6 +79,12 @@ jobs:
           set -euo pipefail
           python3 tests/gameplay_logic.py
 
+      - name: Run gameplay regression tests with UndefinedBehaviorSanitizer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/run_gameplay_ubsan.py
+
       - name: Compile and verify AETHER ELF
         shell: bash
         run: |
