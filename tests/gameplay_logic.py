@@ -270,6 +270,22 @@ int main(void) {
     aether_world_update(&w,1.0f/60.0f,0);
     assert(!w.swinging);
 
+    /* Structural damage is staged and removes collision after the fall. */
+    aether_world_init(&w);
+    assert(w.buildings[0].health==180.0f && w.buildings[0].collapse_stage==0u);
+    assert(aether_world_damage_building(&w,0u,60.0f));
+    assert(w.buildings[0].health==120.0f && w.buildings[0].collapse_stage==0u);
+    assert(aether_world_damage_building(&w,0u,120.0f));
+    assert(w.buildings[0].collapse_stage==1u && w.buildings[0].health==0.0f);
+    assert(!aether_world_damage_building(&w,0u,10.0f));
+    aether_world_update(&w,0.80f,0u);
+    assert(w.buildings[0].collapse_stage==2u);
+    aether_world_update(&w,0.70f,0u);
+    assert(w.buildings[0].collapse_stage==3u);
+    assert(!aether_world_damage_building(&w,0u,10.0f));
+    assert(!aether_world_damage_building(&w,AETHER_BUILDING_COUNT,10.0f));
+    assert(!aether_world_damage_building(&w,0u,-1.0f));
+
     /* Facade sprint starts a mantle; the climb reaches a rooftop. */
     aether_world_init(&w);
     w.player.position.x=-17.0f; w.player.position.z=-18.0f;
