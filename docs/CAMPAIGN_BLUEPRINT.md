@@ -107,7 +107,7 @@ The city collapses into its final conflict; Xian must decide the fate of the net
 The intended world is a connected urban environment divided into PS2-feasible streamed or bounded districts. Modular building kits, controlled sightlines, selective enemy populations, and concealed transitions are required. The current executable remains a compact arena/city-block prototype; these five regions are defined as world-design data, not fully built levels.
 
 ## Traversal and combat pillars
-- Super sprint, Bio-Dash, wall-running, wall-climbing, glide, and aerial movement.
+- Momentum-based free running, contextual jumping, sprint-assisted facade climbs, airborne wall-running, solid building sides, rooftop landing/support, glide, aerial movement, and Bio-DNA Swing.
 - Air launches, aerial strikes, combo chains, and finishers.
 - Original Blade, Tendril, Heavy, Armor, Mobility, and Evolution skill branches.
 - Absorption for health/biomass recovery and progression.
@@ -117,7 +117,7 @@ The intended world is a connected urban environment divided into PS2-feasible st
 ## Production status and honest limits
 Implemented in the current source: basic arena movement/combat, enemy waves, target lock, Bio-Dash, Apex toggle, a procedural Xian silhouette/pose, perspective-projected city geometry, and a 50-entry story milestone table.
 Not yet implemented as complete playable systems: five explorable districts, world streaming, building-surface collision, unrestricted flight, bespoke mission scripts/cutscenes, branching dialogue, full skill-tree UI, save/load, complete boss encounters, and full NPC/faction simulation.
-The current wall traversal is only a boundary-based test lane, and glide is a basic prototype toggle. A successful PS2 ELF build verifies compilation and linking, not in-game runtime behavior.
+Traversal now uses real building facade proximity for sprint-assisted climbing and airborne wall-running, blocks ground-level movement through building masses, supports landing and jumping on rooftops, and chains into momentum-preserving Bio-DNA swings. Dedicated obstacle-vault animations, richer ledge transitions, full-city traversal QA, and real-hardware validation remain unfinished. A successful PS2 ELF build verifies compilation and linking, not in-game runtime behavior. A successful PS2 ELF build verifies compilation and linking, not in-game runtime behavior.
 
 ## Optional activities target
 - Survivor rescue corridors and refuge defense.

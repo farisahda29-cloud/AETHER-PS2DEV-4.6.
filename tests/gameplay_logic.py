@@ -183,6 +183,33 @@ int main(void) {
     aether_world_update(&w,1.0f/60.0f,0);
     assert(!w.swinging);
 
+    /* Facade sprint starts a mantle; the climb reaches a rooftop. */
+    aether_world_init(&w);
+    w.player.position.x=-17.0f; w.player.position.z=-18.0f;
+    aether_world_update(&w,0.10f,(u16)(AETHER_BTN_R1|AETHER_BTN_RIGHT));
+    assert(w.player.parkour || w.player.climbing || w.player.position.y>0.0f);
+    for(int pi=0;pi<24;pi++)
+        aether_world_update(&w,1.0f/30.0f,(u16)(AETHER_BTN_R1|AETHER_BTN_RIGHT));
+    assert(w.player.position.y>=9.0f);
+
+    /* Roofs support landing, jumping, and walking off their edges. */
+    aether_world_init(&w);
+    w.player.position.x=-12.0f; w.player.position.z=-18.0f;
+    w.player.position.y=10.2f; w.player.velocity.y=-4.0f; w.player.jumping=1;
+    aether_world_update(&w,0.10f,0);
+    assert(w.player.position.y==10.0f && !w.player.jumping);
+    aether_world_update(&w,1.0f/60.0f,AETHER_BTN_CROSS);
+    assert(w.player.jumping && w.player.velocity.y>0.0f);
+    aether_world_update(&w,1.0f/60.0f,0);
+    assert(w.player.position.y>10.0f);
+
+    /* A non-parkour approach cannot pass through a building facade. */
+    aether_world_init(&w);
+    w.player.position.x=-17.0f; w.player.position.z=-18.0f;
+    aether_world_update(&w,0.10f,AETHER_BTN_RIGHT);
+    aether_world_update(&w,0.10f,AETHER_BTN_RIGHT);
+    assert(w.player.position.x<=-16.40f);
+
     aether_story_init(&story);
     assert(aether_story_current(&story)->required_kills == 3);
     aether_story_update(&story, 3, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
