@@ -468,6 +468,10 @@ int aether_world_neural_pulse(AetherWorld *w)
             e->health = 0.0f;
             e->active = 0;
             w->total_kills++;
+            if (w->skill_mask & (1u << 20)) {
+                w->player.biomass += 5.0f;
+                if (w->player.biomass > 100.0f) w->player.biomass = 100.0f;
+            }
             w->combo_count++;
         }
     }
