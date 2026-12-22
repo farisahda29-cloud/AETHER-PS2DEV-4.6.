@@ -120,6 +120,9 @@ int main(void) {
     assert(aether_coop_camera_update(&camera, 0, 0, 100, 100) == AETHER_COOP_LAYOUT_SHARED);
 
     aether_coop_session_init(&coop);
+    assert(coop.player2.attack_timer == 0.0f);
+    assert(!coop.player2.jumping && !coop.player2.parkour);
+    assert(coop.player2.parkour_target_y == 0.0f);
     aether_world_init(&w);
     aether_world_init(&pulse_world);
     aether_world_init(&skill_world);
