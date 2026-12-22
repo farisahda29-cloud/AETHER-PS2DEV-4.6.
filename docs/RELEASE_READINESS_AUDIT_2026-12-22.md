@@ -98,3 +98,12 @@ Outstanding release gates remain unchanged: emulator and hardware boot/playabili
 
 - Backlog expanded from 1,000 to 1,250 items with 250 additional subsystem-specific tasks; README count updated. All remain TODO until implementation and evidence exist.
 - Campaign-region weather integration added: climate changes now follow the five campaign regions; Meridian Complex uses alpine climate so snowfall is eligible there. Added unit coverage for region mapping, invalid region handling, and compatibility source guard. Builds #319–#324 passed their respective commits; #325 validates the weather documentation update and must be checked before declaring the latest commit green.
+
+
+## Follow-up verification (2026-12-23 WIB — build #329)
+
+The current main head is commit `29a17a6f7dceb8d984dad3e4c1e39c89589d92a9` (message: “Test all campaign region weather climate transitions”). GitHub Actions run #329 (`51123645868`) completed with conclusion `success`. The single `ps2-build` job completed all seven substantive steps successfully: PS2DEV toolchain installation, cross-model compatibility source guards, host gameplay regression tests, EE compilation and ELF verification, and artifact upload.
+
+The run produced the non-expired `aether-ps2-elf` artifact (artifact ID `17574322088`, ZIP size 536,511 bytes, SHA-256 `f1909794897f312df5c38c2d763d2ec828e529d15d56972d9b96bf27c5314cf2`, expiration 2027-01-05 UTC). The run's recorded job steps all report `success`.
+
+This is evidence of passing configured CI checks and successful packaging only. It is not evidence of 228,125 completed engineering tasks, complete bespoke campaign missions, production 3D assets, complete Indonesian province geometry, finished vehicle/NPC animation, multiplayer runtime, PCSX2 boot, physical PS2 compatibility, sustained frame rate, or zero defects. Those remain open engineering and release gates. The existing 1,250-item backlog is a task register, not a completed-work count.
