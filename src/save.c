@@ -1,7 +1,7 @@
 #include "save.h"
 
 #define SAVE_HEADER_SIZE 8u
-#define SAVE_CHECKSUM_OFFSET 60u
+#define SAVE_CHECKSUM_OFFSET 116u
 #define SAVE_MAGIC_0 'A'
 #define SAVE_MAGIC_1 'E'
 #define SAVE_MAGIC_2 'T'
@@ -44,6 +44,7 @@ static int valid(const AetherSaveData *d)
 {
     if (!d || d->mission_index >= 50u) return 0;
     if (!aether_appearance_valid(&d->appearance)) return 0;
+    if (d->relationships.public_reputation > 100u) return 0;
     if (d->equipped_clothing >= 16u) return 0;
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
@@ -101,7 +102,7 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     out[56] = d->appearance.body_build;
     out[57] = d->appearance.face_detail;
     out[58] = 0u; out[59] = 0u;
-    put_u32(out + SAVE_CHECKSUM_OFFSET,
+    {\n        u32 i;\n        for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {\n            const AetherRelationship *p = &d->relationships.people[i];\n            u32 o = 60u + i * 6u;\n            if (p->available && (p->age < 18u || p->affinity > 100u || p->stage > AETHER_RELATIONSHIP_PARTNER)) return 0;\n            out[o] = p->age; out[o+1u] = p->available; out[o+2u] = p->affinity;\n            out[o+3u] = p->stage; out[o+4u] = p->dates_completed; out[o+5u] = p->consent_given;\n        }\n    }\n    put_u16(out + 108u, d->relationships.public_reputation);\n    put_u16(out + 110u, d->relationships.dates_completed);\n    out[112] = out[113] = out[114] = out[115] = 0u;\n    put_u32(out + SAVE_CHECKSUM_OFFSET,
             aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
     return 1;
 }
@@ -137,7 +138,7 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
     d.appearance.skin_tone = image[55];
     d.appearance.body_build = image[56];
     d.appearance.face_detail = image[57];
-    if (!valid(&d)) return 0;
+    {\n        u32 i;\n        aether_relationship_init(&d.relationships);\n        for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {\n            AetherRelationship *p = &d.relationships.people[i];\n            u32 o = 60u + i * 6u;\n            p->age = image[o]; p->available = image[o+1u]; p->affinity = image[o+2u];\n            p->stage = image[o+3u]; p->dates_completed = image[o+4u]; p->consent_given = image[o+5u];\n            if (p->available > 1u || p->consent_given > 1u || p->affinity > 100u ||\n                p->stage > AETHER_RELATIONSHIP_PARTNER || (p->available && p->age < 18u)) return 0;\n        }\n        d.relationships.public_reputation = get_u16(image + 108u);\n        d.relationships.dates_completed = get_u16(image + 110u);\n    }\n    if (!valid(&d)) return 0;
     *out = d;
     return 1;
 }
