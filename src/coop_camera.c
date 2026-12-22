@@ -27,9 +27,11 @@ static void normalize_state(AetherCoopCameraState *state)
     if (!(state->split_distance > 0.0f) ||
         state->split_distance > 42.0f)
         state->split_distance = AETHER_COOP_SPLIT_DISTANCE;
-    if (!(state->merge_distance >= 0.0f) ||
-        state->merge_distance >= state->split_distance)
+    if (!(state->merge_distance >= 0.0f))
         state->merge_distance = AETHER_COOP_MERGE_DISTANCE;
+    /* Preserve hysteresis even when callers supply a custom split threshold. */
+    if (state->merge_distance >= state->split_distance)
+        state->merge_distance = state->split_distance * 0.5f;
 }
 
 void aether_coop_camera_init(AetherCoopCameraState *state,
