@@ -25,6 +25,7 @@ checks = {
     "standard pad driver modules": 'rom0:SIO2MAN' in pad and 'rom0:PADMAN' in pad,
     "pad state is checked before reading": "padGetState(" in pad and "padRead(" in pad,
     "both PS2 controller ports are opened": "AETHER_PAD_PORTS 2" in pad and "padPortOpen(port, 0" in pad,
+    "campaign region changes update weather climate": "aether_weather_apply_region" in read("src/main.c") and "g_regions.region_changed" in read("src/main.c") and "aether_weather_climate_for_region" in read("src/weather.c"),
     "second player uses shared camera only": "AETHER_COOP_CAMERA_SHARED" in coop and "out_of_range" in coop,
     "local co-op session is integrated": "aether_coop_session_update(" in main and "draw_coop_partner(" in main,
     "no hard-coded SCPH model gate": not re.search(r"SCPH[-_ ]?\d{4,5}", sources, re.I),
