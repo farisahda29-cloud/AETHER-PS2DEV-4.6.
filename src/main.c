@@ -302,6 +302,19 @@ static void render_scene(void)
     }
     if(g_world.tendril_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax+18,365,ax+82,350,4,0xFFB92E48); emit_segment(&q,ax+82,350,ax+112,337,2,0xFFE64B60); }
     if(g_world.absorb_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax-24,370,ax-8,340,3,0xFFCE4355); emit_segment(&q,ax+24,370,ax+8,340,3,0xFFCE4355); }
+    /* Target-lock reticle tracks the selected living enemy. */
+    if (g_world.lock_on && g_world.target_index < AETHER_ENEMY_COUNT && g_world.enemies[g_world.target_index].active) {
+        float tx=320.0f+(g_world.enemies[g_world.target_index].position.x-g_world.player.position.x)*9.0f;
+        float ty=405.0f-g_world.enemies[g_world.target_index].position.z*2.0f;
+        emit_segment(&q,tx-13,ty-18,tx-7,ty-18,2,0xFFFF5365);
+        emit_segment(&q,tx+7,ty-18,tx+13,ty-18,2,0xFFFF5365);
+        emit_segment(&q,tx-13,ty-18,tx-13,ty-10,2,0xFFFF5365);
+        emit_segment(&q,tx+13,ty-18,tx+13,ty-10,2,0xFFFF5365);
+        emit_segment(&q,tx-13,ty+4,tx-7,ty+4,2,0xFFFF5365);
+        emit_segment(&q,tx+7,ty+4,tx+13,ty+4,2,0xFFFF5365);
+        emit_segment(&q,tx-13,ty+4,tx-13,ty-4,2,0xFFFF5365);
+        emit_segment(&q,tx+13,ty+4,tx+13,ty-4,2,0xFFFF5365);
+    }
     /* Bio-Dash feedback and cooldown strip. */
     if (g_world.dash_timer > 0.0f) {
         int dx = 320 + (int)(g_world.player.position.x * 9.0f);
