@@ -102,10 +102,10 @@ int aether_mc_save_write(const AetherSaveData *data)
     return 0;
 }
 
-static int read_slot(int port, u8 *image, u32 *image_size)
+static int read_slot(int port, const char *path, u8 *image, u32 *image_size)
 {
     int fd, result = -1;
-    fd = mc_open(port, MC_SAVE_FILE, MC_FIO_O_RDONLY);
+    fd = mc_open(port, path, MC_FIO_O_RDONLY);
     if (fd < 0) return 0;
     if (mcRead(fd, image, AETHER_SAVE_SIZE) < 0) {
         mc_close(fd);
@@ -124,8 +124,13 @@ int aether_mc_save_read(AetherSaveData *data)
     u32 image_size = 0u;
     int port;
     if (!s_mc_ready || !data) return 0;
-    for (port = 0; port < 2; ++port)
-        if (card_ready(port) && read_slot(port, image, &image_size) &&
+    for (port = 0; port < 2; ++port) {
+        if (!card_ready(port)) continue;
+        /* A previous save may survive in .BAK if power was lost during swap. */
+        if (read_slot(port, MC_SAVE_FILE, image, &image_size) &&
             aether_save_decode(image, image_size, data)) return 1;
+        if (read_slot(port, MC_SAVE_BACKUP, image, &image_size) &&
+            aether_save_decode(image, image_size, data)) return 1;
+    }
     return 0;
 }
