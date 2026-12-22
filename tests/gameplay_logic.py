@@ -25,6 +25,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "coop_camera.h"
 #include "coop_session.h"
 #include "appearance.h"
+#include "relationship.h"
 
 int main(void) {
     AetherWorld w;
@@ -37,8 +38,28 @@ int main(void) {
     AetherCoopCameraState camera;
     AetherCoopSession coop;
     AetherAppearance appearance, presets[AETHER_APPEARANCE_PRESET_COUNT];
+    AetherRelationshipSystem relationships;
+    u32 relationship_wallet = 1200u;
     u32 salon_wallet = 2000u;
     u8 save_image[AETHER_SAVE_SIZE];
+    aether_relationship_init(&relationships);
+    assert(!aether_relationship_register(&relationships, 0u, 17u));
+    assert(aether_relationship_register(&relationships, 0u, 21u));
+    assert(aether_relationship_dialogue(&relationships, 0u, AETHER_DIALOGUE_KIND));
+    assert(!aether_relationship_dialogue(&relationships, 0u, AETHER_DIALOGUE_FLIRT));
+    for (int ri = 0; ri < 9; ++ri)
+        assert(aether_relationship_dialogue(&relationships, 0u, AETHER_DIALOGUE_KIND));
+    assert(relationships.people[0].affinity >= 40u);
+    assert(aether_relationship_date(&relationships, 0u, &relationship_wallet, AETHER_DATE_GREAT));
+    assert(relationship_wallet == 1050u && relationships.dates_completed == 1u);
+    while (relationships.people[0].affinity < 80u)
+        assert(aether_relationship_date(&relationships, 0u, &relationship_wallet, AETHER_DATE_GREAT));
+    assert(relationships.people[0].stage >= AETHER_RELATIONSHIP_DATING);
+    assert(!aether_relationship_fade_to_black_allowed(&relationships, 0u));
+    assert(aether_relationship_set_consent(&relationships, 0u, 1));
+    assert(aether_relationship_fade_to_black_allowed(&relationships, 0u));
+    assert(aether_relationship_set_consent(&relationships, 0u, 0));
+    assert(!aether_relationship_fade_to_black_allowed(&relationships, 0u));
     aether_appearance_default(&appearance);
     assert(aether_appearance_valid(&appearance));
     assert(aether_salon_price(AETHER_SALON_HAIRCUT) == 180u);
@@ -180,14 +201,14 @@ int main(void) {
     save_image[4] = 99u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
 
-    puts("PASS: world combat, campaign, commerce, appearance/salon, skills, regions, localization, save codec");
+    puts("PASS: world combat, campaign, commerce, appearance/salon, relationships, skills, regions, localization, save codec");
     return 0;
 }
 """)
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
