@@ -12,6 +12,7 @@ typedef struct {
 typedef struct {
     u32 mission_index;
     u32 confirmed_kills;
+    u32 mission_start_kills;
     u8 campaign_complete;
     u8 mission_changed;
     u8 target_reached;

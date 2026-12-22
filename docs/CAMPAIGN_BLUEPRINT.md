@@ -8,7 +8,7 @@ AETHER is an original open-world bio-action game starring **Xian Nan Lian**. Its
 - Target main-story duration: **60–80 hours**, subject to implementation and playtesting.
 - Target broad completion: **85–120 hours**, subject to optional content, balancing, and playtesting.
 - These are production targets, not measured or currently playable durations.
-- The source now contains 50 data-driven mission milestones. The current prototype mission logic still uses cumulative kill thresholds and a compact arena destination check; it is not yet 50 bespoke playable mission scripts.
+- The source contains 50 data-driven mission milestones with per-mission kill quotas and destination checks. Quotas reset at each mission transition, so the campaign no longer requires an ever-growing cumulative kill total. This is a functional shared progression loop, not yet 50 bespoke playable mission scripts.
 
 ## Story premise
 Veyra is sealed after a biological signal spreads through its infrastructure. Xian Nan Lian awakens with an adaptive organism integrated into his body. The first half follows the outbreak, missing research, survivor shelters, and the agencies trying to control the incident. The second half becomes a personal pursuit and faction war as the signal coordinates biological evolution across the city. Xian must decide whether to sever, preserve, or transform the network without surrendering his identity.

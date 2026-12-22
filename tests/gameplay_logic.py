@@ -49,6 +49,11 @@ int main(void) {
     assert(aether_story_current(&story)->required_kills == 3);
     aether_story_update(&story, 3, -5.0f, -3.5f);
     assert(story.mission_index == 1 && story.mission_changed);
+    /* Mission quotas are local, not ever-growing campaign-wide kill totals. */
+    aether_story_update(&story, 3, 0.0f, -4.0f);
+    assert(story.mission_index == 1 && !story.mission_changed);
+    aether_story_update(&story, 5, 0.0f, -4.0f);
+    assert(story.mission_index == 2 && story.mission_changed);
 
     aether_commerce_init(&shop);
     assert(shop.credits == 8000);
