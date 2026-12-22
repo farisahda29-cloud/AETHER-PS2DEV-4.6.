@@ -62,6 +62,7 @@ int main(void) {
     u8 save_image[AETHER_SAVE_SIZE];
     u8 legacy_image[64];
     u8 version3_image[AETHER_SAVE_SIZE];
+    u8 version5_image[AETHER_SAVE_SIZE];
     u32 legacy_checksum;
     {
         AetherWeather a,b;
@@ -714,6 +715,7 @@ int main(void) {
     /* Decoder must reject headers shorter than the fixed 8-byte prefix. */
     assert(!aether_save_decode(legacy_image, 0u, &save_out));
     assert(!aether_save_decode(legacy_image, 3u, &save_out));
+    assert(!aether_save_decode(legacy_image, 7u, &save_out));
     /* v2 saves were 64 bytes; migration keeps campaign and appearance data. */
     for (int li = 0; li < 60; ++li) legacy_image[li] = save_image[li];
     legacy_image[4] = 2u; legacy_image[5] = 0u;
@@ -741,6 +743,19 @@ int main(void) {
     assert(aether_save_decode(version3_image, 120u, &save_out));
     assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
     assert(save_out.skill_unlocked_mask == 1u);
+    /* v5 keeps economy/world persistence but predates vehicle damage fields. */
+    for (u32 v5i = 0u; v5i < AETHER_SAVE_SIZE; ++v5i) version5_image[v5i] = save_image[v5i];
+    version5_image[4] = 5u; version5_image[5] = 0u;
+    version5_image[152] = 0u; version5_image[153] = 2u;
+    legacy_checksum = aether_save_checksum(version5_image, 156u);
+    version5_image[156] = (u8)(legacy_checksum & 0xFFu);
+    version5_image[157] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    version5_image[158] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    version5_image[159] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(aether_save_decode(version5_image, sizeof(version5_image), &save_out));
+    assert(save_out.economy.bank_balance == save_in.economy.bank_balance);
+    assert(save_out.indonesia.discovered_mask_low == save_in.indonesia.discovered_mask_low);
+    assert(save_out.vehicle_health == 100u && save_out.vehicle_state == 0u);
     save_image[18] ^= 0x40u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
     assert(!aether_save_decode(save_image, sizeof(save_image)-1u, &save_out));
