@@ -315,6 +315,8 @@ int main(void) {
     assert(aether_indonesia_discovered_count(&indonesia) == 3u);
     assert(indonesia.zone_generation == 3u);
     assert(!aether_indonesia_enter(&indonesia, 38u));
+    save_in.economy = economy;
+    save_in.indonesia = indonesia;
 
     aether_regions_init(&regions);
     aether_regions_update(&regions, 20);
