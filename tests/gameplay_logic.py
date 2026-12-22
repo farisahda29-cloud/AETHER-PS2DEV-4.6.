@@ -74,6 +74,14 @@ int main(void) {
         assert(aether_weather_climate_for_province(255u)==AETHER_CLIMATE_TEMPERATE);
         aether_weather_apply_province(&a,14u);assert(a.climate==AETHER_CLIMATE_TROPICAL);
         aether_weather_apply_province(&a,36u);assert(a.climate==AETHER_CLIMATE_ALPINE);
+        assert(aether_weather_climate_for_region(0u)==AETHER_CLIMATE_TROPICAL);
+        assert(aether_weather_climate_for_region(2u)==AETHER_CLIMATE_TEMPERATE);
+        assert(aether_weather_climate_for_region(3u)==AETHER_CLIMATE_ALPINE);
+        assert(aether_weather_climate_for_region(4u)==AETHER_CLIMATE_TEMPERATE);
+        aether_weather_apply_region(&a,0u);assert(a.climate==AETHER_CLIMATE_TROPICAL);
+        aether_weather_apply_region(&a,3u);assert(a.climate==AETHER_CLIMATE_ALPINE);
+        aether_weather_apply_region(&a,255u);assert(a.climate==AETHER_CLIMATE_ALPINE);
+        aether_weather_apply_region(0,3u);
         aether_weather_apply_province(&a,255u);assert(a.climate==AETHER_CLIMATE_ALPINE);
         aether_weather_init(&b,4321u,(AetherClimate)-1);
         assert(b.climate==AETHER_CLIMATE_TEMPERATE&&b.temperature_c==18.0f);
