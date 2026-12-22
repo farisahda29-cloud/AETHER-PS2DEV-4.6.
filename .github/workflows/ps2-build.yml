@@ -45,7 +45,13 @@ jobs:
           set -euo pipefail
           python3 tests/compatibility_smoke.py
 
-      - name: Run host gameplay regression tests\n        shell: bash\n        run: |\n          set -euo pipefail\n          python3 tests/gameplay_logic.py\n\n      - name: Compile and verify AETHER ELF
+      - name: Run host gameplay regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/gameplay_logic.py
+
+      - name: Compile and verify AETHER ELF
         shell: bash
         run: |
           set -euo pipefail
