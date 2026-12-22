@@ -380,13 +380,14 @@ int main(void) {
     assert(save_out.skill_unlocked_mask == 1u);
     for (u32 vi = 0u; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
     version3_image[4] = 3u; version3_image[5] = 0u;
+    version3_image[6] = 120u; version3_image[7] = 0u;
     version3_image[58] = 0u; version3_image[59] = 0u;
     legacy_checksum = aether_save_checksum(version3_image, 116u);
     version3_image[116] = (u8)(legacy_checksum & 0xFFu);
     version3_image[117] = (u8)((legacy_checksum >> 8) & 0xFFu);
     version3_image[118] = (u8)((legacy_checksum >> 16) & 0xFFu);
     version3_image[119] = (u8)((legacy_checksum >> 24) & 0xFFu);
-    assert(aether_save_decode(version3_image, sizeof(version3_image), &save_out));
+    assert(aether_save_decode(version3_image, 120u, &save_out));
     assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
     assert(save_out.skill_unlocked_mask == 1u);
     save_image[18] ^= 0x40u;
