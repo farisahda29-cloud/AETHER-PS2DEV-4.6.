@@ -452,6 +452,24 @@ int main(void) {
                                    AETHER_BTN_CROSS, 1.0f / 60.0f);
         assert(!w.enemies[0].active && w.total_kills == 1u);
     }
+    /* World entry points tolerate null; invalid/negative time cannot advance simulation. */
+    aether_world_init(0);
+    aether_world_update(0, 1.0f / 60.0f, 0u);
+    aether_world_init(&w);
+    {
+        u32 frame_before = w.frame;
+        volatile float zero = 0.0f;
+        float invalid_dt = zero / zero;
+        aether_world_update(&w, invalid_dt, AETHER_BTN_RIGHT);
+        assert(w.frame == frame_before);
+        assert(w.player.position.x == 0.0f);
+        aether_world_update(&w, -1.0f, AETHER_BTN_RIGHT);
+        assert(w.frame == frame_before);
+        assert(w.player.position.x == 0.0f);
+        aether_world_update(&w, 10.0f, AETHER_BTN_RIGHT);
+        assert(w.frame > frame_before);
+        assert(w.player.position.x < 2.0f); /* 10s stall is capped to 250ms */
+    }
     aether_world_init(&w);
     aether_world_init(&pulse_world);
     aether_world_init(&skill_world);
