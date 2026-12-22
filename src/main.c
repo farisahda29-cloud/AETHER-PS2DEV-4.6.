@@ -26,6 +26,7 @@
 #include "npc_world.h"
 #include "avatar_catalog.h"
 #include "economy.h"
+#include "indonesia.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -34,6 +35,7 @@ static AetherRegionState g_regions;
 static AetherLanguage g_language;
 static AetherCommerce g_commerce;
 static AetherEconomy g_economy;
+static AetherIndonesiaState g_indonesia;
 static float g_economy_clock;
 static AetherCoopSession g_coop;
 static AetherAppearance g_appearance;
@@ -966,6 +968,8 @@ static void save_campaign_to_card(void)
     data.avatar_active = g_avatar_active;
     data.avatar_costume = g_avatar_costume;
     data.skill_unlocked_mask = g_skills.unlocked_mask;
+    data.economy = g_economy;
+    data.indonesia = g_indonesia;
     (void)aether_mc_save_write(&data);
 }
 
@@ -999,6 +1003,8 @@ static void load_campaign_from_card(void)
     g_commerce.current_home = data.current_home;
     g_commerce.garage_capacity = data.garage_capacity;
     g_commerce.last_rewarded_kill = data.total_kills;
+    g_economy = data.economy;
+    g_indonesia = data.indonesia;
 }
 
 static void render_scene(void)
@@ -1169,6 +1175,7 @@ int main(int argc, char *argv[])
     aether_language_init(&g_language);
     aether_commerce_init(&g_commerce);
     aether_economy_init(&g_economy);
+    aether_indonesia_init(&g_indonesia);
     g_economy_clock = 0.0f;
     aether_coop_session_init(&g_coop);
     aether_appearance_default(&g_appearance);
@@ -1277,7 +1284,9 @@ int main(int argc, char *argv[])
             for (home_bit=0u; home_bit<AETHER_HOME_COUNT; ++home_bit)
                 if (g_commerce.homes_owned & (1u << home_bit)) home_count++;
             aether_economy_advance_day(&g_economy);
-            g_commerce.credits += aether_economy_property_rent(home_count);
+            { u32 rent=aether_economy_property_rent(home_count);
+              g_commerce.credits = (0xFFFFFFFFu-g_commerce.credits<rent)?0xFFFFFFFFu:g_commerce.credits+rent; }
+            save_campaign_to_card();
         }
         render_scene();
         /* NTSC uses a 60 Hz simulation step; PAL uses 50 Hz. Output is safely
