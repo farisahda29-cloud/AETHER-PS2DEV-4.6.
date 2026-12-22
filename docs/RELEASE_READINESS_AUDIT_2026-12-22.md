@@ -31,7 +31,7 @@ The README describes a compact GS test scene and a substantial set of gameplay l
 2. **Production presentation:** Xian/enemy meshes remain placeholders; the renderer is a software-projected GS test scene, not a production open-world 3D renderer. Character animation, final assets, and complete environment art remain outstanding.
 3. **World scale:** the 38-province Indonesia pack is metadata and zone-state scaffolding. Detailed city geometry, road networks, interiors, landmark models, and inter-island transport are outstanding.
 4. **Vehicles and properties:** current interactions are prototypes; final vehicle physics/meshes, detailed interiors, and persistent ownership data are outstanding.
-5. **Progress persistence:** business ownership, renovation levels, and bank balance are not yet in the memory-card save format.
+5. **Progress persistence:** the v6 fixed-size save image persists renovation levels, bank balance, daily income, economy day, owned homes, wallet credits, and Indonesia discovery state. The memory-card integration writes/loads these fields; emulator and physical-card runtime validation are still outstanding.
 6. **Multiplayer:** local split-screen, network co-op/PvP, matchmaking, and server functionality are planned, not implemented. Shared-camera behavior needs dedicated runtime validation.
 7. **Real-hardware validation:** NTSC/PAL cadence targets are not measured sustained frame rates. PCSX2 and physical PS2 boot, controller, memory-card, thermal/stability, and performance tests remain outstanding.
 8. **Release packaging:** the current CI artifact is an ELF plus its header report, not a complete user-ready disc image or installer.
@@ -55,7 +55,7 @@ The README describes a compact GS test scene and a substantial set of gameplay l
 
 1. Add an automated emulator smoke-test lane if a licensed/available PCSX2 runner can be provisioned; otherwise maintain a reproducible manual test record.
 2. Add deterministic end-to-end campaign progression tests, including mission transitions, save/load boundaries, and invalid-state recovery.
-3. Persist economy/renovation state using a backward-compatible save migration with checksum and corruption recovery tests.
+3. Continue save hardening with explicit v5 migration coverage, truncated-header boundary tests, checksum/corruption tests, and emulator memory-card round-trip validation.
 4. Turn province metadata into a streaming-zone contract with explicit memory budgets and unload/reload tests before authoring detailed assets.
 5. Establish frame-time and memory budgets for baseline single-player before adding heavier local co-op rendering.
 6. Keep every feature labelled as implemented, prototype, planned, or hardware-verified; never infer runtime readiness from a successful compiler job.
@@ -63,3 +63,10 @@ The README describes a compact GS test scene and a substantial set of gameplay l
 ## Audit conclusion
 
 **Build pipeline: verified passing. Prototype: not release-complete.** The next milestone is emulator/hardware smoke testing plus deterministic end-to-end gameplay and save-state validation. No claim of zero bugs or complete production readiness is made by this audit.
+
+
+## Follow-up verification (2026-12-22)
+
+The save implementation was rechecked after the original audit. `src/save.h` defines version 6 with a 160-byte image. `src/save.c` encodes/decodes economy levels, bank balance, daily income, day, active/discovered Indonesia zone state, vehicle health/state, avatar, skills, and relationships. `src/main.c` copies economy and Indonesia state into and out of the memory-card save structure. The README was corrected to match this implementation.
+
+A truncated-header guard was added before reading the magic/version prefix. Regression coverage now includes zero-, three-, and seven-byte headers and v5 migration defaults (v5 retains economy/world state but predates vehicle damage fields). The latest workflow run for commit `555d82165547004778967c328e5f34df6fe43ac1` was still in progress at the time of this addendum; its result must be checked before treating these newest tests as CI-verified.
