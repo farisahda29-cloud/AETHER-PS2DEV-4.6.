@@ -1,5 +1,5 @@
 EE_BIN = aether.elf
-EE_OBJS = src/main.o src/world.o src/input.o src/xian_model.o src/story.o
+EE_OBJS = src/main.o src/world.o src/input.o src/xian_model.o src/story.o src/skills.o src/regions.o
 EE_CC = mips64r5900el-ps2-elf-gcc
 EE_CFLAGS += -D_EE -O2 -G0 -Wall
 EE_LDFLAGS += -Wl,-zmax-page-size=128
@@ -9,7 +9,7 @@ all: $(EE_BIN)
 
 PS2SDK_INCLUDES = -Isrc -I$(PS2SDK)/ee/rpc/pad/include -I$(PS2SDK)/ee/include -I$(PS2SDK)/ee/kernel/include -I$(PS2SDK)/ee/graph/include -I$(PS2SDK)/ee/draw/include -I$(PS2SDK)/ee/dma/include -I$(PS2SDK)/ee/packet/include -I$(PS2SDK)/ee/math/include -I$(PS2SDK)/ee/math3d/include -I$(PS2SDK)/ee/libcglue/include -I$(PS2SDK)/common/include
 
-src/main.o: src/main.c src/world.h
+src/main.o: src/main.c src/world.h src/story.h src/skills.h src/regions.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 src/world.o: src/world.c src/world.h
@@ -21,11 +21,17 @@ src/input.o: src/input.c src/input.h
 src/xian_model.o: src/xian_model.c src/xian_model.h src/world.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
+src/story.o: src/story.c src/story.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
+src/skills.o: src/skills.c src/skills.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
+src/regions.o: src/regions.c src/regions.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
 $(EE_BIN): $(EE_OBJS)
 	$(EE_CC) -T$(PS2SDK)/ee/startup/linkfile $(EE_LDFLAGS) -o $@ $(EE_OBJS) -L$(PS2SDK)/ee/lib $(EE_LIBS)
 
 clean:
 	rm -f $(EE_BIN) $(EE_OBJS)
-
-src/story.o: src/story.c src/story.h
-	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@

@@ -1,7 +1,7 @@
 #ifndef AETHER_STORY_H
 #define AETHER_STORY_H
 #include <tamtypes.h>
-#define AETHER_STORY_MISSION_COUNT 5
+#define AETHER_STORY_MISSION_COUNT 50
 typedef struct {
     const char *title;
     const char *briefing;

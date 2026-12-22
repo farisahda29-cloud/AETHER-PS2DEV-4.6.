@@ -1,113 +1,136 @@
-# AETHER Prototype 1 — Unified Saga Campaign Blueprint
+# AETHER Prototype 1 — Unified 50-Mission Saga
 
 ## Creative direction
+AETHER is an original open-world bio-action game starring **Xian Nan Lian**. Its single continuous campaign combines the broad gameplay scale of two landmark bio-action open-world experiences: rapid city traversal, biological weapon forms, absorption-based evolution, escalating faction conflict, infected districts, and large multi-phase boss encounters. These are genre and gameplay references only. AETHER uses original characters, events, dialogue, factions, locations, visual identity, music, models, textures, and code.
 
-AETHER is an original open-world bio-action saga starring **Xian Nan Lian**. This revision unifies two escalating story movements into one continuous narrative: first, a city-wide biological incident, hidden research, and the mystery of Xian's abilities; then, a personal pursuit, faction warfare, territorial collapse, and an evolved threat that turns the entire city into a battlefield.
+## Campaign scale
+- **50 main missions**, arranged as five acts of ten missions each.
+- Target main-story duration: **60–80 hours**, subject to implementation and playtesting.
+- Target broad completion: **85–120 hours**, subject to optional content, balancing, and playtesting.
+- These are production targets, not measured or currently playable durations.
+- The source now contains 50 data-driven mission milestones. The current prototype mission logic still uses cumulative kill thresholds and a compact arena destination check; it is not yet 50 bespoke playable mission scripts.
 
-The inspiration is limited to broad genre conventions and gameplay feel: high-speed traversal, biological weapon forms, absorption-based evolution, military containment, infected territories, and large-scale boss encounters. AETHER must retain original characters, story events, dialogue, faction identities, locations, visual designs, music, and assets. It is not a retelling or character substitution of either reference game.
+## Story premise
+Veyra is sealed after a biological signal spreads through its infrastructure. Xian Nan Lian awakens with an adaptive organism integrated into his body. The first half follows the outbreak, missing research, survivor shelters, and the agencies trying to control the incident. The second half becomes a personal pursuit and faction war as the signal coordinates biological evolution across the city. Xian must decide whether to sever, preserve, or transform the network without surrendering his identity.
 
-## Campaign scale and duration targets
+## Original factions and principal cast
+- **Aegis Directorate:** containment authority split between civilian protection and permanent biological control.
+- **The Veil:** survivor network led by Nyra Solenne.
+- **The Hollow:** distributed biological intelligence coordinating linked strains.
+- **Meridian Division:** covert research unit treating Xian as a living access key.
+- **Xian Nan Lian:** protagonist whose adaptive organism develops through the campaign.
+- **Kael Veyron:** rival who studies and adapts to Xian's combat patterns.
+- **Seraphine Vale:** Aegis commander.
+- **Dr. Eron Voss:** Meridian scientist tied to the experiments.
+- **Varkhan:** evolved boss organism.
+- **The Hollow Sovereign:** final network-level threat.
 
-- **30 main missions**, divided into five acts of six missions each.
-- **35–45 hours** target for the main campaign after full implementation and balancing.
-- **15–25 additional hours** targeted for side activities, exploration, collectibles, traversal challenges, and optional encounters.
-- **50–70 hours** targeted for a broad completion run.
-- These are design targets, not measured playtime or currently playable content.
-- The existing executable only has a small five-stage milestone progression scaffold. The 30 missions below are the full campaign design, not 30 implemented mission scripts.
+## Five-act campaign
 
-## Unified story premise
+### ACT I — BLACK SIGNAL — Veyra Central
+Xian awakens as the city is sealed; the first outbreak, his altered body, and the hidden signal are uncovered.
 
-The city of **Veyra** is sealed after a biological signal spreads through its infrastructure. Xian Nan Lian awakens with an adaptive organism integrated into his body. The first part of the story follows the outbreak's origin, missing research, survivor shelters, and the agencies attempting to control the incident. As Xian uncovers the truth, the conflict changes: the signal is not simply spreading infection but coordinating biological evolution across the city. Factions begin hunting, recruiting, and weaponizing evolved hosts. Xian becomes both the key to stopping the network and the most dangerous variable inside it.
+1. **Dead Frequency** — Escape an evacuated transit terminal as the first containment sweep closes in.
+2. **Sealed District** — Cross blocked streets and rooftops to locate the quarantine barrier's power source.
+3. **First Contact** — Survive a hunter unit tracking Xian's biological signature.
+4. **The Last Dispatch** — Recover an emergency recorder that contradicts the official evacuation timeline.
+5. **Under the Static** — Enter the maintenance tunnels and silence a relay drawing infected strains toward shelters.
+6. **A Living Witness** — Rescue a Meridian analyst carrying evidence of a sealed research program.
+7. **Rooftop Pursuit** — Chase a signal courier across the skyline and learn the basics of high-speed traversal.
+8. **Broken Checkpoint** — Break through an Aegis checkpoint without allowing its alarm network to summon reinforcements.
+9. **The Red Sample** — Absorb an evolved specimen and discover that Xian can retain fragments of biological memory.
+10. **Black Signal** — Destroy the district transmitter and discover that the signal is distributed across Veyra.
 
-The central question is not whether Xian can become the strongest organism. It is whether he can preserve his identity while deciding what should survive when the city's systems and factions collapse.
+### ACT II — THE QUIET QUARTER — Eden Quarter
+The survivor refuge becomes the center of a struggle over protection, sacrifice, and the truth about Xian.
 
-## Original factions
+11. **No One Left Behind** — Reach a residential tower and rescue a survivor group trapped above an infected street.
+12. **Shelterline** — Escort an evacuation column through streets and connected rooftops.
+13. **Borrowed Voices** — Track a mimic strain that uses stolen voices to lure people away from safety.
+14. **A Door That Breathes** — Explore a living structure growing through an abandoned hospital.
+15. **Names on the Wall** — Find pre-outbreak records containing Xian's name and a prediction of his condition.
+16. **The Quiet Breaks** — Defend the refuge from a coordinated assault and evacuate the survivors.
+17. **The Veil's Price** — Earn the trust of Nyra Solenne's survivor network by recovering stolen medical supplies.
+18. **Hollowed Block** — Clear a residential block where infected growth has sealed every ground-level exit.
+19. **The Borrowed Memory** — Absorb a marked target and reconstruct a fragment of the outbreak's first night.
+20. **A Refuge Divided** — Stop a faction dispute from turning the last safe district into a battlefield.
 
-- **Aegis Directorate** — a containment authority split between officers seeking civilian evacuation and commanders seeking permanent biological control.
-- **The Veil** — a loose survivor network whose members use risky adaptations to protect quarantined communities.
-- **The Hollow** — a distributed biological intelligence formed by linked strains. Its behavior is coordinated, but its origin and motives remain uncertain.
-- **Meridian Division** — a covert research and recovery unit pursuing the original signal architecture and treating Xian as a living access key.
+### ACT III — RED HORIZON — Ironhaven
+The conflict expands into open faction warfare as Aegis and Meridian hunt Xian and weaponize the outbreak.
 
-## Act I — BLACK SIGNAL (missions 1–6)
+21. **Hunter's Mark** — Break a mobile Aegis pursuit grid that has marked Xian as a priority target.
+22. **The Archive Run** — Infiltrate an industrial research archive before Meridian erases its records.
+23. **Glass Rain** — Cross a damaged high-rise during a structural collapse and retrieve its data core.
+24. **No Safe Frequency** — Disable signal repeaters while avoiding coordinated hunter squads.
+25. **The Red Line** — Defeat an Aegis field commander and expose the order that abandoned an evacuation sector.
+26. **The Manhunt Protocol** — Dismantle Meridian's citywide hunt network and expose fabricated evidence.
+27. **Iron Tide** — Infiltrate the port and prevent an armored convoy from transporting live specimens.
+28. **The Furnace Below** — Descend into the foundry's sealed processing level and destroy its mutation incubators.
+29. **Rival Signal** — Encounter Kael Veyron, an adaptive rival who studies Xian's combat patterns.
+30. **War of the Docks** — Survive a three-way battle between Aegis, Meridian, and evolved strains.
 
-1. **Dead Frequency** — Xian wakes in an evacuated transit terminal as an impossible signal pulses through emergency speakers. He escapes the first containment sweep and discovers his body has changed.
-2. **Sealed District** — Cross rooftops and blocked streets to reach the quarantine perimeter; the barrier's power source is found beneath the district.
-3. **First Contact** — Survive a coordinated hunter operation and learn that the attackers are tracking a biological signature, not ordinary survivors.
-4. **The Last Dispatch** — Recover a recorder from an abandoned emergency convoy and hear a warning that the official evacuation timeline is false.
-5. **Under the Static** — Enter the maintenance network below the city and destroy a signal relay that is drawing hostile strains toward shelters.
-6. **A Living Witness** — Rescue a stranded field analyst whose evidence links the outbreak to a sealed Meridian research program.
+### ACT IV — HOLLOW CROWN — Meridian Complex
+Xian uncovers the architecture of the biological network and confronts the people who shaped his fate.
 
-## Act II — THE QUIET QUARTER (missions 7–12)
+31. **The Empty Parade** — Follow an abandoned military convoy and discover that its cargo was deliberately redirected.
+32. **Crownless** — Face an evolved organism that coordinates lesser strains and adapts to repeated attacks.
+33. **A City Below** — Descend into buried infrastructure and uncover the original biological network.
+34. **The Memory Engine** — Recover fragments of Xian's past from a living data lattice.
+35. **Hollow Crown** — Defeat the network's visible champion and learn that one body cannot contain the intelligence.
+36. **The Second Pulse** — Stop three relay sites from being seized by rival factions after a citywide pulse.
+37. **Meridian's Ghost** — Infiltrate a hidden laboratory and uncover Dr. Eron Voss's role in the experiments.
+38. **The Perfect Host** — Survive a test organism engineered to counter Xian's most-used mutation.
+39. **Apex Protocol** — Defeat Seraphine Vale's elite containment force and choose whether to spare its commander.
+40. **Crown of Signals** — Shatter the central relay lattice as the Hollow begins coordinating the entire city.
 
-7. **No One Left Behind** — Find a survivor group trapped inside a residential tower and establish a route to a temporary refuge.
-8. **Shelterline** — Protect an evacuation column while clearing infected growths from the streets and rooftops between safe buildings.
-9. **Borrowed Faces** — Track a mimic strain that reproduces voices and fragments of memory to lure people away from shelters.
-10. **A Door That Breathes** — Explore a living structure growing through an abandoned hospital and recover its biological access pattern.
-11. **Names on the Wall** — Discover pre-outbreak records containing Xian's name and evidence that his condition was anticipated.
-12. **The Quiet Breaks** — Defend the refuge against a coordinated assault; the survivors scatter, and Xian learns that the signal has begun directing multiple strains at once.
+### ACT V — A NAME IN THE ASH — The Hollow Depths
+The city collapses into its final conflict; Xian must decide the fate of the network and the people still alive.
 
-## Act III — RED HORIZON (missions 13–18)
+41. **Blackout Meridian** — Cross Veyra as the power grid fails and containment systems collapse.
+42. **The Last Shelter** — Defend the final refuge while survivors evacuate through a failing transit corridor.
+43. **The Shape of Truth** — Choose how to reveal the evidence, changing later support and encounter conditions.
+44. **Ashfall Protocol** — Break into Meridian's central facility and stop the citywide conversion protocol.
+45. **The Origin Below** — Enter the source of the signal and face the intelligence behind the coordinated strains.
+46. **The Hollow Depths** — Navigate a vast nest beneath the city and destroy its living defense organs.
+47. **Varkhan Unbound** — Fight Varkhan through multiple mutation phases before it reaches the surface.
+48. **The Sovereign Choice** — Confront the Hollow Sovereign and decide whether the network can be controlled or must be severed.
+49. **The Last Evolution** — Use every major movement and combat form in a final assault on the signal core.
+50. **A Name in the Ash** — Make the final decision about the network, the survivors, and Xian's future.
 
-13. **Hunter's Mark** — Break a mobile Aegis pursuit grid that has marked Xian as a priority target.
-14. **The Archive Run** — Infiltrate a research archive before Meridian Division erases its records.
-15. **Glass Rain** — Traverse a damaged high-rise during a structural collapse and recover a data core from its upper levels.
-16. **No Safe Frequency** — Disable signal repeaters across an infected district while avoiding a new class of coordinated hunters.
-17. **The Red Line** — Defeat an Aegis field commander and expose the order that sacrificed an entire evacuation sector.
-18. **The Manhunt Protocol** — Meridian turns the city against Xian, deploying elite trackers and broadcasting fabricated evidence about the refuge disaster. Xian must dismantle the hunt network and choose whom to trust.
+## World regions
+1. **Veyra Central:** dense skyline, commercial avenues, government blocks, and the first outbreak.
+2. **Eden Quarter:** residential towers, hospitals, refuges, and evacuation corridors.
+3. **Ironhaven:** industrial port, foundries, military yards, and dock warfare.
+4. **Meridian Complex:** hidden laboratories, research towers, and signal infrastructure.
+5. **The Hollow Depths:** underground nests, living architecture, and endgame territory.
 
-## Act IV — HOLLOW CROWN (missions 19–24)
-
-19. **The Empty Parade** — Follow an abandoned military convoy into the industrial quarter and discover that its cargo was deliberately redirected.
-20. **Crownless** — Face an evolved organism that coordinates lesser strains and adapts to repeated attacks.
-21. **A City Below** — Descend into buried infrastructure beneath Veyra and uncover the original biological network.
-22. **The Memory Engine** — Recover fragments of Xian's past from a living data lattice, revealing why his body can interface with the signal.
-23. **Hollow Crown** — Defeat the network's visible champion and discover that destroying one body cannot stop the distributed intelligence.
-24. **The Second Pulse** — A city-wide pulse changes the infected zones and triggers open conflict between Aegis, Meridian, the Veil, and the Hollow. Xian must seize control of three relay sites before the factions do.
-
-## Act V — A NAME IN THE ASH (missions 25–30)
-
-25. **Blackout Meridian** — Cross Veyra as its remaining power grid collapses and districts lose their last containment systems.
-26. **The Last Shelter** — Defend the final refuge while survivors evacuate through a collapsing transit corridor.
-27. **The Shape of Truth** — Decide how to expose the evidence: entrust it to the Veil, release it publicly, or use it to bargain for access to the signal core. The choice changes later support and encounter conditions.
-28. **Ashfall Protocol** — Break into Meridian's central facility and stop the protocol designed to convert the entire city into a single adaptive organism.
-29. **The Origin Below** — Enter the signal's source and confront the intelligence behind the coordinated strains. The battle tests every major movement and combat ability learned during the campaign.
-30. **A Name in the Ash** — Make the final decision about the biological network, the city's survivors, and Xian's future. The ending reflects the player's major story choices.
-
-## Open-world structure
-
-Veyra is designed as a connected urban world rather than a sequence of isolated mission arenas. Districts should open and change as the campaign progresses: quarantine blocks, residential rooftops, commercial corridors, industrial yards, research facilities, underground transit, and heavily infected zones. Main missions begin within the world; optional activities and discoveries remain available between story missions.
-
-For PS2 feasibility, the city should be built from streamed or bounded districts with controlled sightlines, reusable modular building kits, level-of-detail changes, selective enemy populations, and short transition routes. The design target is a convincing continuous city experience within hardware limits, not an unbounded modern open-world simulation.
+The intended world is a connected urban environment divided into PS2-feasible streamed or bounded districts. Modular building kits, controlled sightlines, selective enemy populations, and concealed transitions are required. The current executable remains a compact arena/city-block prototype; these five regions are defined as world-design data, not fully built levels.
 
 ## Traversal and combat pillars
+- Super sprint, Bio-Dash, wall-running, wall-climbing, glide, and aerial movement.
+- Air launches, aerial strikes, combo chains, and finishers.
+- Original Blade, Tendril, Heavy, Armor, Mobility, and Evolution skill branches.
+- Absorption for health/biomass recovery and progression.
+- Aegis squads, Meridian hunters, Veil support, and coordinated Hollow strains.
+- Multi-phase bosses with readable attacks and counters.
 
-- **Aerial movement:** controlled glide, air-dash, and powered ascent bursts. Sustained unrestricted flight is a stretch goal and must be evaluated against PS2 performance and level design.
-- **Wall-running:** horizontal and vertical runs along valid building surfaces, with corner transitions where collision data permits.
-- **Wall-climbing:** controlled ascent on designated surfaces.
-- **Super sprint and Bio-Dash:** high-speed ground traversal and short directional bursts.
-- **Air combat:** launch, juggle, aerial strike, and ground finisher chains.
-- **Adaptive forms:** original blade, tendril, heavy impact, defensive armor, and mobility mutations, each with distinct costs and trade-offs.
-- **Absorption and evolution:** absorb eligible weakened enemies to restore resources and unlock progression.
-- **Faction encounters:** Aegis squads, Meridian hunters, Veil allies, and coordinated Hollow strains.
-- **Boss encounters:** multi-phase enemies with readable telegraphs, changing arenas, and counters that reward traversal and form switching.
+## Production status and honest limits
+Implemented in the current source: basic arena movement/combat, enemy waves, target lock, Bio-Dash, Apex toggle, a procedural Xian silhouette/pose, perspective-projected city geometry, and a 50-entry story milestone table.
+Not yet implemented as complete playable systems: five explorable districts, world streaming, building-surface collision, unrestricted flight, bespoke mission scripts/cutscenes, branching dialogue, full skill-tree UI, save/load, complete boss encounters, and full NPC/faction simulation.
+The current wall traversal is only a boundary-based test lane, and glide is a basic prototype toggle. A successful PS2 ELF build verifies compilation and linking, not in-game runtime behavior.
 
-All listed traversal, world, mission, faction, and boss features are design targets unless separately identified as implemented in source. The current prototype has basic arena combat, enemy waves, target lock, dash, Apex toggle, and a simple five-step kill-plus-location campaign scaffold. It does not yet contain the full open world, sustained flight, wall-running, the 30 mission scripts, branching dialogue, cutscenes, complete boss encounters, save/load, or a finished upgrade tree.
+## Optional activities target
+- Survivor rescue corridors and refuge defense.
+- Strain nests and signal relay hunts.
+- Elite hunter contracts and bio-hunts.
+- Environmental signal traces and hidden research sites.
+- Rooftop, wall-run, and aerial traversal trials.
+- Dynamic district pressure events and faction encounters.
 
-## Optional content target
-
-- **Rescue corridors:** escort survivors between safe zones and unlock refuge support.
-- **Strain nests:** locate and destroy growth clusters before they spread.
-- **Hunter contracts:** intercept elite containment squads.
-- **Signal traces:** investigate environmental mysteries and recover records.
-- **Bio-hunts:** pursue rare evolved enemies for upgrade materials.
-- **Traversal trials:** timed rooftop, wall-run, and aerial route challenges.
-- **District pressure events:** respond to changing faction control and outbreaks.
-- **Hidden research sites:** discover optional lore and experimental upgrades.
-
-## Production and verification rules
-
-1. Implement the campaign as data-driven mission definitions, then add mission-specific objectives and scripted encounters incrementally.
-2. Keep story logic separate from rendering and combat logic.
-3. Build and verify the PS2 ELF after source changes; a successful compile does not prove runtime correctness.
-4. Test movement, collision, frame time, memory use, and visibility in PCSX2 and on hardware where available.
-5. Do not claim the 35–45 hour duration, complete open world, flight, or all 30 missions are implemented until they are playable and measured.
+## Production sequence
+1. Stabilize the 50-mission data and chapter progression.
+2. Implement mission-specific objectives and scripted encounter definitions.
+3. Build region geometry, collision, and district transitions.
+4. Add skill unlocks, costs, and UI feedback.
+5. Add bosses, faction behaviors, save/load, and optional content.
+6. Validate input mapping, collision, frame time, memory use, and mission flow in PCSX2 and on PS2 hardware where available.

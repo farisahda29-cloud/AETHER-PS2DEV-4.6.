@@ -14,9 +14,13 @@
 #include "input.h"
 #include "xian_model.h"
 #include "story.h"
+#include "skills.h"
+#include "regions.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
+static AetherSkillState g_skills;
+static AetherRegionState g_regions;
 static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
@@ -436,6 +440,8 @@ int main(int argc, char *argv[])
     (void)argv;
     aether_world_init(&g_world);
     aether_story_init(&g_story);
+    aether_skills_init(&g_skills);
+    aether_regions_init(&g_regions);
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
@@ -446,6 +452,8 @@ int main(int argc, char *argv[])
     for (;;) {
         aether_world_update(&g_world, 1.0f / 60.0f, aether_input_read());
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
+        aether_skills_update(&g_skills, g_world.total_kills);
+        aether_regions_update(&g_regions, g_story.mission_index);
         render_scene();
     }
     return 0;
