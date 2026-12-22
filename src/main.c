@@ -290,6 +290,18 @@ static void render_scene(void)
     /* Xian Nan Lian - procedural low-poly articulated character mesh. */
     draw_xian(&q, &g_world);
 
+    /* Original biomass hunters with health bars. */
+    for (i=0;i<AETHER_ENEMY_COUNT;i++) if(g_world.enemies[i].active) {
+        float ex=320.0f+(g_world.enemies[i].position.x-g_world.player.position.x)*9.0f;
+        float ey=405.0f-g_world.enemies[i].position.z*2.0f;
+        emit_triangle(&q,ex-9,ey-5,ex,ey-25,ex+9,ey-5,0xFF202A35);
+        emit_triangle(&q,ex-9,ey-5,ex+9,ey-5,ex+6,ey+9,0xFF111820);
+        emit_triangle(&q,ex-4,ey-15,ex+4,ey-15,ex,ey-8,0xFFE04452);
+        q=fill_rect(q,ex-8,ey-31,ex+8,ey-28,35,25,30);
+        q=fill_rect(q,ex-7,ey-30,ex-7+(int)(g_world.enemies[i].health*0.14f),ey-29,210,55,65);
+    }
+    if(g_world.tendril_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax+18,365,ax+82,350,4,0xFFB92E48); emit_segment(&q,ax+82,350,ax+112,337,2,0xFFE64B60); }
+    if(g_world.absorb_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax-24,370,ax-8,340,3,0xFFCE4355); emit_segment(&q,ax+24,370,ax+8,340,3,0xFFCE4355); }
     /* Prototype status bars: health and biomass. */
     q = fill_rect(q, 18, 30, 138, 38, 35, 39, 43);
     q = fill_rect(q, 20, 32, 20 + (int)(g_world.player.health * 1.16f), 36,
