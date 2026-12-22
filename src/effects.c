@@ -1,8 +1,9 @@
 #include "effects.h"
 static float clampf(float v,float lo,float hi){if(v<lo)return lo;if(v>hi)return hi;return v;}
+static int finite_bounded(float v,float limit){return v==v&&v<=limit&&v>=-limit;}
 void aether_effects_init(AetherEffects *e){u32 i;if(!e)return;for(i=0;i<AETHER_EFFECT_CAPACITY;i++)e->items[i].active=0;e->dropped_visuals=0;e->merged_visuals=0;e->cursor=0;}
 int aether_effects_spawn(AetherEffects *e,AetherEffectType type,float x,float y,float z,float vx,float vy,float vz,float life,float size){
- u32 n;int slot=-1;if(!e||type>AETHER_EFFECT_DEBRIS||life<=0.0f||size<=0.0f)return 0;
+ u32 n;int slot=-1;if(!e||(int)type<(int)AETHER_EFFECT_FLASH||(int)type>(int)AETHER_EFFECT_DEBRIS||life!=life||size!=size||life<=0.0f||size<=0.0f)return 0;\n if(!finite_bounded(x,4096.0f)||!finite_bounded(y,4096.0f)||!finite_bounded(z,4096.0f)||!finite_bounded(vx,256.0f)||!finite_bounded(vy,256.0f)||!finite_bounded(vz,256.0f))return 0;
  life=clampf(life,0.02f,AETHER_EFFECT_LIFETIME_MAX);size=clampf(size,0.25f,4.0f);
  for(n=0;n<AETHER_EFFECT_CAPACITY;n++){u32 k=((u32)e->cursor+n)%AETHER_EFFECT_CAPACITY;if(!e->items[k].active){slot=(int)k;break;}}
  if(slot<0){for(n=0;n<AETHER_EFFECT_CAPACITY;n++){AetherEffect *p=&e->items[n];float dx,dy,dz,d2;if(!p->active||p->type!=(u8)type)continue;dx=p->x-x;dy=p->y-y;dz=p->z-z;d2=dx*dx+dy*dy+dz*dz;if(d2<=16.0f){p->lifetime=clampf(p->lifetime+life*0.25f,0.02f,AETHER_EFFECT_LIFETIME_MAX);p->size=clampf(p->size+size*0.15f,0.25f,4.0f);e->merged_visuals++;return 1;}}e->dropped_visuals++;return 0;}
