@@ -30,4 +30,8 @@ Eight properties range from a starter studio to a Sovereign Estate. A starter st
 - Prices are balance placeholders and will be tuned after playtesting.
 
 ## Implementation status
-Catalog ownership, purchasing, garage capacity, vehicle selection, contextual enter/exit, bounded arcade driving, and a walkable interior prototype are implemented in the PS2 code. The renderer still uses simple vehicle silhouettes and a generic home room. Persistent saves and hardware playtesting are not yet complete.
+Catalog ownership, purchasing, garage capacity, vehicle selection, contextual enter/exit, bounded arcade driving, and a walkable interior prototype are implemented in the PS2 code. The renderer still uses simple vehicle silhouettes and a generic home room. Appearance, relationship, campaign, and economy data now use versioned memory-card saves with a v2-to-v3 migration path. Hardware playtesting remains outstanding.
+
+
+## Expanded prototype city
+The map now contains 24 static building masses across an 84-by-84-unit traversable boundary. Five mission-linked geographic bands distribute the 50 campaign destinations, and enemy waves respawn around the active player position. This is a larger connected prototype map, not yet a finished streaming open world: building collision, traffic, sector streaming, and full pedestrian navigation remain unfinished.

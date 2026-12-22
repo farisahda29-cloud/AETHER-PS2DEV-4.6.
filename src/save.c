@@ -1,4 +1,5 @@
 #include "save.h"
+#include "world.h"
 
 #define SAVE_HEADER_SIZE 8u
 #define SAVE_CHECKSUM_OFFSET 116u
