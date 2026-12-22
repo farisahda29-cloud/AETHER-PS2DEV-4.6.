@@ -302,6 +302,15 @@ static void render_scene(void)
     }
     if(g_world.tendril_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax+18,365,ax+82,350,4,0xFFB92E48); emit_segment(&q,ax+82,350,ax+112,337,2,0xFFE64B60); }
     if(g_world.absorb_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax-24,370,ax-8,340,3,0xFFCE4355); emit_segment(&q,ax+24,370,ax+8,340,3,0xFFCE4355); }
+    /* Bio-Dash feedback and cooldown strip. */
+    if (g_world.dash_timer > 0.0f) {
+        int dx = 320 + (int)(g_world.player.position.x * 9.0f);
+        emit_segment(&q, dx - 34, 405, dx - 66, 412, 3, 0xFFB82D4A);
+        emit_segment(&q, dx + 34, 405, dx + 66, 412, 3, 0xFFE64B60);
+    }
+    q = fill_rect(q, 18, 58, 138, 63, 35, 39, 43);
+    q = fill_rect(q, 20, 60, 20 + (int)((1.0f - (g_world.dash_cooldown / 0.75f)) * 116.0f), 61,
+                  185, 75, 105);
     /* Prototype status bars: health and biomass. */
     q = fill_rect(q, 18, 30, 138, 38, 35, 39, 43);
     q = fill_rect(q, 20, 32, 20 + (int)(g_world.player.health * 1.16f), 36,
