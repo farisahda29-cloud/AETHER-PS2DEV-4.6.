@@ -358,6 +358,11 @@ int main(void) {
     assert(save_out.relationships.public_reputation == 73u && save_out.relationships.dates_completed == 2u);
     assert(save_out.avatar_active == 1u && save_out.avatar_costume == 3u);
     assert(save_out.skill_unlocked_mask == save_in.skill_unlocked_mask);
+    assert(save_out.economy.level[0] == save_in.economy.level[0]);
+    assert(save_out.economy.bank_balance == save_in.economy.bank_balance);
+    assert(save_out.indonesia.current_province == save_in.indonesia.current_province);
+    assert(save_out.indonesia.discovered_mask_high == save_in.indonesia.discovered_mask_high);
+    assert(aether_indonesia_discovered_count(&save_out.indonesia) == 3u);
     /* v2 saves were 64 bytes; migration keeps campaign and appearance data. */
     for (int li = 0; li < 60; ++li) legacy_image[li] = save_image[li];
     legacy_image[4] = 2u; legacy_image[5] = 0u;
