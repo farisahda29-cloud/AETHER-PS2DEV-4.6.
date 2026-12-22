@@ -51,6 +51,58 @@ static qword_t *fill_rect(qword_t *q, float x0, float y0, float x1, float y1,
     return draw_rect_filled(q, 0, &rect);
 }
 
+/* Compact 5x7 uppercase bitmap font for readable in-game mission text. */
+static const u8 s_font5x7[36][7] = {
+    {14,17,17,31,17,17,17},{30,17,17,30,17,17,30},
+    {14,17,16,16,16,17,14},{30,17,17,17,17,17,30},
+    {31,16,16,30,16,16,31},{31,16,16,30,16,16,16},
+    {14,17,16,23,17,17,15},{17,17,17,31,17,17,17},
+    {14,4,4,4,4,4,14},{7,2,2,2,18,18,12},
+    {17,18,20,24,20,18,17},{16,16,16,16,16,16,31},
+    {17,27,21,21,17,17,17},{17,25,21,19,17,17,17},
+    {14,17,17,17,17,17,14},{30,17,17,30,16,16,16},
+    {14,17,17,17,21,18,13},{30,17,17,30,20,18,17},
+    {15,16,16,14,1,1,30},{31,4,4,4,4,4,4},
+    {17,17,17,17,17,17,14},{17,17,17,17,17,10,4},
+    {17,17,17,21,21,21,10},{17,17,10,4,10,17,17},
+    {17,17,10,4,4,4,4},{31,1,2,4,8,16,31},
+    {14,17,19,21,25,17,14},{4,12,4,4,4,4,14},
+    {14,17,1,2,4,8,31},{30,1,1,14,1,1,30},
+    {2,6,10,18,31,2,2},{31,16,16,30,1,1,30},
+    {14,16,16,30,17,17,14},{31,1,2,4,8,8,8},
+    {14,17,17,14,17,17,14},{14,17,17,15,1,1,14}
+};
+
+static int font_index(char ch)
+{
+    if (ch >= 'a' && ch <= 'z') ch = (char)(ch - 'a' + 'A');
+    if (ch >= 'A' && ch <= 'Z') return ch - 'A';
+    if (ch >= '0' && ch <= '9') return 26 + ch - '0';
+    return -1;
+}
+
+static qword_t *draw_bitmap_text(qword_t *q, float x, float y,
+                                 const char *text, int max_chars,
+                                 u8 r, u8 g, u8 b)
+{
+    int n;
+    for (n = 0; text[n] && n < max_chars; n++) {
+        int glyph = font_index(text[n]);
+        int row, col;
+        if (glyph < 0) continue;
+        for (row = 0; row < 7; row++) {
+            for (col = 0; col < 5; col++) {
+                if (s_font5x7[glyph][row] & (1u << (4 - col)))
+                    q = fill_rect(q, x + (float)(n * 6 + col),
+                                  y + (float)row,
+                                  x + (float)(n * 6 + col + 1),
+                                  y + (float)(row + 1), r, g, b);
+            }
+        }
+    }
+    return q;
+}
+
 static void emit_vertex(qword_t **q, float x, float y, u32 rgba)
 {
     xyz_t v;
@@ -441,6 +493,18 @@ static void render_scene(void)
     /* Minimal HUD identity mark. */
     q = fill_rect(q, 18, 18, 210, 20, 142, 44, 54);
     q = fill_rect(q, 18, 18, 20, 42, 142, 44, 54);
+    /* Visible bilingual campaign HUD: SELECT switches these strings. */
+    q = draw_bitmap_text(q, 26, 72, "AETHER XIAN NAN LIAN", 22, 220, 225, 232);
+    if (!g_story.campaign_complete) {
+        q = draw_bitmap_text(q, 26, 82,
+            aether_language_mission_title(g_story.mission_index, &g_language),
+            30, 255, 190, 105);
+        q = draw_bitmap_text(q, 26, 92,
+            aether_language_mission_briefing(g_story.mission_index, &g_language),
+            48, 190, 200, 210);
+    } else {
+        q = draw_bitmap_text(q, 26, 82, "CAMPAIGN COMPLETE", 24, 255, 190, 105);
+    }
     q = draw_finish(q);
     dma_channel_send_normal(DMA_CHANNEL_GIF, g_packet->data,
                             q - g_packet->data, 0, 0);
