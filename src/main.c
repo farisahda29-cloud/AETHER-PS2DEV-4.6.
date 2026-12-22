@@ -20,6 +20,7 @@
 #include "commerce.h"
 #include "video.h"
 #include "mc_save.h"
+#include "coop_session.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -27,6 +28,7 @@ static AetherSkillState g_skills;
 static AetherRegionState g_regions;
 static AetherLanguage g_language;
 static AetherCommerce g_commerce;
+static AetherCoopSession g_coop;
 static u8 g_shop_category;
 static u8 g_shop_cursor;
 static u8 g_vehicle_mode;
@@ -642,6 +644,27 @@ static void update_home_interior(u16 buttons, float dt)
     g_world.frame++;
 }
 
+static qword_t *draw_coop_partner(qword_t *q)
+{
+    AetherScreenPoint p;
+    float s;
+    if (!g_coop.enabled || g_home_interior) return q;
+    p = project_city_vertex(g_coop.player2.position.x, 1.0f,
+                            g_coop.player2.position.z);
+    if (!p.valid) return q;
+    s = 10.0f / (g_world.camera.position.z - g_coop.player2.position.z);
+    if (s < 0.3f) s = 0.3f;
+    if (s > 1.4f) s = 1.4f;
+    /* Cyan diamond is Player 2 until the full second character mesh is integrated. */
+    emit_triangle(&q, p.x, p.y - 16.0f*s, p.x + 9.0f*s, p.y,
+                  p.x, p.y + 13.0f*s, 0xFF39D9E6);
+    emit_triangle(&q, p.x, p.y - 16.0f*s, p.x - 9.0f*s, p.y,
+                  p.x, p.y + 13.0f*s, 0xFF168AAB);
+    if (g_coop.out_of_range)
+        q = draw_bitmap_text(q, 490, 420, "P2 OUT OF RANGE", 20, 255, 190, 105);
+    return q;
+}
+
 static qword_t *draw_owned_vehicle(qword_t *q)
 {
     const AetherVehicleDef *vehicle =
@@ -755,6 +778,7 @@ static void render_scene(void)
     q = g_packet->data;
     q = draw_clear(q, 0, 0, 0, 640, 448, 8, 13, 21);
     draw_city_3d(&q);
+    q = draw_coop_partner(q);
     /* Every owned property has a distinct mapped entrance in the city. */
     if (g_commerce.current_home < AETHER_HOME_COUNT && !g_home_interior) {
         AetherScreenPoint home = project_city_vertex(current_home_x(), 0.0f, current_home_z());
@@ -896,6 +920,7 @@ int main(int argc, char *argv[])
     aether_regions_init(&g_regions);
     aether_language_init(&g_language);
     aether_commerce_init(&g_commerce);
+    aether_coop_session_init(&g_coop);
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
@@ -910,6 +935,7 @@ int main(int argc, char *argv[])
         u16 previous_menu_buttons = 0;
         for (;;) {
         u16 buttons = aether_input_read();
+        u16 player2_buttons = aether_input_read_port(1);
         if ((buttons & AETHER_BTN_SELECT) && !(previous_language_buttons & AETHER_BTN_SELECT))
             aether_language_toggle(&g_language);
         previous_language_buttons = buttons;
@@ -927,6 +953,14 @@ int main(int argc, char *argv[])
                     (u16)(buttons & (u16)(~AETHER_BTN_R3)) : buttons;
                 aether_world_update(&g_world, g_video_delta, world_buttons);
             }
+        }
+        if (!g_commerce.menu_open && !g_home_interior && !g_vehicle_mode &&
+            aether_input_port_ready(1)) {
+            aether_coop_session_update(&g_coop, &g_world.camera,
+                g_world.player.position.x, g_world.player.position.z,
+                player2_buttons, g_video_delta);
+        } else {
+            g_coop.enabled = 0;
         }
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
         if (g_story.mission_changed) save_campaign_to_card();
