@@ -1,0 +1,126 @@
+#include "save.h"
+
+#define SAVE_HEADER_SIZE 8u
+#define SAVE_CHECKSUM_OFFSET 52u
+#define SAVE_MAGIC_0 'A'
+#define SAVE_MAGIC_1 'E'
+#define SAVE_MAGIC_2 'T'
+#define SAVE_MAGIC_3 'H'
+
+static void put_u16(u8 *p, u16 v)
+{
+    p[0] = (u8)(v & 0xFFu);
+    p[1] = (u8)((v >> 8) & 0xFFu);
+}
+static void put_u32(u8 *p, u32 v)
+{
+    p[0] = (u8)(v & 0xFFu);
+    p[1] = (u8)((v >> 8) & 0xFFu);
+    p[2] = (u8)((v >> 16) & 0xFFu);
+    p[3] = (u8)((v >> 24) & 0xFFu);
+}
+static u16 get_u16(const u8 *p)
+{
+    return (u16)((u16)p[0] | ((u16)p[1] << 8));
+}
+static u32 get_u32(const u8 *p)
+{
+    return (u32)p[0] | ((u32)p[1] << 8) |
+           ((u32)p[2] << 16) | ((u32)p[3] << 24);
+}
+static void put_float(u8 *p, float value)
+{
+    union { float f; u32 u; } bits;
+    bits.f = value;
+    put_u32(p, bits.u);
+}
+static float get_float(const u8 *p)
+{
+    union { float f; u32 u; } bits;
+    bits.u = get_u32(p);
+    return bits.f;
+}
+static int valid(const AetherSaveData *d)
+{
+    if (!d || d->mission_index >= 50u) return 0;
+    if (d->equipped_clothing >= 16u) return 0;
+    if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
+    if (d->current_home != 255u && d->current_home >= 8u) return 0;
+    if (d->garage_capacity == 0u) return 0;
+    if (d->player_x < -22.0f || d->player_x > 22.0f) return 0;
+    if (d->player_z < -22.0f || d->player_z > 22.0f) return 0;
+    if (d->player_y < 0.0f || d->player_y > 8.0f) return 0;
+    if (d->health < 0.0f || d->health > 100.0f) return 0;
+    if (d->biomass < 0.0f || d->biomass > 100.0f) return 0;
+    return 1;
+}
+
+u32 aether_save_checksum(const u8 *bytes, u32 length)
+{
+    u32 hash = 2166136261u;
+    u32 i;
+    if (!bytes) return 0u;
+    for (i = 0; i < length; ++i) {
+        hash ^= bytes[i];
+        hash *= 16777619u;
+    }
+    return hash;
+}
+
+int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
+{
+    if (!out || out_size < AETHER_SAVE_SIZE || !valid(d)) return 0;
+    out[0] = SAVE_MAGIC_0; out[1] = SAVE_MAGIC_1;
+    out[2] = SAVE_MAGIC_2; out[3] = SAVE_MAGIC_3;
+    put_u16(out + 4, (u16)AETHER_SAVE_VERSION);
+    put_u16(out + 6, (u16)AETHER_SAVE_SIZE);
+    put_u32(out + 8, d->mission_index);
+    put_u32(out + 12, d->total_kills);
+    put_u32(out + 16, d->credits);
+    put_u16(out + 20, d->clothing_owned);
+    put_u32(out + 22, d->vehicles_owned);
+    out[26] = d->homes_owned;
+    out[27] = d->equipped_clothing;
+    out[28] = d->selected_vehicle;
+    out[29] = d->current_home;
+    out[30] = d->garage_capacity;
+    out[31] = 0u;
+    put_float(out + 32, d->player_x);
+    put_float(out + 36, d->player_y);
+    put_float(out + 40, d->player_z);
+    put_float(out + 44, d->health);
+    put_float(out + 48, d->biomass);
+    put_u32(out + SAVE_CHECKSUM_OFFSET,
+            aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
+    return 1;
+}
+
+int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
+{
+    AetherSaveData d;
+    if (!image || !out || image_size != AETHER_SAVE_SIZE) return 0;
+    if (image[0] != SAVE_MAGIC_0 || image[1] != SAVE_MAGIC_1 ||
+        image[2] != SAVE_MAGIC_2 || image[3] != SAVE_MAGIC_3) return 0;
+    if (get_u16(image + 4) != AETHER_SAVE_VERSION ||
+        get_u16(image + 6) != AETHER_SAVE_SIZE) return 0;
+    if (get_u32(image + SAVE_CHECKSUM_OFFSET) !=
+        aether_save_checksum(image, SAVE_CHECKSUM_OFFSET)) return 0;
+    d.mission_index = get_u32(image + 8);
+    d.total_kills = get_u32(image + 12);
+    d.credits = get_u32(image + 16);
+    d.clothing_owned = get_u16(image + 20);
+    d.vehicles_owned = get_u32(image + 22);
+    d.homes_owned = image[26];
+    d.equipped_clothing = image[27];
+    d.selected_vehicle = image[28];
+    d.current_home = image[29];
+    d.garage_capacity = image[30];
+    d.player_x = get_float(image + 32);
+    d.player_y = get_float(image + 36);
+    d.player_z = get_float(image + 40);
+    d.health = get_float(image + 44);
+    d.biomass = get_float(image + 48);
+    if (!valid(&d)) return 0;
+    *out = d;
+    return 1;
+}

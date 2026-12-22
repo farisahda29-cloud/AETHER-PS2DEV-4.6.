@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "commerce.h"
 #include "skills.h"
 #include "regions.h"
-#include "language.h"
+#include "language.h"\n#include "save.h"
 
 int main(void) {
     AetherWorld w;
@@ -28,7 +28,7 @@ int main(void) {
     AetherCommerce shop;
     AetherSkillState skills;
     AetherRegionState regions;
-    AetherLanguage language;
+    AetherLanguage language;\n    AetherSaveData save_in, save_out;\n    u8 save_image[AETHER_SAVE_SIZE];
     aether_world_init(&w);
     assert(w.player.health == 100.0f && w.total_kills == 0 && w.wave == 1);
     assert(w.enemies[0].active && w.enemies[AETHER_ENEMY_COUNT-1].active);
@@ -87,13 +87,33 @@ int main(void) {
     assert(language.current == AETHER_LANGUAGE_ENGLISH);
     assert(aether_language_mission_briefing(49, &language)[0] != '\0');
 
-    puts("PASS: world combat, campaign, expanded commerce, vehicle/home ownership, skills, regions, localization");
+    save_in.mission_index = 12; save_in.total_kills = 37; save_in.credits = 54321;
+    save_in.clothing_owned = 0x0085u; save_in.vehicles_owned = 0x00010021u;
+    save_in.homes_owned = 0x05u; save_in.equipped_clothing = 2;
+    save_in.selected_vehicle = 16; save_in.current_home = 2;
+    save_in.garage_capacity = 5; save_in.player_x = -3.5f;
+    save_in.player_y = 2.0f; save_in.player_z = 8.25f;
+    save_in.health = 87.5f; save_in.biomass = 61.0f;
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    assert(aether_save_decode(save_image, sizeof(save_image), &save_out));
+    assert(save_out.mission_index == save_in.mission_index);
+    assert(save_out.total_kills == save_in.total_kills);
+    assert(save_out.credits == save_in.credits);
+    assert(save_out.vehicles_owned == save_in.vehicles_owned);
+    assert(save_out.player_x == save_in.player_x && save_out.health == save_in.health);
+    save_image[18] ^= 0x40u;
+    assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+    assert(!aether_save_decode(save_image, sizeof(save_image)-1u, &save_out));
+    save_in.mission_index = 50;
+    assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+
+    puts("PASS: world combat, campaign, expanded commerce, vehicle/home ownership, skills, regions, localization, save codec");
     return 0;
 }
 """)
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
-        "src/skills.c", "src/regions.c", "src/language.c"
+        "src/skills.c", "src/regions.c", "src/language.c", "src/save.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
