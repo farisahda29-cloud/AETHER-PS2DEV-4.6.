@@ -113,7 +113,7 @@ static int read_slot(int port, u8 *image, u32 *image_size)
     }
     result = mc_wait(&result);
     (void)mc_close(fd);
-    if (result != 64 && result != (int)AETHER_SAVE_SIZE) return 0;
+    if (result != 64 && result != 120 && result != (int)AETHER_SAVE_SIZE) return 0;
     *image_size = (u32)result;
     return 1;
 }
