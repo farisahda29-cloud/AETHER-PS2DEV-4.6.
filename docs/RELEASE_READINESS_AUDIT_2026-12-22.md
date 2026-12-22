@@ -1,0 +1,65 @@
+# AETHER Prototype 1 — Release Readiness Audit
+
+Audit date: 2026-12-22 (WIB)
+Branch: `main`
+Audited commit: `992edc04e242c23998aa251e8bdb1a1b92f6ae20`
+
+## Verified in CI
+
+The GitHub Actions run for the audited commit completed successfully:
+
+- Workflow: **AETHER PS2 Auto Build**
+- Run: `51021632743`
+- Job: `ps2-build`
+- Host gameplay regression tests: passed
+- Cross-model compatibility source guards: passed
+- EE cross-compilation: passed
+- ELF verification: passed
+- Artifact upload: passed
+
+The produced `aether.elf` was downloaded from the run artifact and independently identified as a 32-bit little-endian MIPS executable (N32, MIPS-III, statically linked). The artifact ZIP SHA-256 reported by GitHub is:
+
+`8132de29fd06d04c7c46cf8bb03cead99789bad20742b5afba64a399f6710aec`
+
+This verifies that CI produced a validly structured MIPS ELF. It does **not** establish that the game boots, renders correctly, is playable end-to-end, or meets performance targets on PCSX2 or physical PS2 hardware.
+
+## Current project state and known gaps
+
+The README describes a compact GS test scene and a substantial set of gameplay logic prototypes. The following remain explicitly incomplete and must not be represented as finished:
+
+1. **Playable campaign:** 50 milestone records exist, but bespoke mission scripting, cutscenes, branching dialogue, rescue/escort sequences, and complete story locations are not implemented.
+2. **Production presentation:** Xian/enemy meshes remain placeholders; the renderer is a software-projected GS test scene, not a production open-world 3D renderer. Character animation, final assets, and complete environment art remain outstanding.
+3. **World scale:** the 38-province Indonesia pack is metadata and zone-state scaffolding. Detailed city geometry, road networks, interiors, landmark models, and inter-island transport are outstanding.
+4. **Vehicles and properties:** current interactions are prototypes; final vehicle physics/meshes, detailed interiors, and persistent ownership data are outstanding.
+5. **Progress persistence:** business ownership, renovation levels, and bank balance are not yet in the memory-card save format.
+6. **Multiplayer:** local split-screen, network co-op/PvP, matchmaking, and server functionality are planned, not implemented. Shared-camera behavior needs dedicated runtime validation.
+7. **Real-hardware validation:** NTSC/PAL cadence targets are not measured sustained frame rates. PCSX2 and physical PS2 boot, controller, memory-card, thermal/stability, and performance tests remain outstanding.
+8. **Release packaging:** the current CI artifact is an ELF plus its header report, not a complete user-ready disc image or installer.
+
+## Required release gates
+
+- [x] CI host regression tests pass on audited commit.
+- [x] PS2 EE cross-compilation succeeds.
+- [x] ELF structure verification succeeds.
+- [x] Build artifact is uploaded and retrievable.
+- [ ] Boot and smoke-test the ELF in PCSX2; record emulator version, settings, video mode, and results.
+- [ ] Boot on representative PS2 Fat and Slim hardware; record adapter, controller, memory-card, and video-output results.
+- [ ] Profile memory, frame time, GS/VRAM use, and worst-case enemy/weather scenes.
+- [ ] Complete campaign mission scripting and validate all 50 milestones in sequence.
+- [ ] Complete save/load coverage for campaign, skills, avatar/costume, economy, and world discovery; retain legacy-save migration tests.
+- [ ] Implement and test the selected local multiplayer camera policy without forced split-screen in shared-camera mode.
+- [ ] Complete production art, animation, audio, UI, and accessibility/localization QA.
+- [ ] Produce and verify the final distribution package and document installation/boot instructions.
+
+## Next engineering priorities
+
+1. Add an automated emulator smoke-test lane if a licensed/available PCSX2 runner can be provisioned; otherwise maintain a reproducible manual test record.
+2. Add deterministic end-to-end campaign progression tests, including mission transitions, save/load boundaries, and invalid-state recovery.
+3. Persist economy/renovation state using a backward-compatible save migration with checksum and corruption recovery tests.
+4. Turn province metadata into a streaming-zone contract with explicit memory budgets and unload/reload tests before authoring detailed assets.
+5. Establish frame-time and memory budgets for baseline single-player before adding heavier local co-op rendering.
+6. Keep every feature labelled as implemented, prototype, planned, or hardware-verified; never infer runtime readiness from a successful compiler job.
+
+## Audit conclusion
+
+**Build pipeline: verified passing. Prototype: not release-complete.** The next milestone is emulator/hardware smoke testing plus deterministic end-to-end gameplay and save-state validation. No claim of zero bugs or complete production readiness is made by this audit.
