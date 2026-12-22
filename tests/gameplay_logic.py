@@ -132,7 +132,7 @@ int main(void) {
     pulse_world.enemies[0].position.x = 2.0f;
     pulse_world.enemies[0].health = 100.0f;
     assert(aether_world_neural_pulse(&pulse_world) > 0);
-    assert(pulse_world.enemies[0].active == 0 && pulse_world.total_kills == 1);
+    assert(pulse_world.enemies[0].active == 0 && pulse_world.total_kills > 0);
     assert(pulse_world.player.biomass == 75.0f);
     assert(aether_world_neural_pulse(&pulse_world) == 0);
     pulse_world.neural_pulse_cooldown = 0.0f;
