@@ -332,6 +332,18 @@ static void render_scene(void)
     q = g_packet->data;
     q = draw_clear(q, 0, 0, 0, 640, 448, 8, 13, 21);
     draw_city_3d(&q);
+    /* Active campaign destination beacon: visible in the world, not just a menu bar. */
+    if (!g_story.campaign_complete) {
+        const AetherStoryMission *mission = aether_story_current(&g_story);
+        AetherScreenPoint beacon = project_city_vertex(mission->target_x, 0.0f, mission->target_z);
+        if (beacon.valid) {
+            float pulse = (g_world.frame % 30 < 15) ? 1.0f : 0.65f;
+            emit_segment(&q, beacon.x - 9.0f, beacon.y - 2.0f, beacon.x, beacon.y - 18.0f, 2.0f, 0xFFFFB45A);
+            emit_segment(&q, beacon.x, beacon.y - 18.0f, beacon.x + 9.0f, beacon.y - 2.0f, 2.0f, 0xFFFFB45A);
+            emit_segment(&q, beacon.x + 9.0f, beacon.y - 2.0f, beacon.x - 9.0f, beacon.y - 2.0f, 2.0f, 0xFFFFB45A);
+            if (pulse > 0.0f) emit_segment(&q, beacon.x, beacon.y - 25.0f, beacon.x, beacon.y - 20.0f, 3.0f, 0xFFFFD18A);
+        }
+    }
 
     /* Xian Nan Lian - procedural low-poly articulated character mesh. */
     draw_xian(&q, &g_world);
@@ -383,7 +395,7 @@ static void render_scene(void)
                   185, 75, 105);
     /* Campaign objective progress: one bar per active story milestone. */
     q = fill_rect(q, 250, 18, 390, 25, 28, 32, 39);
-    q = fill_rect(q, 252, 20, 252 + (int)(136.0f * aether_story_progress(&g_story)), 23,
+    q = fill_rect(q, 252, 20, 252 + (int)(136.0f * aether_story_progress(&g_story, g_world.player.position.x, g_world.player.position.z)), 23,
                   g_story.campaign_complete ? 205 : 170, 75, 95);
     /* Combat progression: combo chain and current enemy wave. */
     q = fill_rect(q, 500, 44, 622, 52, 35, 39, 43);
@@ -433,7 +445,7 @@ int main(int argc, char *argv[])
 
     for (;;) {
         aether_world_update(&g_world, 1.0f / 60.0f, aether_input_read());
-        aether_story_update(&g_story, g_world.total_kills);
+        aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
         render_scene();
     }
     return 0;
