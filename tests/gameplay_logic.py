@@ -798,6 +798,19 @@ int main(void) {
     assert(save_out.vehicle_health == 100u && save_out.vehicle_state == 0u);
     assert(save_out.campaign_complete == 0u);
     assert(save_out.mission_kill_progress == 0u);
+    /* Invalid input and undersized output must not partially overwrite a save image. */
+    {
+        AetherRelationship *person = &save_in.relationships.people[0];
+        u8 original = person->available;
+        for (u32 oi = 0u; oi < AETHER_SAVE_SIZE; ++oi) save_image[oi] = 0xA5u;
+        person->available = 2u;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        for (u32 oi = 0u; oi < AETHER_SAVE_SIZE; ++oi) assert(save_image[oi] == 0xA5u);
+        person->available = original;
+        for (u32 oi = 0u; oi < AETHER_SAVE_SIZE; ++oi) save_image[oi] = 0x5Au;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image) - 1u));
+        for (u32 oi = 0u; oi < AETHER_SAVE_SIZE; ++oi) assert(save_image[oi] == 0x5Au);
+    }
     /* Encoder must enforce the same relationship invariants as the decoder. */
     {
         AetherRelationship *person = &save_in.relationships.people[0];
