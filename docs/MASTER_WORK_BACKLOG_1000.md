@@ -1,6 +1,6 @@
 # AETHER Prototype 1 — Master Development Work Backlog
 
-> **1,000 engineering work items.** These entries represent development work, not game catalog content. Every item starts as `TODO`; listing it does not mean it has been implemented or tested.
+> **1,250 engineering work items.** These entries represent development work, not game catalog content. Every item starts as `TODO`; listing it does not mean it has been implemented or tested.
 
 ## Status definitions
 - `TODO` — not yet verified.
