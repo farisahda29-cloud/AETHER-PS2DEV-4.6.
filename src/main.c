@@ -26,6 +26,8 @@ static AetherSkillState g_skills;
 static AetherRegionState g_regions;
 static AetherLanguage g_language;
 static AetherCommerce g_commerce;
+static u8 g_shop_category;
+static u8 g_shop_cursor;
 static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
@@ -394,6 +396,101 @@ static void init_graphics(void)
     }
 }
 
+
+static u8 shop_item_count(void)
+{
+    if (g_shop_category == 0) return AETHER_CLOTHING_COUNT;
+    if (g_shop_category == 1) return AETHER_VEHICLE_COUNT;
+    return AETHER_HOME_COUNT;
+}
+
+static const char *shop_item_name(u8 id, u32 *price)
+{
+    if (g_shop_category == 0) {
+        const AetherClothingDef *d = aether_commerce_clothing(id);
+        *price = d ? d->price : 0;
+        return d ? d->name : "UNKNOWN";
+    }
+    if (g_shop_category == 1) {
+        const AetherVehicleDef *d = aether_commerce_vehicle(id);
+        *price = d ? d->price : 0;
+        return d ? d->name : "UNKNOWN";
+    }
+    {
+        const AetherHomeDef *d = aether_commerce_home(id);
+        *price = d ? d->price : 0;
+        return d ? d->name : "UNKNOWN";
+    }
+}
+
+static void shop_confirm_selection(void)
+{
+    u8 id = g_shop_cursor;
+    if (g_shop_category == 0) {
+        if (aether_commerce_buy_clothing(&g_commerce, id))
+            aether_commerce_equip_clothing(&g_commerce, id);
+    } else if (g_shop_category == 1) {
+        if (aether_commerce_buy_vehicle(&g_commerce, id))
+            aether_commerce_select_vehicle(&g_commerce, id);
+    } else {
+        if (aether_commerce_buy_home(&g_commerce, id))
+            aether_commerce_set_home(&g_commerce, id);
+    }
+}
+
+static qword_t *draw_shop_menu(qword_t *q)
+{
+    char line[48];
+    u32 price = 0;
+    const char *name = shop_item_name(g_shop_cursor, &price);
+    const char *category = g_shop_category == 0 ? "CLOTHING" :
+                           (g_shop_category == 1 ? "VEHICLES" : "HOMES");
+    q = fill_rect(q, 132, 108, 508, 338, 12, 17, 25);
+    q = fill_rect(q, 132, 108, 508, 112, 155, 42, 58);
+    q = draw_bitmap_text(q, 150, 122, "AETHER CITY MARKET", 24, 245, 235, 225);
+    q = draw_bitmap_text(q, 150, 140, category, 18, 255, 185, 105);
+    q = draw_bitmap_text(q, 150, 164, name, 38, 235, 240, 245);
+    snprintf(line, sizeof(line), "PRICE %lu AC", (unsigned long)price);
+    q = draw_bitmap_text(q, 150, 184, line, 30, 255, 190, 110);
+    snprintf(line, sizeof(line), "WALLET %lu AC", (unsigned long)g_commerce.credits);
+    q = draw_bitmap_text(q, 150, 198, line, 30, 130, 225, 175);
+    snprintf(line, sizeof(line), "ITEM %02u / %02u",
+             (unsigned)(g_shop_cursor + 1), (unsigned)shop_item_count());
+    q = draw_bitmap_text(q, 150, 220, line, 24, 195, 205, 220);
+    q = draw_bitmap_text(q, 150, 250, "UP DOWN SELECT ITEM", 28, 220, 225, 235);
+    q = draw_bitmap_text(q, 150, 264, "LEFT RIGHT CHANGE CATEGORY", 34, 220, 225, 235);
+    q = draw_bitmap_text(q, 150, 278, "CROSS BUY EQUIP", 24, 220, 225, 235);
+    q = draw_bitmap_text(q, 150, 292, "CIRCLE OR L3 CLOSE", 28, 220, 225, 235);
+    return q;
+}
+
+static void update_shop_menu(u16 buttons, u16 *previous_buttons)
+{
+    u16 pressed = (u16)(buttons & (u16)(~*previous_buttons));
+    if (pressed & AETHER_BTN_L3)
+        g_commerce.menu_open = (u8)!g_commerce.menu_open;
+    if (g_commerce.menu_open) {
+        if (pressed & AETHER_BTN_UP) {
+            if (g_shop_cursor == 0) g_shop_cursor = (u8)(shop_item_count() - 1);
+            else g_shop_cursor--;
+        }
+        if (pressed & AETHER_BTN_DOWN) {
+            g_shop_cursor = (u8)((g_shop_cursor + 1) % shop_item_count());
+        }
+        if (pressed & AETHER_BTN_LEFT) {
+            g_shop_category = (u8)((g_shop_category + 2) % 3);
+            g_shop_cursor = 0;
+        }
+        if (pressed & AETHER_BTN_RIGHT) {
+            g_shop_category = (u8)((g_shop_category + 1) % 3);
+            g_shop_cursor = 0;
+        }
+        if (pressed & AETHER_BTN_CROSS) shop_confirm_selection();
+        if (pressed & AETHER_BTN_CIRCLE) g_commerce.menu_open = 0;
+    }
+    *previous_buttons = buttons;
+}
+
 static void render_scene(void)
 {
     qword_t *q;
@@ -505,6 +602,7 @@ static void render_scene(void)
     } else {
         q = draw_bitmap_text(q, 26, 82, "CAMPAIGN COMPLETE", 24, 255, 190, 105);
     }
+    if (g_commerce.menu_open) q = draw_shop_menu(q);
     q = draw_finish(q);
     dma_channel_send_normal(DMA_CHANNEL_GIF, g_packet->data,
                             q - g_packet->data, 0, 0);
@@ -531,12 +629,15 @@ int main(int argc, char *argv[])
 
     {
         u16 previous_language_buttons = 0;
+        u16 previous_menu_buttons = 0;
         for (;;) {
         u16 buttons = aether_input_read();
         if ((buttons & AETHER_BTN_SELECT) && !(previous_language_buttons & AETHER_BTN_SELECT))
             aether_language_toggle(&g_language);
         previous_language_buttons = buttons;
-        aether_world_update(&g_world, g_video_delta, buttons);
+        update_shop_menu(buttons, &previous_menu_buttons);
+        aether_world_update(&g_world, g_video_delta,
+                            g_commerce.menu_open ? 0 : buttons);
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
         aether_skills_update(&g_skills, g_world.total_kills);
         aether_regions_update(&g_regions, g_story.mission_index);
