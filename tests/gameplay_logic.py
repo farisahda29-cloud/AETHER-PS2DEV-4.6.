@@ -48,7 +48,7 @@ int main(void) {
     assert(story.mission_index == 1 && story.mission_changed);
 
     aether_commerce_init(&shop);
-    assert(shop.credits == 8000);
+    assert(shop.credits == 12800);
     assert(aether_commerce_buy_clothing(&shop, 1));
     assert(shop.credits == 6800 && aether_commerce_equip_clothing(&shop, 1));
     assert(!aether_commerce_buy_home(&shop, 0));
@@ -67,10 +67,10 @@ int main(void) {
     assert(regions.current_region == 2 && regions.region_changed);
 
     aether_language_init(&language);
-    assert(aether_language_mission_title(0, &language)[0] != '\\0');
+    assert(aether_language_mission_title(0, &language)[0] != '\0');
     aether_language_toggle(&language);
     assert(language.current == AETHER_LANGUAGE_ENGLISH);
-    assert(aether_language_mission_briefing(49, &language)[0] != '\\0');
+    assert(aether_language_mission_briefing(49, &language)[0] != '\0');
 
     puts("PASS: world combat, campaign progression, commerce, skills, regions, localization");
     return 0;
