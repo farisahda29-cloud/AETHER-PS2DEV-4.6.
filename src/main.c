@@ -797,6 +797,7 @@ static void save_campaign_to_card(void)
     data.player_z = g_world.player.position.z;
     data.health = g_world.player.health;
     data.biomass = g_world.player.biomass;
+    data.appearance = g_appearance;
     (void)aether_mc_save_write(&data);
 }
 
@@ -816,6 +817,7 @@ static void load_campaign_from_card(void)
     g_world.player.position.z = data.player_z;
     g_world.player.health = data.health;
     g_world.player.biomass = data.biomass;
+    if (aether_appearance_valid(&data.appearance)) g_appearance = data.appearance;
     g_commerce.credits = data.credits;
     g_commerce.clothing_owned = data.clothing_owned;
     g_commerce.vehicles_owned = data.vehicles_owned;
@@ -1000,6 +1002,8 @@ int main(int argc, char *argv[])
         update_shop_menu(buttons, &previous_menu_buttons);
         /* Home salon controls: D-pad cycles style, color, skin and body. */
         if (g_home_interior && !g_commerce.menu_open) {
+            AetherAppearance salon_before = g_appearance;
+            u32 credits_before = g_commerce.credits;
             if ((buttons & AETHER_BTN_LEFT) && !(g_previous_salon_buttons & AETHER_BTN_LEFT))
                 (void)aether_salon_apply(&g_appearance, &g_commerce.credits, AETHER_SALON_HAIRCUT,
                     (u8)((g_appearance.hair_style + AETHER_HAIR_STYLE_COUNT - 1u) % AETHER_HAIR_STYLE_COUNT), 0u);
@@ -1018,6 +1022,14 @@ int main(int argc, char *argv[])
             if ((buttons & AETHER_BTN_R1) && !(g_previous_salon_buttons & AETHER_BTN_R1))
                 (void)aether_salon_apply(&g_appearance, &g_commerce.credits, AETHER_SALON_FACE,
                     (u8)((g_appearance.face_shape + 1u) % AETHER_FACE_SHAPE_COUNT), g_appearance.face_detail);
+            if (credits_before != g_commerce.credits ||
+                salon_before.hair_style != g_appearance.hair_style ||
+                salon_before.hair_color != g_appearance.hair_color ||
+                salon_before.face_shape != g_appearance.face_shape ||
+                salon_before.skin_tone != g_appearance.skin_tone ||
+                salon_before.body_build != g_appearance.body_build ||
+                salon_before.face_detail != g_appearance.face_detail)
+                save_campaign_to_card();
         }
         g_previous_salon_buttons = buttons;
         {
