@@ -577,6 +577,19 @@ int main(void) {
     aether_world_update(&w,0.10f,AETHER_BTN_RIGHT);
     assert(w.player.position.x<=-16.40f);
 
+    /* Public story APIs reject null callers and contain corrupt mission indices. */
+    aether_story_init(0);
+    aether_story_update(0, 0u, 0.0f, 0.0f);
+    assert(aether_story_current(0) == 0);
+    assert(aether_story_progress(0, 0.0f, 0.0f) == 0.0f);
+    aether_story_init(&story);
+    story.mission_index = 0xFFFFFFFFu;
+    assert(aether_story_current(&story) != 0);
+    assert(aether_story_progress(&story, 0.0f, 0.0f) == 0.0f);
+    aether_story_update(&story, 0u, 0.0f, 0.0f);
+    assert(story.campaign_complete);
+    assert(story.mission_index == AETHER_STORY_MISSION_COUNT - 1u);
+
     aether_story_init(&story);
     assert(aether_story_current(&story)->required_kills == 3);
     aether_story_update(&story, 3, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
