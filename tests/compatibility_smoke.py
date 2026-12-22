@@ -34,6 +34,7 @@ checks = {
     "AETHER avatar selector is integrated": "g_avatar_active" in main and "AETHER_BTN_TRIANGLE" in main,
     "200-entry content catalogue is compiled": "src/content_catalog.o" in make and "AETHER_CONTENT_TOTAL 200u" in read("src/content_catalog.h"),
     "24-skill progression is available in the market": "AETHER_SKILL_COUNT 24" in read("src/skills.h") and "aether_skills_unlock(&g_skills" in main and "SKILLS" in main,
+    "unlocked skill passives feed the gameplay simulation": "g_world.skill_mask = g_skills.unlocked_mask" in main and "(1u << 20)" in read("src/world.c"),
     "AETHER neural pulse has controller and gameplay integration": "aether_world_neural_pulse(&g_world)" in main and "SELECT L1 NEURAL PULSE" in main,
     "localized mission HUD is rendered": "draw_bitmap_text(q, 26, 82" in main and "aether_language_mission_title" in main,
     "market menu is wired to controller": "update_shop_menu(buttons" in main and "AETHER_BTN_L3" in main,

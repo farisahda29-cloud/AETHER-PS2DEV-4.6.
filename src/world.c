@@ -96,7 +96,7 @@ void aether_world_init(AetherWorld *w)
     w->tendril_timer=0.0f; w->absorb_timer=0.0f;
     w->dash_timer=0.0f; w->dash_cooldown=0.0f;
     w->swing_anchor.x=0.0f; w->swing_anchor.y=0.0f; w->swing_anchor.z=0.0f;
-    w->swing_length=0.0f; w->swinging=0; w->neural_pulse_cooldown=0.0f;
+    w->swing_length=0.0f; w->swinging=0; w->neural_pulse_cooldown=0.0f; w->skill_mask=1u;
     w->target_index=0; w->lock_on=0;
     w->frame=0;
     w->previous_buttons=0;
@@ -108,6 +108,11 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
     w->player.sprinting = (buttons & AETHER_BTN_R1) ? 1 : 0;
     speed = w->player.sprinting ? 8.0f : 5.0f;
+    if (w->player.sprinting && (w->skill_mask & (1u << 8))) speed *= 1.25f;
+    if ((w->skill_mask & (1u << 7)) && w->player.health < 100.0f) {
+        w->player.health += 0.45f * dt;
+        if (w->player.health > 100.0f) w->player.health = 100.0f;
+    }
     if (pressed & AETHER_BTN_R3) {
         w->player.gliding = (u8)!w->player.gliding;
         w->player.wall_running = 0;
@@ -212,7 +217,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
                 float ex=w->enemies[i].position.x-w->player.position.x;
                 float ez=w->enemies[i].position.z-w->player.position.z;
                 if(ex*ex+ez*ez<36.0f) w->enemies[i].health-=w->enemies[i].is_boss ? 30.0f : 45.0f;
-                if(w->enemies[i].health<=0.0f) { w->enemies[i].active=0; w->total_kills++; }
+                if(w->enemies[i].health<=0.0f) { w->enemies[i].active=0; w->total_kills++; if (w->skill_mask & (1u << 20)) { w->player.biomass += 5.0f; if (w->player.biomass > 100.0f) w->player.biomass = 100.0f; } }
             }
         }
     }

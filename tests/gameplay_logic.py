@@ -32,6 +32,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 int main(void) {
     AetherWorld w;
     AetherWorld pulse_world;
+    AetherWorld skill_world;
     AetherStory story;
     AetherCommerce shop;
     AetherSkillState skills;
@@ -116,6 +117,18 @@ int main(void) {
     aether_coop_session_init(&coop);
     aether_world_init(&w);
     aether_world_init(&pulse_world);
+    aether_world_init(&skill_world);
+    skill_world.player.health = 50.0f;
+    skill_world.skill_mask = (1u << 7) | (1u << 8);
+    aether_world_update(&skill_world, 1.0f, AETHER_BTN_RIGHT | AETHER_BTN_R1);
+    assert(skill_world.player.health > 50.0f);
+    assert(skill_world.player.velocity.x > 9.9f);
+    aether_world_init(&skill_world);
+    skill_world.skill_mask = (1u << 20);
+    skill_world.enemies[0].position.x = 2.0f;
+    skill_world.enemies[0].health = 100.0f;
+    (void)aether_world_neural_pulse(&skill_world);
+    assert(skill_world.player.biomass > 75.0f);
     pulse_world.enemies[0].position.x = 2.0f;
     pulse_world.enemies[0].health = 100.0f;
     assert(aether_world_neural_pulse(&pulse_world) > 0);

@@ -1220,6 +1220,7 @@ int main(int argc, char *argv[])
                 u16 world_buttons = npc_consumed ? 0 :
                     (interaction_consumed ?
                     (u16)(buttons & (u16)(~AETHER_BTN_R3)) : buttons);
+                g_world.skill_mask = g_skills.unlocked_mask;
                 if (buttons & AETHER_BTN_SELECT)
                     world_buttons = (u16)(world_buttons & (u16)~(AETHER_BTN_SELECT|AETHER_BTN_L1|AETHER_BTN_LEFT|AETHER_BTN_RIGHT|AETHER_BTN_TRIANGLE));
                 aether_world_update(&g_world, g_video_delta, world_buttons);

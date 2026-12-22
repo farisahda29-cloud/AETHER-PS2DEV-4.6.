@@ -105,3 +105,6 @@ Save compatibility note: version-4 saves keep the existing 120-byte layout. The 
 ## Skill progression and market integration
 
 The evolution tree now contains 24 actual skill definitions across Blade, Tendril, Heavy, Armor, Mobility, Traversal and Evolution branches. Open the city market with **L3**, then use LEFT/RIGHT to reach **SKILLS**. UP/DOWN selects an upgrade and CROSS unlocks it when kill requirements and skill points are met. Skill points are earned from campaign kills. The 24-bit unlock mask is persisted in save v4; v2/v3 saves migrate with the starter skill only.
+
+
+Implemented passive skill effects now feed the simulation: Super Sprint (skill 9 in the menu / bit 8) increases sprint speed by 25%; Rapid Regeneration (bit 7) restores health gradually; Biomass Siphon (bit 20) returns biomass on kills. The world receives the saved skill mask from the campaign state before each player simulation step.

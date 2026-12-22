@@ -37,6 +37,7 @@ typedef struct {
     AetherVec3 swing_anchor;
     float swing_length;
     float neural_pulse_cooldown;
+    u32 skill_mask;
     u8 swinging;
     u32 combo_count;
     u32 total_kills;
