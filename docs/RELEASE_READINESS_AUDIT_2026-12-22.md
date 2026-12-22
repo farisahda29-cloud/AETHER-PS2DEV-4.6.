@@ -90,8 +90,11 @@ Outstanding release gates remain unchanged: emulator and hardware boot/playabili
 
 ## 2026-12-23 — Engineering backlog and verification update
 
-- Added `docs/MASTER_WORK_BACKLOG_1000.md`: exactly 1,000 individually numbered engineering work items (AET-0001 through AET-1000) across 25 workstreams. These are work tasks, not game catalog entries. All start as TODO; no task is implied complete by its presence in the backlog.
+- Added `docs/MASTER_WORK_BACKLOG_1000.md`: 1,250 individually numbered engineering work items (AET-0001 through AET-1250) across 25 workstreams. These are work tasks, not game catalog entries. All start as TODO; no task is implied complete by its presence in the backlog.
 - README now links to the master backlog.
 - Build #315 completed successfully (7/7 workflow steps): compatibility guards, host gameplay regression tests, PS2 ELF compilation and verification, and artifact upload all passed for commit `d6aef2a3cd64240fd2d53496af0658ac80907979`.
 - Build #316 was queued for backlog commit `69ffd661858eb74f468b4d01d7d1c0f5f32b02a7`; its outcome must be checked separately. The README update creates another commit and may trigger another run.
 - A successful CI build is not proof of complete game content, emulator playability, real PS2 hardware compatibility, performance targets, or zero defects. Those remain release gates and must be closed with runtime evidence.
+
+- Backlog expanded from 1,000 to 1,250 items with 250 additional subsystem-specific tasks; README count updated. All remain TODO until implementation and evidence exist.
+- Campaign-region weather integration added: climate changes now follow the five campaign regions; Meridian Complex uses alpine climate so snowfall is eligible there. Added unit coverage for region mapping, invalid region handling, and compatibility source guard. Builds #319–#324 passed their respective commits; #325 validates the weather documentation update and must be checked before declaring the latest commit green.
