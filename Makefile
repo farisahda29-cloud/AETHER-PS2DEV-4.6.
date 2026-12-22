@@ -80,3 +80,6 @@ src/indonesia.o: src/indonesia.c src/indonesia.h
 
 src/effects.o: src/effects.c src/effects.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
+src/vehicle_damage.o: src/vehicle_damage.c src/vehicle_damage.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
