@@ -48,6 +48,7 @@ static void aether_resolve_building_sides(AetherWorld *w)
     int i;
     for(i=0;i<AETHER_BUILDING_COUNT;i++) {
         const AetherBuilding *b=&w->buildings[i];
+        if (b->collapse_stage >= 2u) continue;
         float roof=b->center.y+b->half_extent.y;
         float minx=b->center.x-b->half_extent.x;
         float maxx=b->center.x+b->half_extent.x;
@@ -392,6 +393,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             if(w->player.sprinting&&!w->player.parkour&&(dx!=0.0f||dz!=0.0f)) {
                 for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
                     const AetherBuilding *b=&w->buildings[bi];
+                    if (b->collapse_stage >= 2u) continue;
                     float roof=b->center.y+b->half_extent.y;
                     float gap=99.0f;
                     if(dx>0.1f&&dz==0.0f&&w->player.position.z>=b->center.z-b->half_extent.z-0.5f&&w->player.position.z<=b->center.z+b->half_extent.z+0.5f)gap=b->center.x-b->half_extent.x-w->player.position.x;
@@ -505,6 +507,12 @@ int aether_world_neural_pulse(AetherWorld *w)
             }
             w->combo_count++;
         }
+    }
+    for (i=0; i<AETHER_BUILDING_COUNT; ++i) {
+        float dx=w->buildings[i].center.x-w->player.position.x;
+        float dz=w->buildings[i].center.z-w->player.position.z;
+        if (dx*dx+dz*dz<=100.0f)
+            (void)aether_world_damage_building(w,(u8)i,90.0f);
     }
     return hit;
 }
