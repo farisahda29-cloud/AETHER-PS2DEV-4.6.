@@ -1,52 +1,40 @@
 # AETHER Prototype 1
 
-An original PlayStation 2 action game project led by **Xian Nan Lian**.
+An original PlayStation 2 open-world bio-action game project led by **Xian Nan Lian**.
 
-## Current milestone
-**Milestone 7 — Enemy archetypes, escalating waves, combo combat, and camera tracking**
+## Unified campaign direction
 
-The GS scene now contains an original articulated low-poly character built from triangle geometry: head, torso, shoulders, arms, pelvis, legs, boots, and red-black accents. A lightweight procedural pose controller animates the limbs during movement, accelerates the gait while sprinting, and extends the right arm during the attack state. Geometry is emitted through PS2 GS triangle primitives; no external copyrighted character assets are used.
+AETHER now targets one unified 30-mission saga: the first movement follows the outbreak, the signal mystery, hidden research, and survivor crisis; the second escalates into a personal manhunt, faction warfare, coordinated biological evolution, and a city-wide final conflict. The story, cast, factions, dialogue, environments, and assets are original.
 
-## Controls implemented in code
+- **5 acts × 6 missions = 30 main missions**
+- Main campaign duration target: **35–45 hours**
+- Optional exploration and activities target: **15–25 additional hours**
+- Broad completion target: **50–70 hours**
+- These are design targets, not measured or currently playable durations.
+
+See [docs/CAMPAIGN_BLUEPRINT.md](docs/CAMPAIGN_BLUEPRINT.md) for the complete mission list, story premise, factions, traversal pillars, world structure, optional activities, and implementation boundaries.
+
+## Current playable-code status
+
+The repository contains a PS2 GS arena prototype with player movement, sprint, Bio-Dash, target lock, Apex toggle, basic attacks, enemy archetypes, escalating waves, combo tracking, and a five-step campaign milestone scaffold based on kill thresholds and world-space objectives.
+
+**Important:** the current executable is not yet a complete open-world game. The full 30 mission scripts, streamed city districts, sustained flight, wall-running, mission-specific encounters, NPC rescue, branching dialogue, cutscenes, complete boss AI, save/load, and finished upgrade progression remain development targets.
+
+## Controls currently represented in source
+
 - D-pad: move Xian in the test block.
-- R1: sprint and faster run cycle.
-- L2: Bio-Dash (3 biomass, 0.75-second cooldown).
-- R2: lock/unlock the nearest active enemy; the reticle follows the selected target.
-- L1: toggle Apex form (20 biomass).
+- R1: sprint.
+- L2: Bio-Dash.
+- R2: lock/unlock the nearest active enemy.
+- L1: toggle Apex form.
 - Triangle: tendril shock attack.
 - Circle: absorb a weakened nearby enemy.
-- Cross: attack state, short arm extension, and biomass cost.
+- Cross: close bio-blade strike.
 
-## Current limitations
-The character is a first low-poly prototype mesh, not a finished sculpted or textured production model. The camera/world scene still uses a fixed 2D city composition; true perspective third-person camera, collision, detailed animation rigging, missions, and PCSX2/physical-console validation remain future work. Build success confirms compilation only.
+## Rendering and validation limits
+
+The current renderer is a software-projected PlayStation 2 GS scene, not a production 3D open-world engine. Xian's mesh is an early low-poly procedural model. Automated GitHub Actions builds install the PS2 toolchain, compile the EE sources, verify the MIPS ELF, and upload the artifact. Build success confirms compilation and packaging only; it does not prove gameplay balance, visual correctness, performance, or operation on PCSX2/physical PS2 hardware.
 
 ## Build
-GitHub Actions installs the PS2 toolchain, compiles the EE sources, verifies the MIPS ELF, and uploads the `aether.elf` artifact.
 
-
-## Combat expansion
-
-Three original biomass hunter enemies pursue Xian in the test arena. Cross performs a close bio-blade strike; Triangle emits a tendril shock; Circle absorbs a weakened nearby enemy to restore health and biomass. Enemies can damage Xian at close range. L1 toggles Apex form (20 biomass), R1 sprints. This remains a lightweight 2D GS prototype renderer, not yet a full 3D open world; build success confirms compilation only. Bio-Dash (L2) spends 3 biomass with a short cooldown. R2 locks the nearest living enemy and displays a reticle that automatically reacquires another active enemy when the target is defeated.
-
-
-## Milestone 7 — Combat and encounter progression
-
-- Five enemies populate the arena, with three distinct archetypes: balanced hunter, fast stalker, and heavy brute. Their silhouettes, core colors, health pools, pursuit speeds, and attack cadence differ.
-- Defeating the arena group starts the next enemy wave after a short pause. Enemy health scales upward with each wave.
-- Cross attacks build a timed combo chain up to four stages, increasing strike damage while the chain remains active.
-- The combat HUD includes compact combo and wave progress indicators.
-- Bio-Dash now uses the direction currently held on the D-pad, rather than stale movement velocity.
-- The perspective projection now uses a camera position that follows Xian's world position, keeping the city and enemies aligned to the player.
-
-These are source-level prototype systems. The automated ELF build verifies compilation and packaging, not gameplay balance, visual correctness, or operation on a physical PS2/PCSX2. The renderer remains a software-projected GS scene rather than a full production 3D engine.
-
-## Original campaign foundation
-
-The campaign spine now contains five original narrative milestones:
-1. **BLACK SIGNAL** — Trace an impossible transmission beneath a sealed district.
-2. **THE QUIET QUARTER** — Protect survivors and investigate living residue.
-3. **RED HORIZON** — Break a hunter cordon and recover a missing research archive.
-4. **HOLLOW CROWN** — Face an evolved strain and expose an evacuation lie.
-5. **A NAME IN THE ASH** — Reach the signal's origin and decide what Xian becomes.
-
-The current code is a milestone/progression scaffold driven by confirmed combat kills, with an objective progress indicator in the HUD. It is not yet a complete campaign: mission spaces, scripted encounters, dialogue presentation, cutscenes, boss sequences, and save/load progression remain future implementation work. The 20–30 hour campaign length is a design target, not a measured or playable duration at this stage.
+Use the repository's GitHub Actions workflow **AETHER PS2 Auto Build** to compile and verify the ELF artifact.
