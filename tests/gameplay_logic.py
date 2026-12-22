@@ -263,6 +263,11 @@ int main(void) {
     aether_skills_update(&skills, 30);
     assert(aether_skills_unlock(&skills, 2));
     assert(skills.unlocked_mask & (1u << 2));
+    aether_skills_update(&skills, 300u);
+    assert(aether_skills_get(23u) != 0);
+    assert(aether_skills_unlock(&skills, 23u));
+    assert(skills.unlocked_mask & (1u << 23));
+    assert(!aether_skills_unlock(&skills, 24u));
 
     aether_regions_init(&regions);
     aether_regions_update(&regions, 20);
@@ -276,6 +281,7 @@ int main(void) {
 
     save_in.mission_index = 12; save_in.total_kills = 37; save_in.credits = 54321;
     save_in.avatar_active = 1u; save_in.avatar_costume = 3u;
+    save_in.skill_unlocked_mask = (1u | (1u << 2) | (1u << 23));
     save_in.clothing_owned = 0x0085u; save_in.vehicles_owned = 0x00010021u;
     save_in.homes_owned = 0x05u; save_in.equipped_clothing = 2;
     save_in.selected_vehicle = 16; save_in.current_home = 2;
@@ -302,6 +308,7 @@ int main(void) {
     assert(save_out.relationships.people[0].affinity == 48u);
     assert(save_out.relationships.public_reputation == 73u && save_out.relationships.dates_completed == 2u);
     assert(save_out.avatar_active == 1u && save_out.avatar_costume == 3u);
+    assert(save_out.skill_unlocked_mask == save_in.skill_unlocked_mask);
     /* v2 saves were 64 bytes; migration keeps campaign and appearance data. */
     for (int li = 0; li < 60; ++li) legacy_image[li] = save_image[li];
     legacy_image[4] = 2u; legacy_image[5] = 0u;
@@ -316,6 +323,7 @@ int main(void) {
     assert(save_out.appearance.hair_style == 7u);
     assert(save_out.relationships.people[0].available == 1u);
     assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
+    assert(save_out.skill_unlocked_mask == 1u);
     for (int vi = 0; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
     version3_image[4] = 3u; version3_image[5] = 0u;
     version3_image[58] = 0u; version3_image[59] = 0u;

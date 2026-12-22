@@ -48,6 +48,7 @@ static int valid(const AetherSaveData *d)
     if (d->relationships.public_reputation > 100u) return 0;
     if (d->equipped_clothing >= 16u) return 0;
     if (d->avatar_active > 1u || d->avatar_costume >= 8u) return 0;
+    if (d->skill_unlocked_mask & 0xFF000000u) return 0;
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
     if (d->garage_capacity == 0u) return 0;
@@ -116,7 +117,10 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     }
     put_u16(out + 108u, d->relationships.public_reputation);
     put_u16(out + 110u, d->relationships.dates_completed);
-    out[112] = out[113] = out[114] = out[115] = 0u;
+    out[112] = (u8)(d->skill_unlocked_mask & 0xFFu);
+    out[113] = (u8)((d->skill_unlocked_mask >> 8) & 0xFFu);
+    out[114] = (u8)((d->skill_unlocked_mask >> 16) & 0xFFu);
+    out[115] = 0u;
     put_u32(out + SAVE_CHECKSUM_OFFSET,
             aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
     return 1;
@@ -192,7 +196,8 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
     d.appearance.face_detail = image[57];
     if (get_u16(image + 4) >= 4u) {
         d.avatar_active = image[58]; d.avatar_costume = image[59];
-    } else { d.avatar_active = 0u; d.avatar_costume = 0u; }
+        d.skill_unlocked_mask = (u32)image[112] | ((u32)image[113] << 8) | ((u32)image[114] << 16);
+    } else { d.avatar_active = 0u; d.avatar_costume = 0u; d.skill_unlocked_mask = 1u; }
     {
         u32 i;
         aether_relationship_init(&d.relationships);

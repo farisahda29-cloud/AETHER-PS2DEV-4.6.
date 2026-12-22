@@ -530,7 +530,8 @@ static u8 shop_item_count(void)
 {
     if (g_shop_category == 0) return AETHER_CLOTHING_COUNT;
     if (g_shop_category == 1) return AETHER_VEHICLE_COUNT;
-    return AETHER_HOME_COUNT;
+    if (g_shop_category == 2) return AETHER_HOME_COUNT;
+    return AETHER_SKILL_COUNT;
 }
 
 static const char *shop_item_name(u8 id, u32 *price)
@@ -545,9 +546,14 @@ static const char *shop_item_name(u8 id, u32 *price)
         *price = d ? d->price : 0;
         return d ? d->name : "UNKNOWN";
     }
-    {
+    if (g_shop_category == 2) {
         const AetherHomeDef *d = aether_commerce_home(id);
         *price = d ? d->price : 0;
+        return d ? d->name : "UNKNOWN";
+    }
+    {
+        const AetherSkillDef *d = aether_skills_get(id);
+        *price = d ? d->cost : 0;
         return d ? d->name : "UNKNOWN";
     }
 }
@@ -561,9 +567,12 @@ static void shop_confirm_selection(void)
     } else if (g_shop_category == 1) {
         if (aether_commerce_buy_vehicle(&g_commerce, id))
             aether_commerce_select_vehicle(&g_commerce, id);
-    } else {
+    } else if (g_shop_category == 2) {
         if (aether_commerce_buy_home(&g_commerce, id))
             aether_commerce_set_home(&g_commerce, id);
+    } else {
+        (void)aether_skills_unlock(&g_skills, id);
+        save_campaign_to_card();
     }
 }
 
@@ -573,22 +582,29 @@ static qword_t *draw_shop_menu(qword_t *q)
     u32 price = 0;
     const char *name = shop_item_name(g_shop_cursor, &price);
     const char *category = g_shop_category == 0 ? "CLOTHING" :
-                           (g_shop_category == 1 ? "VEHICLES" : "HOMES");
+                           (g_shop_category == 1 ? "VEHICLES" :
+                           (g_shop_category == 2 ? "HOMES" : "SKILLS"));
     q = fill_rect(q, 132, 108, 508, 338, 12, 17, 25);
     q = fill_rect(q, 132, 108, 508, 112, 155, 42, 58);
     q = draw_bitmap_text(q, 150, 122, "AETHER CITY MARKET", 24, 245, 235, 225);
     q = draw_bitmap_text(q, 150, 140, category, 18, 255, 185, 105);
     q = draw_bitmap_text(q, 150, 164, name, 38, 235, 240, 245);
-    snprintf(line, sizeof(line), "PRICE %lu AC", (unsigned long)price);
+    if (g_shop_category == 3)
+        snprintf(line, sizeof(line), "COST %lu SP", (unsigned long)price);
+    else
+        snprintf(line, sizeof(line), "PRICE %lu AC", (unsigned long)price);
     q = draw_bitmap_text(q, 150, 184, line, 30, 255, 190, 110);
-    snprintf(line, sizeof(line), "WALLET %lu AC", (unsigned long)g_commerce.credits);
+    if (g_shop_category == 3)
+        snprintf(line, sizeof(line), "SKILL POINTS %u", (unsigned)g_skills.skill_points);
+    else
+        snprintf(line, sizeof(line), "WALLET %lu AC", (unsigned long)g_commerce.credits);
     q = draw_bitmap_text(q, 150, 198, line, 30, 130, 225, 175);
     snprintf(line, sizeof(line), "ITEM %02u / %02u",
              (unsigned)(g_shop_cursor + 1), (unsigned)shop_item_count());
     q = draw_bitmap_text(q, 150, 220, line, 24, 195, 205, 220);
     q = draw_bitmap_text(q, 150, 250, "UP DOWN SELECT ITEM", 28, 220, 225, 235);
     q = draw_bitmap_text(q, 150, 264, "LEFT RIGHT CHANGE CATEGORY", 34, 220, 225, 235);
-    q = draw_bitmap_text(q, 150, 278, "CROSS BUY EQUIP", 24, 220, 225, 235);
+    q = draw_bitmap_text(q, 150, 278, "CROSS BUY EQUIP UNLOCK", 24, 220, 225, 235);
     q = draw_bitmap_text(q, 150, 292, "CIRCLE OR L3 CLOSE", 28, 220, 225, 235);
     return q;
 }
@@ -607,11 +623,11 @@ static void update_shop_menu(u16 buttons, u16 *previous_buttons)
             g_shop_cursor = (u8)((g_shop_cursor + 1) % shop_item_count());
         }
         if (pressed & AETHER_BTN_LEFT) {
-            g_shop_category = (u8)((g_shop_category + 2) % 3);
+            g_shop_category = (u8)((g_shop_category + 3) % 4);
             g_shop_cursor = 0;
         }
         if (pressed & AETHER_BTN_RIGHT) {
-            g_shop_category = (u8)((g_shop_category + 1) % 3);
+            g_shop_category = (u8)((g_shop_category + 1) % 4);
             g_shop_cursor = 0;
         }
         if (pressed & AETHER_BTN_CROSS) shop_confirm_selection();
@@ -921,6 +937,7 @@ static void save_campaign_to_card(void)
     data.relationships = g_relationships;
     data.avatar_active = g_avatar_active;
     data.avatar_costume = g_avatar_costume;
+    data.skill_unlocked_mask = g_skills.unlocked_mask;
     (void)aether_mc_save_write(&data);
 }
 
@@ -944,6 +961,7 @@ static void load_campaign_from_card(void)
     g_relationships = data.relationships;
     g_avatar_active = data.avatar_active;
     g_avatar_costume = data.avatar_costume;
+    g_skills.unlocked_mask = data.skill_unlocked_mask ? data.skill_unlocked_mask : 1u;
     g_commerce.credits = data.credits;
     g_commerce.clothing_owned = data.clothing_owned;
     g_commerce.vehicles_owned = data.vehicles_owned;

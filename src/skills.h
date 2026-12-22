@@ -1,11 +1,11 @@
 #ifndef AETHER_SKILLS_H
 #define AETHER_SKILLS_H
 #include <tamtypes.h>
-#define AETHER_SKILL_COUNT 12
+#define AETHER_SKILL_COUNT 24
 typedef struct {
     u32 total_kills;
     u16 skill_points;
-    u16 unlocked_mask;
+    u32 unlocked_mask;
 } AetherSkillState;
 typedef struct {
     const char *name;

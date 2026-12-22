@@ -27,6 +27,7 @@ typedef struct {
     AetherRelationshipSystem relationships;
     u8 avatar_active;
     u8 avatar_costume;
+    u32 skill_unlocked_mask;
 } AetherSaveData;
 
 /* Fixed-size, versioned save image. No pointers or compiler-dependent structs

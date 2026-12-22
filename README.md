@@ -100,3 +100,8 @@ Avatar selection and the selected AETHER costume are now stored in the existing 
 
 
 Save compatibility note: version-4 saves keep the existing 120-byte layout. The decoder also migrates version-3 120-byte saves and legacy version-2 64-byte saves, defaulting those older saves to Xian. This avoids losing existing campaign data when upgrading.
+
+
+## Skill progression and market integration
+
+The evolution tree now contains 24 actual skill definitions across Blade, Tendril, Heavy, Armor, Mobility, Traversal and Evolution branches. Open the city market with **L3**, then use LEFT/RIGHT to reach **SKILLS**. UP/DOWN selects an upgrade and CROSS unlocks it when kill requirements and skill points are met. Skill points are earned from campaign kills. The 24-bit unlock mask is persisted in save v4; v2/v3 saves migrate with the starter skill only.
