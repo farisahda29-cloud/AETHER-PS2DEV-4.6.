@@ -21,6 +21,7 @@
 #include "video.h"
 #include "mc_save.h"
 #include "coop_session.h"
+#include "appearance.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -29,6 +30,8 @@ static AetherRegionState g_regions;
 static AetherLanguage g_language;
 static AetherCommerce g_commerce;
 static AetherCoopSession g_coop;
+static AetherAppearance g_appearance;
+static u16 g_previous_salon_buttons;
 static u8 g_shop_category;
 static u8 g_shop_cursor;
 static u8 g_vehicle_mode;
@@ -192,10 +195,14 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     float ground = player_screen.valid ? player_screen.y + 108.0f : 420.0f;
     float ls, rs, arm, attack, apex;
     apex = world->player.apex_mode ? 1.0f : 0.0f;
+    static const u32 skin_palette[6] = {0xFFE7B99A,0xFFD5A17F,0xFFB78B73,0xFF95674F,0xFF704B3B,0xFF493329};
+    static const u32 hair_palette[8] = {0xFF17191E,0xFF3B241A,0xFF76502F,0xFFB58A4A,0xFFB9BFC8,0xFF7D2635,0xFF263E65,0xFFEEEEEA};
     u32 coat = 0xFF171C20;
     u32 dark = 0xFF0B0E12;
-    u32 skin = 0xFFB78B73;
+    u32 skin = skin_palette[g_appearance.skin_tone < 6u ? g_appearance.skin_tone : 2u];
+    u32 hair = hair_palette[g_appearance.hair_color < 8u ? g_appearance.hair_color : 0u];
     u32 red = 0xFF8E2935;
+    float build_width = 1.0f + ((float)g_appearance.body_build - 2.0f) * 0.055f;
     aether_xian_pose(world, &pose);
     ls = pose.leg_swing;
     rs = -pose.leg_swing;
@@ -221,8 +228,8 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     emit_segment(q, cx + 7 + rs * 24, ground - 43, cx + 12 + rs * 38, ground - 5, 5, dark);
 
     /* Torso, pelvis and shoulder silhouette. */
-    emit_segment(q, cx, ground - 119, cx, ground - 76, 15, coat);
-    emit_segment(q, cx - 13, ground - 113, cx + 13, ground - 113, 7, dark);
+    emit_segment(q, cx, ground - 119, cx, ground - 76, (int)(15.0f * build_width), coat);
+    emit_segment(q, cx - 13 * build_width, ground - 113, cx + 13 * build_width, ground - 113, 7, dark);
     emit_segment(q, cx - 8, ground - 78, cx + 8, ground - 78, 9, dark);
 
     /* Arms: right arm extends during the attack state. */
@@ -240,8 +247,18 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
                   cx + 8, ground - 119, skin);
     emit_triangle(q, cx - 9, ground - 139, cx + 8, ground - 119,
                   cx - 8, ground - 119, skin);
-    emit_triangle(q, cx - 11, ground - 139, cx, ground - 151,
-                  cx + 11, ground - 139, dark);
+    if (g_appearance.hair_style == 0u) {
+        emit_triangle(q, cx - 11, ground - 139, cx, ground - 151, cx + 11, ground - 139, hair);
+    } else if (g_appearance.hair_style < 4u) {
+        emit_triangle(q, cx - 12, ground - 138, cx - 3, ground - 154, cx + 11, ground - 139, hair);
+        emit_triangle(q, cx - 12, ground - 138, cx - 14, ground - 128, cx - 7, ground - 133, hair);
+    } else if (g_appearance.hair_style < 8u) {
+        emit_triangle(q, cx - 13, ground - 137, cx, ground - 156, cx + 13, ground - 137, hair);
+        emit_triangle(q, cx - 13, ground - 137, cx - 10, ground - 119, cx - 7, ground - 137, hair);
+    } else {
+        emit_triangle(q, cx - 12, ground - 138, cx, ground - 148, cx + 12, ground - 138, hair);
+        emit_triangle(q, cx + 5, ground - 138, cx + 14, ground - 125, cx + 8, ground - 130, hair);
+    }
     emit_triangle(q, cx - 11, ground - 139, cx - 8, ground - 132,
                   cx - 4, ground - 139, red);
 
@@ -957,6 +974,7 @@ int main(int argc, char *argv[])
     aether_language_init(&g_language);
     aether_commerce_init(&g_commerce);
     aether_coop_session_init(&g_coop);
+    aether_appearance_default(&g_appearance);
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
@@ -976,6 +994,22 @@ int main(int argc, char *argv[])
             aether_language_toggle(&g_language);
         previous_language_buttons = buttons;
         update_shop_menu(buttons, &previous_menu_buttons);
+        /* Home salon controls: D-pad cycles style, color, skin and body. */
+        if (g_home_interior && !g_commerce.menu_open) {
+            if ((buttons & AETHER_BTN_LEFT) && !(g_previous_salon_buttons & AETHER_BTN_LEFT))
+                g_appearance.hair_style = (u8)((g_appearance.hair_style + AETHER_HAIR_STYLE_COUNT - 1u) % AETHER_HAIR_STYLE_COUNT);
+            if ((buttons & AETHER_BTN_RIGHT) && !(g_previous_salon_buttons & AETHER_BTN_RIGHT))
+                g_appearance.hair_style = (u8)((g_appearance.hair_style + 1u) % AETHER_HAIR_STYLE_COUNT);
+            if ((buttons & AETHER_BTN_UP) && !(g_previous_salon_buttons & AETHER_BTN_UP))
+                g_appearance.hair_color = (u8)((g_appearance.hair_color + 1u) % AETHER_HAIR_COLOR_COUNT);
+            if ((buttons & AETHER_BTN_DOWN) && !(g_previous_salon_buttons & AETHER_BTN_DOWN))
+                g_appearance.skin_tone = (u8)((g_appearance.skin_tone + 1u) % 6u);
+            if ((buttons & AETHER_BTN_L1) && !(g_previous_salon_buttons & AETHER_BTN_L1))
+                g_appearance.body_build = (u8)((g_appearance.body_build + 1u) % AETHER_BODY_BUILD_COUNT);
+            if ((buttons & AETHER_BTN_R1) && !(g_previous_salon_buttons & AETHER_BTN_R1))
+                g_appearance.face_shape = (u8)((g_appearance.face_shape + 1u) % AETHER_FACE_SHAPE_COUNT);
+        }
+        g_previous_salon_buttons = buttons;
         {
             int interaction_consumed = update_world_interaction(buttons);
             if (g_commerce.menu_open) {
