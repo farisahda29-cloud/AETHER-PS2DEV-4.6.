@@ -21,7 +21,8 @@ typedef enum {
     AETHER_SALON_HAIRCUT = 0,
     AETHER_SALON_DYE = 1,
     AETHER_SALON_FACE = 2,
-    AETHER_SALON_BODY = 3
+    AETHER_SALON_BODY = 3,
+    AETHER_SALON_SKIN = 4
 } AetherSalonService;
 
 void aether_appearance_default(AetherAppearance *appearance);
