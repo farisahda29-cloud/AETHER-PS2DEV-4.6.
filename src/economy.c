@@ -6,9 +6,9 @@ static const AetherBusinessDef s_business[AETHER_BUSINESS_COUNT] = {
  {"Meridian Bio-Tech Lab", 48000u, 2450u}
 };
 static const AetherBondDef s_bonds[AETHER_BOND_COUNT] = {
- {"City Infrastructure Bond", 3000u, 108u, 3u},
- {"Meridian Energy Bond", 10000u, 112u, 5u},
- {"Veyra Development Bond", 25000u, 118u, 8u}
+ {"City Infrastructure Bond", 3000u, 8u, 3u},
+ {"Meridian Energy Bond", 10000u, 12u, 5u},
+ {"Veyra Development Bond", 25000u, 18u, 8u}
 };
 static u32 clamp_add(u32 a,u32 b){return (0xFFFFFFFFu-a<b)?0xFFFFFFFFu:a+b;}
 void aether_economy_init(AetherEconomy *s)
