@@ -1,49 +1,44 @@
-/*
- * AETHER Prototype 1 - first playable-world data foundation.
- * Original city block layout and player/camera state.
- */
 #include "world.h"
-
 static const AetherBuilding s_city[AETHER_BUILDING_COUNT] = {
-    {{-12.0f, 5.0f, -18.0f}, {4.0f, 5.0f, 4.0f}, 0x303944},
-    {{ -3.0f, 8.0f, -21.0f}, {5.0f, 8.0f, 5.0f}, 0x39434D},
-    {{  8.0f, 6.0f, -17.0f}, {4.0f, 6.0f, 6.0f}, 0x343E49},
-    {{ 17.0f, 4.0f, -12.0f}, {5.0f, 4.0f, 5.0f}, 0x424A54},
-    {{-18.0f, 7.0f,   0.0f}, {5.0f, 7.0f, 6.0f}, 0x343B46},
-    {{ 19.0f, 9.0f,   3.0f}, {6.0f, 9.0f, 5.0f}, 0x303B45},
-    {{-10.0f, 5.0f,  17.0f}, {5.0f, 5.0f, 5.0f}, 0x3B454F},
-    {{  9.0f, 7.0f,  19.0f}, {6.0f, 7.0f, 4.0f}, 0x35404A}
+    {{-12.0f,5.0f,-18.0f},{4.0f,5.0f,4.0f},0x303944},
+    {{-3.0f,8.0f,-21.0f},{5.0f,8.0f,5.0f},0x39434D},
+    {{8.0f,6.0f,-17.0f},{4.0f,6.0f,6.0f},0x343E49},
+    {{17.0f,4.0f,-12.0f},{5.0f,4.0f,5.0f},0x424A54},
+    {{-18.0f,7.0f,0.0f},{5.0f,7.0f,6.0f},0x343B46},
+    {{19.0f,9.0f,3.0f},{6.0f,9.0f,5.0f},0x303B45},
+    {{-10.0f,5.0f,17.0f},{5.0f,5.0f,5.0f},0x3B454F},
+    {{9.0f,7.0f,19.0f},{6.0f,7.0f,4.0f},0x35404A}
 };
-
-void aether_world_init(AetherWorld *world)
+void aether_world_init(AetherWorld *w)
 {
     int i;
-
-    world->player.position.x = 0.0f;
-    world->player.position.y = 0.0f;
-    world->player.position.z = 0.0f;
-    world->player.velocity.x = 0.0f;
-    world->player.velocity.y = 0.0f;
-    world->player.velocity.z = 0.0f;
-    world->player.yaw = 0.0f;
-
-    world->camera.position.x = 0.0f;
-    world->camera.position.y = 3.0f;
-    world->camera.position.z = 7.0f;
-    world->camera.target = world->player.position;
-    world->camera.fov = 60.0f;
-
-    for (i = 0; i < AETHER_BUILDING_COUNT; ++i)
-        world->buildings[i] = s_city[i];
-
-    world->frame = 0;
+    w->player.position.x=0; w->player.position.y=0; w->player.position.z=0;
+    w->player.velocity.x=0; w->player.velocity.y=0; w->player.velocity.z=0;
+    w->player.yaw=0;
+    w->camera.position.x=0; w->camera.position.y=3; w->camera.position.z=7;
+    w->camera.target=w->player.position; w->camera.fov=60;
+    for(i=0;i<AETHER_BUILDING_COUNT;i++) w->buildings[i]=s_city[i];
+    w->frame=0;
 }
-
-void aether_world_update(AetherWorld *world, float delta_time)
+void aether_world_update(AetherWorld *w,float dt,u16 buttons)
 {
-    /* Camera follow smoothing and input-driven movement will be added next. */
-    world->camera.target.x = world->player.position.x;
-    world->camera.target.y = world->player.position.y + 1.2f;
-    world->camera.target.z = world->player.position.z;
-    world->frame += (u32)(delta_time > 0.0f);
+    const float speed=5.0f;
+    float dx=0.0f,dz=0.0f;
+    if(buttons&AETHER_BTN_LEFT) dx-=1.0f;
+    if(buttons&AETHER_BTN_RIGHT) dx+=1.0f;
+    if(buttons&AETHER_BTN_UP) dz-=1.0f;
+    if(buttons&AETHER_BTN_DOWN) dz+=1.0f;
+    w->player.velocity.x=dx*speed;
+    w->player.velocity.z=dz*speed;
+    w->player.position.x+=w->player.velocity.x*dt;
+    w->player.position.z+=w->player.velocity.z*dt;
+    if(w->player.position.x < -7.0f) w->player.position.x=-7.0f;
+    if(w->player.position.x >  7.0f) w->player.position.x= 7.0f;
+    if(w->player.position.z < -5.0f) w->player.position.z=-5.0f;
+    if(w->player.position.z >  5.0f) w->player.position.z= 5.0f;
+    if(dx!=0.0f || dz!=0.0f) w->player.yaw=dx;
+    w->camera.target.x=w->player.position.x;
+    w->camera.target.y=w->player.position.y+1.2f;
+    w->camera.target.z=w->player.position.z;
+    w->frame++;
 }
