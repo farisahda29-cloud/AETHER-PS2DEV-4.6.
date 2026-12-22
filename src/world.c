@@ -339,6 +339,8 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
                     w->player.position.y=0.0f;w->player.velocity.y=0.0f;
                     w->player.jumping=0;w->player.gliding=0;
                 }
+            } else if(w->player.parkour) {
+                /* The mantle state owns vertical motion; do not apply gravity. */
             } else if(w->player.gliding&&w->player.position.y>0.0f) {
                 w->player.position.y-=0.65f*dt;
                 if(w->player.position.y<0.0f)w->player.position.y=0.0f;
