@@ -348,6 +348,7 @@ int main(void) {
     version3_image[119] = (u8)((legacy_checksum >> 24) & 0xFFu);
     assert(aether_save_decode(version3_image, sizeof(version3_image), &save_out));
     assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
+    assert(save_out.skill_unlocked_mask == 1u);
     save_image[18] ^= 0x40u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
     assert(!aether_save_decode(save_image, sizeof(save_image)-1u, &save_out));

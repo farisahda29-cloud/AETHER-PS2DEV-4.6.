@@ -159,7 +159,7 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         d.appearance.skin_tone = image[55];
         d.appearance.body_build = image[56];
         d.appearance.face_detail = image[57];
-        d.avatar_active = 0u; d.avatar_costume = 0u;
+        d.avatar_active = 0u; d.avatar_costume = 0u; d.skill_unlocked_mask = 1u;
         aether_relationship_init(&d.relationships);
         for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i)
             (void)aether_relationship_register(&d.relationships, (u8)i, (u8)(21u + i));
