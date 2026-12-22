@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "coop_session.h"
 #include "appearance.h"
 #include "relationship.h"
+#include "npc_world.h"
 
 int main(void) {
     AetherWorld w;
@@ -39,12 +40,26 @@ int main(void) {
     AetherCoopSession coop;
     AetherAppearance appearance, presets[AETHER_APPEARANCE_PRESET_COUNT];
     AetherRelationshipSystem relationships;
+    AetherRelationshipSystem npc_relationships;
+    u32 npc_wallet = 900u;
     u32 relationship_wallet = 1200u;
     u32 salon_wallet = 2000u;
     u8 save_image[AETHER_SAVE_SIZE];
     u8 legacy_image[64];
     u32 legacy_checksum;
     aether_relationship_init(&relationships);
+    aether_relationship_init(&npc_relationships);
+    aether_npc_register_all(&npc_relationships);
+    assert(aether_npc_nearest(-10.0f, -10.0f) == 0u);
+    assert(aether_npc_nearest(0.0f, 0.0f) == AETHER_NPC_NONE);
+    assert(aether_npc_profile(0u) != 0);
+    assert(aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_KIND, &npc_wallet));
+    for (int ni = 0; ni < 10; ++ni)
+        assert(aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_KIND, &npc_wallet));
+    assert(npc_relationships.people[0].affinity >= 40u);
+    assert(aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_DATE, &npc_wallet));
+    assert(npc_wallet == 750u && npc_relationships.dates_completed == 1u);
+    assert(!aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_CONSENT, &npc_wallet));
     assert(!aether_relationship_register(&relationships, 0u, 17u));
     assert(aether_relationship_register(&relationships, 0u, 21u));
     assert(aether_relationship_dialogue(&relationships, 0u, AETHER_DIALOGUE_KIND));
@@ -231,14 +246,14 @@ int main(void) {
     save_image[4] = 99u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
 
-    puts("PASS: world combat, campaign, commerce, appearance/salon, relationships, skills, regions, localization, save codec");
+    puts("PASS: world combat, campaign, commerce, appearance/salon, relationships/NPC interactions, skills, regions, localization, save codec");
     return 0;
 }
 """)
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",

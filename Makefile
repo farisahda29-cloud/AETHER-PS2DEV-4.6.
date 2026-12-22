@@ -1,5 +1,5 @@
 EE_BIN = aether.elf
-EE_OBJS = src/main.o src/world.o src/input.o src/xian_model.o src/story.o src/skills.o src/regions.o src/language.o src/commerce.o src/video.o src/save.o src/mc_save.o src/coop_camera.o src/coop_session.o src/appearance.o src/relationship.o
+EE_OBJS = src/main.o src/world.o src/input.o src/xian_model.o src/story.o src/skills.o src/regions.o src/language.o src/commerce.o src/video.o src/save.o src/mc_save.o src/coop_camera.o src/coop_session.o src/appearance.o src/relationship.o src/npc_world.o
 EE_CC = mips64r5900el-ps2-elf-gcc
 EE_CFLAGS += -D_EE -O2 -G0 -Wall
 EE_LDFLAGS += -Wl,-zmax-page-size=128
@@ -9,7 +9,7 @@ all: $(EE_BIN)
 
 PS2SDK_INCLUDES = -Isrc -I$(PS2SDK)/ee/rpc/pad/include -I$(PS2SDK)/ee/rpc/memorycard/include -I$(PS2SDK)/ee/include -I$(PS2SDK)/ee/kernel/include -I$(PS2SDK)/ee/graph/include -I$(PS2SDK)/ee/draw/include -I$(PS2SDK)/ee/dma/include -I$(PS2SDK)/ee/packet/include -I$(PS2SDK)/ee/math/include -I$(PS2SDK)/ee/math3d/include -I$(PS2SDK)/ee/libcglue/include -I$(PS2SDK)/common/include
 
-src/main.o: src/main.c src/world.h src/story.h src/skills.h src/regions.h src/language.h src/commerce.h src/video.h src/input.h src/xian_model.h src/appearance.h
+src/main.o: src/main.c src/world.h src/story.h src/skills.h src/regions.h src/language.h src/commerce.h src/video.h src/input.h src/xian_model.h src/appearance.h src/npc_world.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 src/world.o: src/world.c src/world.h
@@ -61,4 +61,7 @@ src/appearance.o: src/appearance.c src/appearance.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 src/relationship.o: src/relationship.c src/relationship.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
+src/npc_world.o: src/npc_world.c src/npc_world.h src/relationship.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@

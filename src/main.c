@@ -23,6 +23,7 @@
 #include "coop_session.h"
 #include "appearance.h"
 #include "relationship.h"
+#include "npc_world.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -43,6 +44,8 @@ static float g_vehicle_z = 3.5f;
 static float g_home_return_x;
 static float g_home_return_z;
 static u16 g_previous_interaction_buttons;
+static u16 g_previous_npc_buttons;
+static u8 g_near_npc = AETHER_NPC_NONE;
 static u8 g_memory_card_ready;
 #define AETHER_STARTER_CAR_X 2.0f
 #define AETHER_STARTER_CAR_Z 3.5f
@@ -67,6 +70,8 @@ static packet_t *g_packet;
 /* Universal safe video profile: follow the console's ROM region. */
 static int g_video_region;
 static float g_video_delta;
+
+static void save_campaign_to_card(void);
 
 typedef struct { float x, y; int valid; } AetherScreenPoint;
 static AetherScreenPoint project_city_vertex(float x, float y, float z);
@@ -414,6 +419,55 @@ static void draw_city_3d(qword_t **q)
     }
 }
 
+
+static qword_t *draw_city_npcs(qword_t *q)
+{
+    u8 i;
+    for (i = 0; i < AETHER_NPC_COUNT; ++i) {
+        const AetherNpcProfile *npc = aether_npc_profile(i);
+        AetherScreenPoint p;
+        float scale, body, height;
+        if (!npc) continue;
+        p = project_city_vertex(npc->x, 1.0f, npc->z);
+        if (!p.valid) continue;
+        scale = 285.0f / (g_world.camera.position.z - npc->z);
+        if (scale > 32.0f) scale = 32.0f;
+        if (scale < 2.0f) continue;
+        body = 4.0f * scale / 10.0f;
+        height = 18.0f * scale / 10.0f;
+        emit_triangle(&q, p.x - body, p.y + 7.0f, p.x, p.y - height,
+                      p.x + body, p.y + 7.0f,
+                      i == g_near_npc ? 0xFFB85A43 : 0xFF527A91);
+        q = fill_rect(q, p.x - body * 0.55f, p.y - height - 5.0f,
+                      p.x + body * 0.55f, p.y - height + 1.0f,
+                      210, 177, 150);
+        if (i == g_near_npc)
+            emit_segment(&q, p.x - 7.0f, p.y - height - 10.0f,
+                         p.x + 7.0f, p.y - height - 10.0f,
+                         2.0f, 0xFFFFC36A);
+    }
+    if (g_near_npc < AETHER_NPC_COUNT) {
+        const AetherNpcProfile *npc = aether_npc_profile(g_near_npc);
+        const AetherRelationship *relationship =
+            &g_relationships.people[g_near_npc];
+        char line[48];
+        if (npc && relationship->available) {
+            q = fill_rect(q, 14, 376, 626, 434, 12, 17, 25);
+            q = fill_rect(q, 14, 376, 626, 379, 170, 75, 55);
+            q = draw_bitmap_text(q, 24, 385, npc->name, 24, 255, 205, 155);
+            snprintf(line, sizeof(line), "AFFINITY %u STAGE %u",
+                     (unsigned)relationship->affinity,
+                     (unsigned)relationship->stage);
+            q = draw_bitmap_text(q, 24, 398, line, 32, 205, 220, 230);
+            q = draw_bitmap_text(q, 24, 411,
+                "CROSS KIND L1 FLIRT R1 SORRY L2 INSULT", 44, 220, 225, 235);
+            q = draw_bitmap_text(q, 24, 423,
+                "TRIANGLE DATE 150AC CIRCLE CONSENT", 40, 220, 225, 235);
+        }
+    }
+    return q;
+}
+
 static void init_graphics(void)
 {
     /* Select the console's detected NTSC/PAL profile and safe interlaced output. */
@@ -553,6 +607,52 @@ static float distance_sq(float ax, float az, float bx, float bz)
 {
     float dx = ax - bx, dz = az - bz;
     return dx * dx + dz * dz;
+}
+
+
+static int update_npc_interaction(u16 buttons)
+{
+    u16 pressed = (u16)(buttons & (u16)(~g_previous_npc_buttons));
+    int consumed = 0;
+    u8 nearest = AETHER_NPC_NONE;
+    g_previous_npc_buttons = buttons;
+    if (!g_home_interior && !g_vehicle_mode && !g_commerce.menu_open)
+        nearest = aether_npc_nearest(g_world.player.position.x,
+                                     g_world.player.position.z);
+    g_near_npc = nearest;
+    if (nearest >= AETHER_NPC_COUNT) return 0;
+    if (pressed & AETHER_BTN_CROSS) {
+        consumed = 1;
+        if (aether_npc_apply_action(&g_relationships, nearest,
+                AETHER_NPC_ACTION_KIND, &g_commerce.credits))
+            save_campaign_to_card();
+    } else if (pressed & AETHER_BTN_L1) {
+        consumed = 1;
+        if (aether_npc_apply_action(&g_relationships, nearest,
+                AETHER_NPC_ACTION_FLIRT, &g_commerce.credits))
+            save_campaign_to_card();
+    } else if (pressed & AETHER_BTN_R1) {
+        consumed = 1;
+        if (aether_npc_apply_action(&g_relationships, nearest,
+                AETHER_NPC_ACTION_APOLOGIZE, &g_commerce.credits))
+            save_campaign_to_card();
+    } else if (pressed & AETHER_BTN_L2) {
+        consumed = 1;
+        if (aether_npc_apply_action(&g_relationships, nearest,
+                AETHER_NPC_ACTION_INSULT, &g_commerce.credits))
+            save_campaign_to_card();
+    } else if (pressed & AETHER_BTN_TRIANGLE) {
+        consumed = 1;
+        if (aether_npc_apply_action(&g_relationships, nearest,
+                AETHER_NPC_ACTION_DATE, &g_commerce.credits))
+            save_campaign_to_card();
+    } else if (pressed & AETHER_BTN_CIRCLE) {
+        consumed = 1;
+        if (aether_npc_apply_action(&g_relationships, nearest,
+                AETHER_NPC_ACTION_CONSENT, &g_commerce.credits))
+            save_campaign_to_card();
+    }
+    return consumed;
 }
 
 static int aether_near_vehicle(void)
@@ -841,6 +941,7 @@ static void render_scene(void)
     q = g_packet->data;
     q = draw_clear(q, 0, 0, 0, 640, 448, 8, 13, 21);
     draw_city_3d(&q);
+    q = draw_city_npcs(q);
     q = draw_coop_partner(q);
     /* Every owned property has a distinct mapped entrance in the city. */
     if (g_commerce.current_home < AETHER_HOME_COUNT && !g_home_interior) {
@@ -986,8 +1087,7 @@ int main(int argc, char *argv[])
     aether_coop_session_init(&g_coop);
     aether_appearance_default(&g_appearance);
     aether_relationship_init(&g_relationships);
-    { u8 npc; for (npc = 0; npc < AETHER_ROMANCE_NPC_COUNT; ++npc)
-        (void)aether_relationship_register(&g_relationships, npc, (u8)(21u + npc)); }
+    aether_npc_register_all(&g_relationships);
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
@@ -1040,6 +1140,7 @@ int main(int argc, char *argv[])
         }
         g_previous_salon_buttons = buttons;
         {
+            int npc_consumed = update_npc_interaction(buttons);
             int interaction_consumed = update_world_interaction(buttons);
             if (g_commerce.menu_open) {
                 aether_world_update(&g_world, g_video_delta, 0);
@@ -1048,8 +1149,9 @@ int main(int argc, char *argv[])
             } else if (g_home_interior) {
                 update_home_interior(buttons, g_video_delta);
             } else {
-                u16 world_buttons = interaction_consumed ?
-                    (u16)(buttons & (u16)(~AETHER_BTN_R3)) : buttons;
+                u16 world_buttons = npc_consumed ? 0 :
+                    (interaction_consumed ?
+                    (u16)(buttons & (u16)(~AETHER_BTN_R3)) : buttons);
                 aether_world_update(&g_world, g_video_delta, world_buttons);
             }
         }
