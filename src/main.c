@@ -333,20 +333,25 @@ static void render_scene(void)
 
     /* Original biomass hunters with health bars. */
     for (i=0;i<AETHER_ENEMY_COUNT;i++) if(g_world.enemies[i].active) {
-        float ex=320.0f+(g_world.enemies[i].position.x-g_world.player.position.x)*9.0f;
-        float ey=405.0f-g_world.enemies[i].position.z*2.0f;
-        emit_triangle(&q,ex-9,ey-5,ex,ey-25,ex+9,ey-5,0xFF202A35);
-        emit_triangle(&q,ex-9,ey-5,ex+9,ey-5,ex+6,ey+9,0xFF111820);
-        emit_triangle(&q,ex-4,ey-15,ex+4,ey-15,ex,ey-8,0xFFE04452);
-        q=fill_rect(q,ex-8,ey-31,ex+8,ey-28,35,25,30);
-        q=fill_rect(q,ex-7,ey-30,ex-7+(int)(g_world.enemies[i].health*0.14f),ey-29,210,55,65);
+        AetherScreenPoint ep=project_city_vertex(g_world.enemies[i].position.x,1.0f,g_world.enemies[i].position.z);
+        float scale=285.0f/(11.0f-(g_world.enemies[i].position.z-g_world.player.position.z));
+        float ex=ep.x, ey=ep.y+9.0f*scale/10.0f;
+        float body=5.5f*scale/10.0f, height=18.0f*scale/10.0f;
+        if(ep.valid && scale<95.0f) {
+            emit_triangle(&q,ex-body,ey,ex,ey-height,ex+body,ey,0xFF202A35);
+            emit_triangle(&q,ex-body,ey,ex+body,ey,ex+body*0.72f,ey+height*0.48f,0xFF111820);
+            emit_triangle(&q,ex-body*0.42f,ey-height*0.62f,ex+body*0.42f,ey-height*0.62f,ex,ey-height*0.3f,0xFFE04452);
+            q=fill_rect(q,ex-body,ey-height-7,ex+body,ey-height-4,35,25,30);
+            q=fill_rect(q,ex-body+1,ey-height-6,ex-body+1+(int)(body*2.0f*g_world.enemies[i].health/100.0f),ey-height-5,210,55,65);
+        }
     }
     if(g_world.tendril_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax+18,365,ax+82,350,4,0xFFB92E48); emit_segment(&q,ax+82,350,ax+112,337,2,0xFFE64B60); }
     if(g_world.absorb_timer>0.0f) { int ax=320+(int)(g_world.player.position.x*9.0f); emit_segment(&q,ax-24,370,ax-8,340,3,0xFFCE4355); emit_segment(&q,ax+24,370,ax+8,340,3,0xFFCE4355); }
     /* Target-lock reticle tracks the selected living enemy. */
     if (g_world.lock_on && g_world.target_index < AETHER_ENEMY_COUNT && g_world.enemies[g_world.target_index].active) {
-        float tx=320.0f+(g_world.enemies[g_world.target_index].position.x-g_world.player.position.x)*9.0f;
-        float ty=405.0f-g_world.enemies[g_world.target_index].position.z*2.0f;
+        AetherScreenPoint tp=project_city_vertex(g_world.enemies[g_world.target_index].position.x,1.0f,g_world.enemies[g_world.target_index].position.z);
+        float tx=tp.x, ty=tp.y;
+        if(tp.valid) {
         emit_segment(&q,tx-13,ty-18,tx-7,ty-18,2,0xFFFF5365);
         emit_segment(&q,tx+7,ty-18,tx+13,ty-18,2,0xFFFF5365);
         emit_segment(&q,tx-13,ty-18,tx-13,ty-10,2,0xFFFF5365);
@@ -355,6 +360,7 @@ static void render_scene(void)
         emit_segment(&q,tx+7,ty+4,tx+13,ty+4,2,0xFFFF5365);
         emit_segment(&q,tx-13,ty+4,tx-13,ty-4,2,0xFFFF5365);
         emit_segment(&q,tx+13,ty+4,tx+13,ty-4,2,0xFFFF5365);
+        }
     }
     /* Bio-Dash feedback and cooldown strip. */
     if (g_world.dash_timer > 0.0f) {
