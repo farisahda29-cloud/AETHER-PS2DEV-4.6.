@@ -57,6 +57,7 @@ static const AetherStoryMission s_missions[AETHER_STORY_MISSION_COUNT] = {
 
 void aether_story_init(AetherStory *story)
 {
+    if (!story) return;
     story->mission_index = 0;
     story->confirmed_kills = 0;
     story->mission_start_kills = 0;
@@ -68,6 +69,7 @@ void aether_story_init(AetherStory *story)
 void aether_story_update(AetherStory *story, u32 total_kills, float player_x, float player_z)
 {
     const AetherStoryMission *mission;
+    if (!story) return;
     float dx, dz;
     story->confirmed_kills = total_kills;
     story->mission_changed = 0;
@@ -97,6 +99,7 @@ void aether_story_update(AetherStory *story, u32 total_kills, float player_x, fl
 
 const AetherStoryMission *aether_story_current(const AetherStory *story)
 {
+    if (!story) return 0;
     if (story->mission_index >= AETHER_STORY_MISSION_COUNT)
         return &s_missions[AETHER_STORY_MISSION_COUNT - 1];
     return &s_missions[story->mission_index];
@@ -105,9 +108,12 @@ const AetherStoryMission *aether_story_current(const AetherStory *story)
 float aether_story_progress(const AetherStory *story, float player_x, float player_z)
 {
     const AetherStoryMission *mission;
+    if (!story) return 0.0f;
     u32 mission_kills;
     float kill_progress, dx, dz, distance;
     if (story->campaign_complete) return 1.0f;
+    /* A corrupted save or caller state must never index beyond the mission table. */
+    if (story->mission_index >= AETHER_STORY_MISSION_COUNT) return 0.0f;
     mission = &s_missions[story->mission_index];
     mission_kills = story->confirmed_kills >= story->mission_start_kills ?
                     story->confirmed_kills - story->mission_start_kills : 0;
