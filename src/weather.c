@@ -1,4 +1,5 @@
 #include "weather.h"
+#include "indonesia.h"
 #define MAX_DT 0.25f
 static u32 next_random(AetherWeather *w){w->random_state=w->random_state*1664525u+1013904223u;return w->random_state;}
 static float unit_random(AetherWeather *w){return (float)(next_random(w)>>8)/16777215.0f;}
@@ -47,3 +48,14 @@ void aether_weather_update(AetherWeather *w,float dt){
  if(w->type==AETHER_WEATHER_CLEAR){w->intensity=0.0f;w->wind*=0.995f;}
 }
 int aether_weather_is_precipitating(const AetherWeather *w){return w&&(w->type==AETHER_WEATHER_RAIN||w->type==AETHER_WEATHER_STORM||w->type==AETHER_WEATHER_SNOW);}
+
+AetherClimate aether_weather_climate_for_province(u8 province_id){
+ if(province_id>=AETHER_ID_PROVINCE_COUNT)return AETHER_CLIMATE_TEMPERATE;
+ /* The Papua highland belt includes elevated terrain suitable for alpine presets. */
+ if(province_id==32u||province_id==35u||province_id==36u)return AETHER_CLIMATE_ALPINE;
+ return AETHER_CLIMATE_TROPICAL;
+}
+void aether_weather_apply_province(AetherWeather *w,u8 province_id){
+ if(!w||province_id==AETHER_ID_NO_PROVINCE)return;
+ aether_weather_set_climate(w,aether_weather_climate_for_province(province_id));
+}
