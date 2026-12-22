@@ -102,27 +102,30 @@ int aether_mc_save_write(const AetherSaveData *data)
     return 0;
 }
 
-static int read_slot(int port, u8 *image)
+static int read_slot(int port, u8 *image, u32 *image_size)
 {
     int fd, result = -1;
     fd = mc_open(port, MC_SAVE_FILE, MC_FIO_O_RDONLY);
     if (fd < 0) return 0;
-    if (mcRead(fd, image, AETHER_SAVE_SIZE) < 0 ||
-        mc_wait(&result) != (int)AETHER_SAVE_SIZE) {
+    if (mcRead(fd, image, AETHER_SAVE_SIZE) < 0) {
         mc_close(fd);
         return 0;
     }
+    result = mc_wait(&result);
     (void)mc_close(fd);
+    if (result != 64 && result != (int)AETHER_SAVE_SIZE) return 0;
+    *image_size = (u32)result;
     return 1;
 }
 
 int aether_mc_save_read(AetherSaveData *data)
 {
     u8 image[AETHER_SAVE_SIZE] __attribute__((aligned(64)));
+    u32 image_size = 0u;
     int port;
     if (!s_mc_ready || !data) return 0;
     for (port = 0; port < 2; ++port)
-        if (card_ready(port) && read_slot(port, image) &&
-            aether_save_decode(image, sizeof(image), data)) return 1;
+        if (card_ready(port) && read_slot(port, image, &image_size) &&
+            aether_save_decode(image, image_size, data)) return 1;
     return 0;
 }
