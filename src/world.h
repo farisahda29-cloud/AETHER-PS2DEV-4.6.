@@ -19,7 +19,7 @@
 #define AETHER_BTN_L2 0x0100
 #define AETHER_BTN_R2 0x0200
 typedef struct { float x, y, z; } AetherVec3;
-typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; } AetherBuilding;
+typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; float health; float collapse_timer; u8 collapse_stage; } AetherBuilding;
 typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; u8 wall_running; u8 gliding; u8 climbing; u8 jumping; u8 parkour; float parkour_target_y; } AetherPlayer;
 typedef struct { AetherVec3 position; float health; float max_health; float attack_cooldown; u8 active; u8 archetype; u8 phase; u8 is_boss; } AetherEnemy;
 typedef struct { AetherVec3 position; AetherVec3 target; float fov; } AetherCamera;
@@ -50,4 +50,5 @@ typedef struct {
 void aether_world_init(AetherWorld *world);
 void aether_world_update(AetherWorld *world, float delta_time, u16 buttons);
 int aether_world_neural_pulse(AetherWorld *world);
+int aether_world_damage_building(AetherWorld *world, u8 building_id, float damage);
 #endif

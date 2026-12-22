@@ -41,6 +41,7 @@ checks = {
     "market menu renders catalog and wallet": "draw_shop_menu(q)" in main and "g_commerce.credits" in main,
     "contextual vehicle and home entry exists": "update_world_interaction(buttons)" in main and "g_vehicle_mode" in main and "g_home_interior" in main,
     "vehicle driving and home interior are rendered": "update_vehicle_driving(buttons" in main and "draw_home_interior(q)" in main,
+    "buildings have staged damage and collapse": "collapse_stage" in read("src/world.h") and "aether_world_damage_building" in read("src/world.c") and "collapse_stage>=3u" in main,
     "expanded vehicle and property catalog": "AETHER_VEHICLE_COUNT 20" in (root / "src/commerce.h").read_text() and "AETHER_HOME_COUNT 8" in (root / "src/commerce.h").read_text(),
 }
 for name, ok in checks.items():
