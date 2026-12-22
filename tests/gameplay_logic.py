@@ -711,6 +711,9 @@ int main(void) {
     save_image[159] = (u8)((legacy_checksum >> 24) & 0xFFu);
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
     assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    /* Decoder must reject headers shorter than the fixed 8-byte prefix. */
+    assert(!aether_save_decode(legacy_image, 0u, &save_out));
+    assert(!aether_save_decode(legacy_image, 3u, &save_out));
     /* v2 saves were 64 bytes; migration keeps campaign and appearance data. */
     for (int li = 0; li < 60; ++li) legacy_image[li] = save_image[li];
     legacy_image[4] = 2u; legacy_image[5] = 0u;
