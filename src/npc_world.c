@@ -24,6 +24,10 @@ u8 aether_npc_nearest(float x, float z)
 {
     u8 i, nearest = AETHER_NPC_NONE;
     float best = 9.0f;
+    /* Reject NaN, infinities, and coordinates outside the playable world. */
+    if (!(x >= -AETHER_NPC_QUERY_LIMIT && x <= AETHER_NPC_QUERY_LIMIT &&
+          z >= -AETHER_NPC_QUERY_LIMIT && z <= AETHER_NPC_QUERY_LIMIT))
+        return AETHER_NPC_NONE;
     for (i = 0; i < AETHER_NPC_COUNT; ++i) {
         float dx = x - s_npcs[i].x;
         float dz = z - s_npcs[i].z;

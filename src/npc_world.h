@@ -4,6 +4,7 @@
 #include "relationship.h"
 #define AETHER_NPC_COUNT AETHER_ROMANCE_NPC_COUNT
 #define AETHER_NPC_NONE 255u
+#define AETHER_NPC_QUERY_LIMIT 42.0f
 typedef struct { const char *name; float x; float z; } AetherNpcProfile;
 typedef enum {
     AETHER_NPC_ACTION_KIND = 0, AETHER_NPC_ACTION_FLIRT = 1,
