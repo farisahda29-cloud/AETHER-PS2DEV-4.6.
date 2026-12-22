@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Static compatibility guards; these are not substitutes for console tests."""
+"""Static guards plus host-side unit tests for the NTSC/PAL selector."""
 from pathlib import Path
 import re
+import subprocess
+import tempfile
+
 root = Path(__file__).resolve().parents[1]
 def read(path):
     return (root / path).read_text(encoding="utf-8")
+
 video = read("src/video.c")
-video_h = read("src/video.h")
 main = read("src/main.c")
 pad = read("src/input.c")
 make = read("Makefile")
+sources = "".join(p.read_text(errors="ignore") for p in (root / "src").glob("*.[ch]"))
+
 checks = {
     "ROM-region detection uses PS2SDK": "graph_get_region()" in video,
     "safe SDK video initialization": "graph_initialize(" in video,
@@ -18,13 +23,50 @@ checks = {
     "main uses centralized video profile": "aether_video_initialize(" in main and "aether_video_fixed_step(" in main,
     "standard pad driver modules": 'rom0:SIO2MAN' in pad and 'rom0:PADMAN' in pad,
     "pad state is checked before reading": "padGetState(" in pad and "padRead(" in pad,
-    "no hard-coded SCPH model gate in runtime source": not re.search(r"SCPH[-_ ]?\\d{4,5}", "".join(p.read_text(errors="ignore") for p in (root / "src").glob("*.[ch]")), re.I),
+    "no hard-coded SCPH model gate": not re.search(r"SCPH[-_ ]?\d{4,5}", sources, re.I),
     "PS2SDK libraries linked": all(x in make for x in ("-lgraph", "-lpad", "-lkernel", "-ldma")),
     "video module is built": "src/video.o" in make and "src/video.c" in make,
 }
-failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(f"[{'PASS' if ok else 'FAIL'}] {name}")
-if failed:
-    raise SystemExit("Compatibility smoke checks failed: " + "; ".join(failed))
-print(f"PASS: {len(checks)} static compatibility guards")
+if not all(checks.values()):
+    raise SystemExit("Static compatibility guard failed")
+
+# Compile the actual video.c against a tiny host stub, then exercise both regions.
+with tempfile.TemporaryDirectory(prefix="aether-video-test-") as td:
+    td = Path(td)
+    (td / "graph.h").write_text(
+        "#define GRAPH_MODE_PAL 1\n#define GRAPH_MODE_NTSC 0\n"
+        "int graph_get_region(void);\n"
+        "int graph_initialize(int,int,int,int,int,int);\n"
+    )
+    (td / "test.c").write_text("""
+#include <stdio.h>
+#include "video.h"
+static int region = GRAPH_MODE_NTSC;
+int graph_get_region(void) { return region; }
+int graph_initialize(int a,int b,int c,int d,int e,int f) {
+    return (a==123 && b==640 && c==448 && d==16 && e==0 && f==0) ? 0 : -1;
+}
+int main(void) {
+    if (aether_video_region() != GRAPH_MODE_NTSC) return 1;
+    if (aether_video_fixed_step(GRAPH_MODE_NTSC) < 0.0166f ||
+        aether_video_fixed_step(GRAPH_MODE_NTSC) > 0.0167f) return 2;
+    if (aether_video_region_name(GRAPH_MODE_NTSC)[0] != 'N') return 3;
+    region = GRAPH_MODE_PAL;
+    if (aether_video_region() != GRAPH_MODE_PAL) return 4;
+    if (aether_video_fixed_step(GRAPH_MODE_PAL) < 0.0199f ||
+        aether_video_fixed_step(GRAPH_MODE_PAL) > 0.0201f) return 5;
+    if (aether_video_region_name(GRAPH_MODE_PAL)[0] != 'P') return 6;
+    if (!aether_video_initialize(123,640,448,16)) return 7;
+    puts("PASS: NTSC/PAL selector and initialization unit tests");
+    return 0;
+}
+""")
+    subprocess.run([
+        "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
+        "-I", str(td), "-I", str(root / "src"),
+        str(root / "src/video.c"), str(td / "test.c"), "-o", str(td / "test")
+    ], check=True)
+    subprocess.run([str(td / "test")], check=True)
+print(f"PASS: {len(checks)} static guards plus NTSC/PAL host unit tests")
