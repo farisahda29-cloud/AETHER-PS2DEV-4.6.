@@ -1,7 +1,7 @@
 #include "save.h"
 
 #define SAVE_HEADER_SIZE 8u
-#define SAVE_CHECKSUM_OFFSET 52u
+#define SAVE_CHECKSUM_OFFSET 60u
 #define SAVE_MAGIC_0 'A'
 #define SAVE_MAGIC_1 'E'
 #define SAVE_MAGIC_2 'T'
@@ -43,6 +43,7 @@ static float get_float(const u8 *p)
 static int valid(const AetherSaveData *d)
 {
     if (!d || d->mission_index >= 50u) return 0;
+    if (!aether_appearance_valid(&d->appearance)) return 0;
     if (d->equipped_clothing >= 16u) return 0;
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
@@ -93,6 +94,13 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     put_float(out + 40, d->player_z);
     put_float(out + 44, d->health);
     put_float(out + 48, d->biomass);
+    out[52] = d->appearance.hair_style;
+    out[53] = d->appearance.hair_color;
+    out[54] = d->appearance.face_shape;
+    out[55] = d->appearance.skin_tone;
+    out[56] = d->appearance.body_build;
+    out[57] = d->appearance.face_detail;
+    out[58] = 0u; out[59] = 0u;
     put_u32(out + SAVE_CHECKSUM_OFFSET,
             aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
     return 1;
@@ -123,6 +131,12 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
     d.player_z = get_float(image + 40);
     d.health = get_float(image + 44);
     d.biomass = get_float(image + 48);
+    d.appearance.hair_style = image[52];
+    d.appearance.hair_color = image[53];
+    d.appearance.face_shape = image[54];
+    d.appearance.skin_tone = image[55];
+    d.appearance.body_build = image[56];
+    d.appearance.face_detail = image[57];
     if (!valid(&d)) return 0;
     *out = d;
     return 1;
