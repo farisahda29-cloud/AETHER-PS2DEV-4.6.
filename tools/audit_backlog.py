@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 BACKLOG = ROOT / "docs" / "MASTER_WORK_BACKLOG_1000.md"
 text = BACKLOG.read_text(encoding="utf-8")
 
-header = re.search(r">\s*\*\*(\d+)\s+engineering work items\*\*", text)
+header = re.search(r">\s*\*\*([\d,]+)\s+engineering work items\.?\*\*", text)
 if not header:
-    raise SystemExit("ERROR: declared engineering work-item total not found")
+declared_total = int(header.group(1).replace(",", ""))
 declared_total = int(header.group(1))
 
 pattern = re.compile(
