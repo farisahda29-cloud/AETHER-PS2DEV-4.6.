@@ -1181,10 +1181,8 @@ int main(int argc, char *argv[])
     g_memory_card_ready = (u8)aether_mc_save_init();
     if (g_memory_card_ready) load_campaign_from_card();
 
-    printf("AETHER Prototype 1 - GS scene initialized.
-");
-    printf("Xian Nan Lian / original urban block.
-");
+    printf("AETHER Prototype 1 - GS scene initialized.\\n");
+    printf("Xian Nan Lian / original urban block.\\n");
 
     {
         u16 previous_language_buttons = 0;
