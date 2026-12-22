@@ -32,6 +32,7 @@ static int aether_on_roof(const AetherWorld *w,float x,float y,float z)
     int i;
     for(i=0;i<AETHER_BUILDING_COUNT;i++) {
         const AetherBuilding *b=&w->buildings[i];
+        if (b->collapse_stage >= 2u) continue;
         float roof=b->center.y+b->half_extent.y;
         float dx=x-b->center.x, dz=z-b->center.z, dy=y-roof;
         if(dx<0.0f)dx=-dx;
@@ -85,7 +86,12 @@ void aether_world_init(AetherWorld *w)
     w->player.jumping=0; w->player.parkour=0; w->player.parkour_target_y=0.0f;
     w->camera.position.x=0; w->camera.position.y=3; w->camera.position.z=7;
     w->camera.target=w->player.position; w->camera.position.x=0.0f; w->camera.position.y=4.0f; w->camera.position.z=11.0f; w->camera.fov=60;
-    for(i=0;i<AETHER_BUILDING_COUNT;i++) w->buildings[i]=s_city[i];
+    for(i=0;i<AETHER_BUILDING_COUNT;i++) {
+        w->buildings[i]=s_city[i];
+        w->buildings[i].health=180.0f;
+        w->buildings[i].collapse_timer=0.0f;
+        w->buildings[i].collapse_stage=0u;
+    }
     w->enemies[0].position.x=-4.0f; w->enemies[0].position.y=0; w->enemies[0].position.z=-2.0f;
     w->enemies[1].position.x=4.0f;  w->enemies[1].position.y=0; w->enemies[1].position.z=-3.0f;
     w->enemies[2].position.x=0.0f;  w->enemies[2].position.y=0; w->enemies[2].position.z=4.0f;
@@ -106,6 +112,22 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     float speed;
     int i;
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
+    /* Staged structural collapse; fixed 24-building update, no allocation. */
+    for (i=0; i<AETHER_BUILDING_COUNT; ++i) {
+        AetherBuilding *building=&w->buildings[i];
+        if (building->collapse_stage==1u || building->collapse_stage==2u) {
+            building->collapse_timer-=dt;
+            if (building->collapse_timer<=0.0f) {
+                if (building->collapse_stage==1u) {
+                    building->collapse_stage=2u;
+                    building->collapse_timer=0.65f;
+                } else {
+                    building->collapse_stage=3u;
+                    building->collapse_timer=0.0f;
+                }
+            }
+        }
+    }
     w->player.sprinting = (buttons & AETHER_BTN_R1) ? 1 : 0;
     speed = w->player.sprinting ? 8.0f : 5.0f;
     if (w->player.sprinting && (w->skill_mask & (1u << 8))) speed *= 1.25f;
@@ -149,6 +171,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
         int bi,best=-1; float bd=576.0f;
         for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
             const AetherBuilding *b=&w->buildings[bi];
+            if (b->collapse_stage >= 2u) continue;
             float x=b->center.x-w->player.position.x;
             float y=b->center.y+b->half_extent.y-w->player.position.y;
             float z=b->center.z-w->player.position.z;
@@ -213,6 +236,12 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     if (pressed & AETHER_BTN_TRIANGLE) {
         int i; w->tendril_timer=0.32f;
         if(w->player.biomass>=5.0f){ w->player.biomass-=5.0f;
+            for (i=0; i<AETHER_BUILDING_COUNT; ++i) {
+                float bx=w->buildings[i].center.x-w->player.position.x;
+                float bz=w->buildings[i].center.z-w->player.position.z;
+                if (bx*bx+bz*bz<36.0f)
+                    (void)aether_world_damage_building(w,(u8)i,45.0f);
+            }
             for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
                 float ex=w->enemies[i].position.x-w->player.position.x;
                 float ez=w->enemies[i].position.z-w->player.position.z;
@@ -314,6 +343,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             if(w->player.sprinting && w->player.position.y>0.35f) {
                 for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
                     const AetherBuilding *b=&w->buildings[bi];
+                    if (b->collapse_stage >= 2u) continue;
                     float roof=b->center.y+b->half_extent.y;
                     float x=w->player.position.x,z=w->player.position.z;
                     float ax=x-(b->center.x-b->half_extent.x);
@@ -387,6 +417,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             /* Land on rooftop surfaces and keep the roof solid underfoot. */
             for(bi=0;bi<AETHER_BUILDING_COUNT;bi++) {
                 const AetherBuilding *b=&w->buildings[bi];
+                if (b->collapse_stage >= 2u) continue;
                 float roof=b->center.y+b->half_extent.y;
                 float rx=w->player.position.x-b->center.x;
                 float rz=w->player.position.z-b->center.z;
@@ -476,4 +507,21 @@ int aether_world_neural_pulse(AetherWorld *w)
         }
     }
     return hit;
+}
+
+/* Damage is gameplay state; visuals may be downgraded independently. */
+int aether_world_damage_building(AetherWorld *w,u8 building_id,float damage)
+{
+    AetherBuilding *b;
+    if (!w || building_id>=AETHER_BUILDING_COUNT ||
+        !(damage>0.0f)) return 0;
+    b=&w->buildings[building_id];
+    if (b->collapse_stage!=0u) return 0;
+    b->health-=damage;
+    if (b->health<=0.0f) {
+        b->health=0.0f;
+        b->collapse_stage=1u;
+        b->collapse_timer=0.75f;
+    }
+    return 1;
 }
