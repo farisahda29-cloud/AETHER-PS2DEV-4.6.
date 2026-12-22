@@ -15,5 +15,8 @@ void aether_weather_update(AetherWeather *weather,float delta_time);
 int aether_weather_is_precipitating(const AetherWeather *weather);
 /* Coarse province climate preset; Papua highland provinces use alpine weather. */
 AetherClimate aether_weather_climate_for_province(u8 province_id);
+/* Campaign-region climate: Meridian's elevated signal towers support snowfall. */
+AetherClimate aether_weather_climate_for_region(u8 region_id);
+void aether_weather_apply_region(AetherWeather *weather,u8 region_id);
 void aether_weather_apply_province(AetherWeather *weather,u8 province_id);
 #endif
