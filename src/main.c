@@ -25,6 +25,7 @@
 #include "relationship.h"
 #include "npc_world.h"
 #include "avatar_catalog.h"
+#include "economy.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -32,6 +33,8 @@ static AetherSkillState g_skills;
 static AetherRegionState g_regions;
 static AetherLanguage g_language;
 static AetherCommerce g_commerce;
+static AetherEconomy g_economy;
+static float g_economy_clock;
 static AetherCoopSession g_coop;
 static AetherAppearance g_appearance;
 static AetherRelationshipSystem g_relationships;
@@ -532,7 +535,8 @@ static u8 shop_item_count(void)
     if (g_shop_category == 0) return AETHER_CLOTHING_COUNT;
     if (g_shop_category == 1) return AETHER_VEHICLE_COUNT;
     if (g_shop_category == 2) return AETHER_HOME_COUNT;
-    return AETHER_SKILL_COUNT;
+    if (g_shop_category == 3) return AETHER_SKILL_COUNT;
+    return AETHER_BUSINESS_COUNT + AETHER_BOND_COUNT;
 }
 
 static const char *shop_item_name(u8 id, u32 *price)
@@ -551,6 +555,17 @@ static const char *shop_item_name(u8 id, u32 *price)
         const AetherHomeDef *d = aether_commerce_home(id);
         *price = d ? d->price : 0;
         return d ? d->name : "UNKNOWN";
+    }
+    if (g_shop_category == 4) {
+        if (id < AETHER_BUSINESS_COUNT) {
+            const AetherBusinessDef *d = aether_economy_business(id);
+            *price = d ? d->price : 0;
+            return d ? d->name : "UNKNOWN";
+        } else {
+            const AetherBondDef *d = aether_economy_bond((u8)(id-AETHER_BUSINESS_COUNT));
+            *price = d ? d->minimum : 0;
+            return d ? d->name : "UNKNOWN";
+        }
     }
     {
         const AetherSkillDef *d = aether_skills_get(id);
@@ -571,9 +586,14 @@ static void shop_confirm_selection(void)
     } else if (g_shop_category == 2) {
         if (aether_commerce_buy_home(&g_commerce, id))
             aether_commerce_set_home(&g_commerce, id);
-    } else {
+    } else if (g_shop_category == 3) {
         (void)aether_skills_unlock(&g_skills, id);
         save_campaign_to_card();
+    } else if (id < AETHER_BUSINESS_COUNT) {
+        (void)aether_economy_buy_business(&g_economy, &g_commerce.credits, id);
+    } else {
+        (void)aether_economy_buy_bond(&g_economy, &g_commerce.credits,
+                                      (u8)(id-AETHER_BUSINESS_COUNT));
     }
 }
 
@@ -584,7 +604,8 @@ static qword_t *draw_shop_menu(qword_t *q)
     const char *name = shop_item_name(g_shop_cursor, &price);
     const char *category = g_shop_category == 0 ? "CLOTHING" :
                            (g_shop_category == 1 ? "VEHICLES" :
-                           (g_shop_category == 2 ? "HOMES" : "SKILLS"));
+                           (g_shop_category == 2 ? "HOMES" :
+                           (g_shop_category == 3 ? "SKILLS" : "INVESTMENTS")));
     q = fill_rect(q, 132, 108, 508, 338, 12, 17, 25);
     q = fill_rect(q, 132, 108, 508, 112, 155, 42, 58);
     q = draw_bitmap_text(q, 150, 122, "AETHER CITY MARKET", 24, 245, 235, 225);
@@ -624,11 +645,11 @@ static void update_shop_menu(u16 buttons, u16 *previous_buttons)
             g_shop_cursor = (u8)((g_shop_cursor + 1) % shop_item_count());
         }
         if (pressed & AETHER_BTN_LEFT) {
-            g_shop_category = (u8)((g_shop_category + 3) % 4);
+            g_shop_category = (u8)((g_shop_category + 4) % 5);
             g_shop_cursor = 0;
         }
         if (pressed & AETHER_BTN_RIGHT) {
-            g_shop_category = (u8)((g_shop_category + 1) % 4);
+            g_shop_category = (u8)((g_shop_category + 1) % 5);
             g_shop_cursor = 0;
         }
         if (pressed & AETHER_BTN_CROSS) shop_confirm_selection();
@@ -1141,6 +1162,8 @@ int main(int argc, char *argv[])
     aether_regions_init(&g_regions);
     aether_language_init(&g_language);
     aether_commerce_init(&g_commerce);
+    aether_economy_init(&g_economy);
+    g_economy_clock = 0.0f;
     aether_coop_session_init(&g_coop);
     aether_appearance_default(&g_appearance);
     aether_relationship_init(&g_relationships);
@@ -1240,6 +1263,15 @@ int main(int argc, char *argv[])
         aether_skills_update(&g_skills, g_world.total_kills);
         aether_regions_update(&g_regions, g_story.mission_index);
         aether_commerce_update_rewards(&g_commerce, g_world.total_kills);
+        g_economy_clock += g_video_delta;
+        if (g_economy_clock >= 300.0f) {
+            u8 home_count = 0u, home_bit;
+            g_economy_clock -= 300.0f;
+            for (home_bit=0u; home_bit<AETHER_HOME_COUNT; ++home_bit)
+                if (g_commerce.homes_owned & (1u << home_bit)) home_count++;
+            aether_economy_advance_day(&g_economy, &g_commerce.credits);
+            g_commerce.credits += aether_economy_property_rent(home_count);
+        }
         render_scene();
         /* NTSC uses a 60 Hz simulation step; PAL uses 50 Hz. Output is safely
            interlaced for broad cable/TV compatibility. This is not 120 Hz output. */
