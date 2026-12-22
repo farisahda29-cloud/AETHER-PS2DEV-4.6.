@@ -230,10 +230,11 @@ static qword_t *draw_weather_overlay(qword_t *q)
         count = 8u + (u32)(intensity * (g_weather.type == AETHER_WEATHER_STORM ? 22.0f : 16.0f));
         if (count > 30u) count = 30u;
         for (i = 0u; i < count; ++i) {
-            seed = weather_visual_hash(g_weather_frame * 37u + i * 977u + 0x51u);
+            seed = weather_visual_hash(i * 977u + 0x51u);
             {
-                float x = (float)(seed % 640u);
-                float y = (float)((seed >> 10) % 448u);
+                u32 speed = g_weather.type == AETHER_WEATHER_STORM ? 9u : 6u;
+                float x = (float)((seed % 640u + g_weather_frame * 2u) % 640u);
+                float y = (float)(((seed >> 10) % 448u + g_weather_frame * speed) % 448u);
                 float length = g_weather.type == AETHER_WEATHER_STORM ? 11.0f : 7.0f;
                 q = fill_rect(q, x, y, x + 1.0f, y + length, 125, 175, 220);
             }
@@ -242,10 +243,10 @@ static qword_t *draw_weather_overlay(qword_t *q)
         count = 8u + (u32)(intensity * 18.0f);
         if (count > 26u) count = 26u;
         for (i = 0u; i < count; ++i) {
-            seed = weather_visual_hash(g_weather_frame * 19u + i * 1597u + 0xA7u);
+            seed = weather_visual_hash(i * 1597u + 0xA7u);
             {
-                float x = (float)(seed % 640u);
-                float y = (float)((seed >> 9) % 448u);
+                float x = (float)((seed % 640u + g_weather_frame) % 640u);
+                float y = (float)(((seed >> 9) % 448u + g_weather_frame * 2u) % 448u);
                 q = fill_rect(q, x, y, x + 2.0f, y + 2.0f, 225, 235, 245);
             }
         }
