@@ -6,15 +6,18 @@
 #define AETHER_BTN_DOWN  0x0040
 #define AETHER_BTN_RIGHT 0x0020
 #define AETHER_BTN_UP    0x0010
+#define AETHER_BTN_CROSS 0x4000
+#define AETHER_BTN_R1    0x0800
 typedef struct { float x, y, z; } AetherVec3;
 typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; } AetherBuilding;
-typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; } AetherPlayer;
+typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; } AetherPlayer;
 typedef struct { AetherVec3 position; AetherVec3 target; float fov; } AetherCamera;
 typedef struct {
     AetherPlayer player;
     AetherCamera camera;
     AetherBuilding buildings[AETHER_BUILDING_COUNT];
     u32 frame;
+    u16 previous_buttons;
 } AetherWorld;
 void aether_world_init(AetherWorld *world);
 void aether_world_update(AetherWorld *world, float delta_time, u16 buttons);
