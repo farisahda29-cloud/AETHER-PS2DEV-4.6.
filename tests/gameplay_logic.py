@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "save.h"
 #include "coop_camera.h"
 #include "coop_session.h"
+#include "appearance.h"
 
 int main(void) {
     AetherWorld w;
@@ -35,7 +36,26 @@ int main(void) {
     AetherSaveData save_in, save_out;
     AetherCoopCameraState camera;
     AetherCoopSession coop;
+    AetherAppearance appearance, presets[AETHER_APPEARANCE_PRESET_COUNT];\n    u32 salon_wallet = 2000u;
     u8 save_image[AETHER_SAVE_SIZE];
+    aether_appearance_default(&appearance);
+    assert(aether_appearance_valid(&appearance));
+    assert(aether_salon_price(AETHER_SALON_HAIRCUT) == 180u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_HAIRCUT, 7u, 0u));
+    assert(appearance.hair_style == 7u && salon_wallet == 1820u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_DYE, 4u, 0u));
+    assert(appearance.hair_color == 4u && salon_wallet == 1560u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_FACE, 3u, 2u));
+    assert(appearance.face_shape == 3u && appearance.face_detail == 2u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 4u, 0u));
+    assert(appearance.body_build == 4u);
+    aether_appearance_save_preset(&appearance, presets, 1u);
+    aether_appearance_default(&appearance);
+    assert(aether_appearance_load_preset(&appearance, presets, 1u));
+    assert(appearance.hair_style == 7u && appearance.body_build == 4u);
+    assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_HAIRCUT, 99u, 0u));
+    assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 2u, 0u) == 0);
+    assert(!aether_appearance_set_hair_color(&appearance, 99u));
     aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
     assert(aether_coop_camera_update(&camera, 0, 0, 10, 0) == AETHER_COOP_LAYOUT_SHARED);
     assert(aether_coop_camera_update(&camera, 0, 0, 18, 0) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
@@ -157,14 +177,14 @@ int main(void) {
     save_image[4] = 99u;
     assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
 
-    puts("PASS: world combat, campaign, expanded commerce, vehicle/home ownership, skills, regions, localization, save codec");
+    puts("PASS: world combat, campaign, commerce, appearance/salon, skills, regions, localization, save codec");
     return 0;
 }
 """)
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
