@@ -717,6 +717,9 @@ int main(void) {
         person->stage = original;
     }
     assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    { u8 old_complete = save_in.campaign_complete; save_in.campaign_complete = 2u;
+      assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+      save_in.campaign_complete = old_complete; }
     /* A checksum-valid image with an invalid relationship flag is rejected. */
     save_image[61] = 2u;
     legacy_checksum = aether_save_checksum(save_image, 156u);
@@ -745,6 +748,7 @@ int main(void) {
     assert(save_out.relationships.people[0].available == 1u);
     assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
     assert(save_out.skill_unlocked_mask == 1u);
+    assert(save_out.campaign_complete == 0u);
     for (u32 vi = 0u; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
     version3_image[4] = 3u; version3_image[5] = 0u;
     version3_image[6] = 120u; version3_image[7] = 0u;
@@ -757,6 +761,7 @@ int main(void) {
     assert(aether_save_decode(version3_image, 120u, &save_out));
     assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
     assert(save_out.skill_unlocked_mask == 1u);
+    assert(save_out.campaign_complete == 0u);
     /* v5 keeps economy/world persistence but predates vehicle damage fields. */
     for (u32 v5i = 0u; v5i < AETHER_SAVE_SIZE; ++v5i) version5_image[v5i] = save_image[v5i];
     version5_image[4] = 5u; version5_image[5] = 0u;
