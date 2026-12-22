@@ -42,5 +42,8 @@ $(EE_BIN): $(EE_OBJS)
 clean:
 	rm -f $(EE_BIN) $(EE_OBJS)
 
-src/save.o: src/save.c src/save.h\n\t$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@\n\nsrc/video.o: src/video.c src/video.h
+src/save.o: src/save.c src/save.h
+	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
+
+src/video.o: src/video.c src/video.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@

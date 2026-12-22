@@ -20,7 +20,8 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "commerce.h"
 #include "skills.h"
 #include "regions.h"
-#include "language.h"\n#include "save.h"
+#include "language.h"
+#include "save.h"
 
 int main(void) {
     AetherWorld w;
