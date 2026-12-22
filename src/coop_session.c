@@ -1,5 +1,13 @@
 #include "coop_session.h"
 
+static float clamp_delta_time(float dt)
+{
+    /* Prevent negative, NaN, or stalled-frame deltas from corrupting motion. */
+    if (!(dt >= 0.0f)) return 0.0f;
+    if (dt > 0.1f) return 0.1f;
+    return dt;
+}
+
 static float clamp_world(float value)
 {
     if (value < -AETHER_WORLD_LIMIT) return -AETHER_WORLD_LIMIT;
@@ -48,6 +56,7 @@ void aether_coop_session_update(AetherCoopSession *session,
     u16 pressed;
     int i;
     if (!session || !world) return;
+    dt = clamp_delta_time(dt);
     pressed = (u16)(buttons & (u16)(~session->previous_buttons));
 
     session->enabled = 1;
