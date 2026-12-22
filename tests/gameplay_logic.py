@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "regions.h"
 #include "language.h"
 #include "save.h"
+#include "coop_camera.h"
 
 int main(void) {
     AetherWorld w;
@@ -31,7 +32,18 @@ int main(void) {
     AetherRegionState regions;
     AetherLanguage language;
     AetherSaveData save_in, save_out;
+    AetherCoopCameraState camera;
     u8 save_image[AETHER_SAVE_SIZE];
+    aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
+    assert(aether_coop_camera_update(&camera, 0, 0, 10, 0) == AETHER_COOP_LAYOUT_SHARED);
+    assert(aether_coop_camera_update(&camera, 0, 0, 18, 0) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    assert(aether_coop_camera_update(&camera, 0, 0, 15, 0) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    assert(aether_coop_camera_update(&camera, 0, 0, 13, 0) == AETHER_COOP_LAYOUT_SHARED);
+    aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_SPLIT);
+    assert(aether_coop_camera_update(&camera, 0, 0, 1, 1) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_SHARED);
+    assert(aether_coop_camera_update(&camera, 0, 0, 100, 100) == AETHER_COOP_LAYOUT_SHARED);
+
     aether_world_init(&w);
     assert(w.player.health == 100.0f && w.total_kills == 0 && w.wave == 1);
     assert(w.enemies[0].active && w.enemies[AETHER_ENEMY_COUNT-1].active);

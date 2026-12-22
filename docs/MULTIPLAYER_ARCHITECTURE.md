@@ -51,3 +51,7 @@ Single-player is the primary and complete experience. A player can finish the fu
 
 ## First practical milestone
 Build a two-controller local test: player 1 controls Xian, player 2 controls a second original bio-operative, both can move and fight a small encounter. Keep this in a separate test mode so the existing solo campaign remains unchanged. After that, decide from hardware measurements whether split-screen or shared-camera co-op is the viable PS2 mode.
+
+
+## Dynamic co-op camera policy
+The code-level camera policy lives in `src/coop_camera.c`. AUTO splits at 18 world units and merges at 13 to avoid rapid layout flicker. SHARED and SPLIT force their respective layouts. This policy is a tested decision module only; it is not wired to the renderer until the second player/controller and dual viewport pipeline exist.
