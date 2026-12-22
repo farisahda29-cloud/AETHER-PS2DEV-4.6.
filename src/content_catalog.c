@@ -216,9 +216,61 @@ static const char *const s_reward[32] = {
  "Apex Suit Pattern",
  "Campaign Epilogue Token"
 };
-static const u16 s_counts[AETHER_CONTENT_CATEGORY_COUNT] = {24u,40u,50u,30u,24u,32u};
+
+static const char *const s_world_event[48] = {
+ "Blackout Cascade",
+ "Quarantine Siren",
+ "Aegis Checkpoint Sweep",
+ "Strain Nest Emergence",
+ "Emergency Broadcast",
+ "Collapsed Skybridge",
+ "Power Grid Surge",
+ "Harbor Evacuation",
+ "Rooftop Supply Drop",
+ "Underground Tremor",
+ "Biohazard Rainfall",
+ "Signal Interference",
+ "Convoy Under Attack",
+ "Refugee Column",
+ "Hunter Pack Migration",
+ "Laboratory Lockdown",
+ "Contaminated Water Alert",
+ "Metro Tunnel Flood",
+ "Bridge Security Breach",
+ "Helicopter Searchlight",
+ "Street Market Panic",
+ "Hospital Generator Failure",
+ "Chemical Fog Front",
+ "Fallen Billboard",
+ "Armored Patrol Route",
+ "Strain Swarm Crossing",
+ "Safehouse Distress Call",
+ "Communications Blackout",
+ "Damaged Transit Line",
+ "Apex Predator Sighting",
+ "Emergency Medical Run",
+ "Firebreak Perimeter",
+ "Abandoned Vehicle Cache",
+ "Unstable Rooftop",
+ "Civic Shelter Opening",
+ "Military Drone Sweep",
+ "Power Station Sabotage",
+ "Bio-Mass Bloom",
+ "Nighttime Curfew",
+ "Research Data Recovery",
+ "Flooded Underpass",
+ "Crane Collapse Warning",
+ "Civilian Signal Flare",
+ "Supply Depot Raid",
+ "Containment Wall Breach",
+ "Storm Drain Emergence",
+ "Evacuation Bus Escort",
+ "Final Relay Activation"
+};
+
+static const u16 s_counts[AETHER_CONTENT_CATEGORY_COUNT] = {24u,40u,50u,30u,24u,32u,48u};
 static const char *const *const s_catalog[AETHER_CONTENT_CATEGORY_COUNT] = {
- s_character,s_costume,s_activity,s_enemy,s_skill,s_reward
+ s_character,s_costume,s_activity,s_enemy,s_skill,s_reward,s_world_event
 };
 u16 aether_content_count(AetherContentCategory category)
 {
