@@ -61,6 +61,19 @@ SCENARIOS = [
 ("interruption", "interruption at each exposed operation boundary leaves recoverable state"),
 ("regression", "existing behavior remains unchanged outside the declared feature delta"),
 ]
+SCENARIO_ACCEPTANCE = {
+    "nominal": ("At least 1 deterministic assertion passes; observed state equals the documented expected state.", {"assertions_min": 1, "unexpected_failures_max": 0}),
+    "minimum": ("The exact minimum supported input is tested and accepted; underflow count is 0.", {"minimum_boundary_cases_min": 1, "underflows_max": 0}),
+    "maximum": ("The exact maximum supported input is tested and accepted; overflow count is 0.", {"maximum_boundary_cases_min": 1, "overflows_max": 0}),
+    "zero": ("At least 1 zero/empty-input test passes and verifies the documented fallback with no invalid mutation.", {"zero_input_cases_min": 1, "invalid_mutations_max": 0}),
+    "invalid_enum": ("Every declared enum value plus at least 1 unknown value is tested; unknown values are rejected or mapped to the documented fallback.", {"declared_enum_values_covered_percent": 100, "unknown_values_tested_min": 1}),
+    "missing_input": ("Null, absent, and truncated-input cases are tested; rejected operations leave output/state byte-for-byte unchanged.", {"missing_input_cases_min": 3, "partial_mutations_max": 0}),
+    "corrupt_state": ("At least 3 corruption fixtures are detected; recovery stays within valid state bounds.", {"corruption_fixtures_min": 3, "out_of_bounds_recoveries_max": 0}),
+    "repeat_reset": ("100 init-update-reset cycles complete with no retained allocations, stale handles, or state drift.", {"cycles": 100, "leaked_allocations_max": 0, "state_drift_max": 0}),
+    "resource_pressure": ("At least 100 samples are collected; p95 frame/operation time and peak memory remain within the subsystem budgets.", {"samples_min": 100, "p95_budget_overruns_max": 0, "memory_budget_overruns_max": 0}),
+    "interruption": ("Fault injection is performed at every exposed operation boundary; each run recovers or returns the documented safe error without corruption.", {"operation_boundaries_injected_percent": 100, "corrupted_recoveries_max": 0}),
+    "regression": ("The complete relevant regression suite passes with zero new failures compared with the recorded baseline.", {"relevant_regression_tests_pass_percent": 100, "new_failures_max": 0}),
+}
 
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -93,13 +106,15 @@ def build():
                         for phase, phase_rule in PHASES:
                             for scenario, scenario_rule in SCENARIOS:
                                 item_id = f"AETX-{next_id:06d}"
+                                scenario_acceptance, acceptance_metric = SCENARIO_ACCEPTANCE[scenario]
                                 record = {
                                     "id": item_id, "workstream": domain, "focus_area": area,
                                     "engineering_layer": layer, "deliverable": deliverable,
                                     "phase": phase, "scenario": scenario,
                                     "title": f"{domain}: {target} — {phase} — {scenario}",
-                                    "acceptance": f"{phase_rule} Scenario requirement: {scenario_rule}. Evidence must identify commit, command, and result.",
-                                    "verification": f"Automated or documented check for {phase}/{scenario}; failure must be reproducible and linked.",
+                                    "acceptance": f"{phase_rule} Scenario requirement: {scenario_rule}. Measurable pass condition: {scenario_acceptance}",
+                                    "acceptance_metric": acceptance_metric,
+                                    "verification": f"Run the subsystem-specific {phase}/{scenario} check; attach commit, exact command, raw result, and reproducible failure details if it fails.",
                                     "status": "TODO", "evidence": None,
                                 }
                                 stream.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
