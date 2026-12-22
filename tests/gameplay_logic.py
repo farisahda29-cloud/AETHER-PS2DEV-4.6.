@@ -54,15 +54,17 @@ int main(void) {
     assert(shop.vehicles_owned == 1u && shop.selected_vehicle == 0);
     assert(shop.homes_owned == 1u && shop.current_home == 0);
     assert(aether_commerce_select_vehicle(&shop, 0));
-    assert(!aether_commerce_buy_vehicle(&shop, 8)); /* garage is full */
-    assert(aether_commerce_buy_home(&shop, 0)); /* starter home is owned */
     aether_commerce_update_rewards(&shop, 50);
     assert(shop.credits == 12800);
-    assert(aether_commerce_buy_home(&shop, 0));
+    assert(aether_commerce_buy_vehicle(&shop, 1));
+    assert(shop.selected_vehicle == 1);
+    assert(!aether_commerce_buy_vehicle(&shop, 8)); /* garage is full */
+    assert(aether_commerce_buy_home(&shop, 0)); /* starter home is owned */
     assert(shop.current_home == 0 && shop.garage_capacity == 2);
     aether_commerce_mission_reward(&shop, 40000);
     assert(aether_commerce_buy_home(&shop, 1));
     assert(shop.current_home == 1 && shop.garage_capacity == 4);
+    aether_commerce_mission_reward(&shop, 20000);
     assert(aether_commerce_buy_vehicle(&shop, 8));
     assert(shop.selected_vehicle == 8 && (shop.vehicles_owned & (1u << 8)));
     assert(aether_commerce_vehicle(8)->type == AETHER_VEHICLE_CAR);
