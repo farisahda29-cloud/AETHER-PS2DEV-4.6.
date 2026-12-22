@@ -32,15 +32,24 @@ int aether_economy_renovate(AetherEconomy *s,u32 *wallet,u8 id)
 }
 u32 aether_economy_collect_bank(AetherEconomy *s,u32 *wallet)
 {
- u32 amount;if(!s||!wallet)return 0u;
- amount=s->bank_balance;*wallet=safe_add(*wallet,amount);s->bank_balance=0u;return amount;
+ u32 room, amount;
+ if(!s||!wallet)return 0u;
+ room=0xFFFFFFFFu-*wallet;
+ amount=s->bank_balance<room?s->bank_balance:room;
+ *wallet+=amount;
+ s->bank_balance-=amount;
+ return amount;
 }
 void aether_economy_advance_day(AetherEconomy *s)
 {
  u8 i;u32 income=0u;if(!s)return;
- s->day++;
- for(i=0;i<AETHER_CITY_ASSET_COUNT;i++)if(s->level[i]>0u)
-  income=safe_add(income,s_assets[i].daily_income[s->level[i]-1u]);
+ if(s->day<0xFFFFFFFFu)s->day++;
+ for(i=0;i<AETHER_CITY_ASSET_COUNT;i++) {
+  /* A corrupted level must never index beyond the authored income table. */
+  if(s->level[i]>AETHER_CITY_MAX_LEVEL)s->level[i]=0u;
+  if(s->level[i]>0u)
+   income=safe_add(income,s_assets[i].daily_income[s->level[i]-1u]);
+ }
  s->daily_income=income;s->bank_balance=safe_add(s->bank_balance,income);
 }
 u32 aether_economy_property_rent(u8 homes){return (u32)homes*90u;}

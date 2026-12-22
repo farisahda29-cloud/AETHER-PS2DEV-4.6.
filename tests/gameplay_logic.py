@@ -412,6 +412,21 @@ int main(void) {
     assert(economy.bank_balance == 840u);
     assert(aether_economy_collect_bank(&economy, &economy_wallet) == 840u);
     assert(economy_wallet == 53340u && economy.bank_balance == 0u);
+    {
+        AetherEconomy edge_economy;
+        u32 edge_wallet = 0xFFFFFFFAu;
+        aether_economy_init(&edge_economy);
+        edge_economy.bank_balance = 100u;
+        assert(aether_economy_collect_bank(&edge_economy, &edge_wallet) == 5u);
+        assert(edge_wallet == 0xFFFFFFFFu && edge_economy.bank_balance == 95u);
+        assert(aether_economy_collect_bank(&edge_economy, &edge_wallet) == 0u);
+        assert(edge_economy.bank_balance == 95u);
+        edge_economy.level[0] = 255u;
+        edge_economy.day = 0xFFFFFFFFu;
+        aether_economy_advance_day(&edge_economy);
+        assert(edge_economy.level[0] == 0u && edge_economy.daily_income == 0u);
+        assert(edge_economy.day == 0xFFFFFFFFu);
+    }
     assert(aether_economy_property_rent(2u) == 180u);
     assert(!aether_economy_renovate(&economy, &economy_wallet, 99u));
     aether_commerce_init(&shop);
