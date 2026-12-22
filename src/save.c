@@ -150,7 +150,8 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
 int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
 {
     AetherSaveData d;
-    if (!image || !out) return 0;
+    /* Reject truncated headers before reading magic/version bytes. */
+    if (!image || !out || image_size < SAVE_HEADER_SIZE) return 0;
     if (image[0] != SAVE_MAGIC_0 || image[1] != SAVE_MAGIC_1 ||
         image[2] != SAVE_MAGIC_2 || image[3] != SAVE_MAGIC_3) return 0;
 
