@@ -66,12 +66,17 @@ int main(void) {
     {
         AetherWeather a,b;
         aether_weather_init(&a,1234u,AETHER_CLIMATE_ALPINE);
+        aether_weather_init(&b,4321u,(AetherClimate)-1);
+        assert(b.climate==AETHER_CLIMATE_TEMPERATE&&b.temperature_c==18.0f);
+        aether_weather_set_climate(&b,(AetherClimate)-1);
+        assert(b.climate==AETHER_CLIMATE_TEMPERATE);
         aether_weather_init(&b,1234u,AETHER_CLIMATE_ALPINE);
         aether_weather_force(&a,AETHER_WEATHER_SNOW);aether_weather_force(&b,AETHER_WEATHER_SNOW);
         assert(a.type==AETHER_WEATHER_SNOW&&aether_weather_is_precipitating(&a));
         aether_weather_update(&a,10.0f);aether_weather_update(&b,0.25f);
         assert(a.snow_cover>0.0f&&a.snow_cover<=1.0f&&a.snow_cover==b.snow_cover);
         aether_weather_set_climate(&a,AETHER_CLIMATE_TROPICAL);assert(a.type==AETHER_WEATHER_RAIN);
+        aether_weather_set_climate(&a,(AetherClimate)-1);assert(a.climate==AETHER_CLIMATE_TROPICAL);
         aether_weather_force(&a,AETHER_WEATHER_SNOW);assert(a.type!=AETHER_WEATHER_SNOW);
         aether_weather_force(&a,AETHER_WEATHER_CLEAR);assert(!aether_weather_is_precipitating(&a));
         aether_weather_update(&a,-1.0f);aether_weather_update(&a,11.0f);
