@@ -121,6 +121,22 @@ int main(void) {
         aether_weather_force(&a,AETHER_WEATHER_CLEAR);assert(!aether_weather_is_precipitating(&a));
         aether_weather_update(&a,-1.0f);aether_weather_update(&a,11.0f);
         assert(a.snow_cover>=0.0f&&a.snow_cover<=1.0f);
+        /* NaN and infinity must be ignored without mutating deterministic state. */
+        {
+            volatile float zero = 0.0f;
+            float nan_step = zero / zero;
+            float infinite_step = 1.0f / zero;
+            AetherWeather before = a;
+            aether_weather_update(&a, nan_step);
+            aether_weather_update(&a, infinite_step);
+            assert(a.type == before.type && a.climate == before.climate);
+            assert(a.intensity == before.intensity && a.wind == before.wind);
+            assert(a.temperature_c == before.temperature_c);
+            assert(a.snow_cover == before.snow_cover);
+            assert(a.transition_seconds == before.transition_seconds);
+            assert(a.remaining_seconds == before.remaining_seconds);
+            assert(a.random_state == before.random_state);
+        }
     }
     /* Deterministic weather stress: long runs, climate changes and invalid inputs. */
     {
