@@ -615,6 +615,11 @@ int main(void) {
     aether_regions_init(&regions);
     aether_regions_update(&regions, 20);
     assert(regions.current_region == 2 && regions.region_changed);
+    aether_regions_update(&regions, 0xFFFFFFFFu);
+    assert(regions.current_region == AETHER_REGION_COUNT - 1u);
+    assert(aether_region_get(AETHER_REGION_COUNT) == 0);
+    aether_regions_init(0);
+    aether_regions_update(0, 0xFFFFFFFFu);
 
     aether_language_init(&language);
     assert(aether_language_mission_title(0, &language)[0] != '\0');
