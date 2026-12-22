@@ -82,7 +82,9 @@ u32 aether_save_checksum(const u8 *bytes, u32 length)
 
 int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
 {
+    u32 clear_index;
     if (!out || out_size < AETHER_SAVE_SIZE || !valid(d)) return 0;
+    for (clear_index=0u; clear_index<AETHER_SAVE_SIZE; ++clear_index) out[clear_index]=0u;
     out[0] = SAVE_MAGIC_0; out[1] = SAVE_MAGIC_1;
     out[2] = SAVE_MAGIC_2; out[3] = SAVE_MAGIC_3;
     put_u16(out + 4, (u16)AETHER_SAVE_VERSION);
@@ -173,6 +175,8 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         d.appearance.body_build = image[56];
         d.appearance.face_detail = image[57];
         d.avatar_active = 0u; d.avatar_costume = 0u; d.skill_unlocked_mask = 1u;
+        aether_economy_init(&d.economy);
+        aether_indonesia_init(&d.indonesia);
         aether_relationship_init(&d.relationships);
         for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i)
             (void)aether_relationship_register(&d.relationships, (u8)i, (u8)(21u + i));
