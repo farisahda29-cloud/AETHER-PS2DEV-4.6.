@@ -37,8 +37,21 @@ static float g_home_return_z;
 static u16 g_previous_interaction_buttons;
 #define AETHER_STARTER_CAR_X 2.0f
 #define AETHER_STARTER_CAR_Z 3.5f
-#define AETHER_HOME_DOOR_X (-12.0f)
-#define AETHER_HOME_DOOR_Z (-13.0f)
+static const float s_home_door_x[AETHER_HOME_COUNT] =
+    {-12.0f, -3.0f, 8.0f, 17.0f, 19.0f, -18.0f, 9.0f, -10.0f};
+static const float s_home_door_z[AETHER_HOME_COUNT] =
+    {-13.0f, -16.0f, -11.0f, -6.0f, 9.0f, 7.0f, 14.0f, 12.0f};
+
+static float current_home_x(void)
+{
+    return g_commerce.current_home < AETHER_HOME_COUNT ?
+        s_home_door_x[g_commerce.current_home] : 0.0f;
+}
+static float current_home_z(void)
+{
+    return g_commerce.current_home < AETHER_HOME_COUNT ?
+        s_home_door_z[g_commerce.current_home] : 0.0f;
+}
 static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
@@ -528,7 +541,7 @@ static int aether_near_vehicle(void)
 static int aether_near_home(void)
 {
     return distance_sq(g_world.player.position.x, g_world.player.position.z,
-                       AETHER_HOME_DOOR_X, AETHER_HOME_DOOR_Z) < 7.0f;
+                       current_home_x(), current_home_z()) < 7.0f;
 }
 
 /* R3 is contextual: enter/exit a vehicle or home; otherwise it remains glide. */
@@ -672,7 +685,8 @@ static qword_t *draw_home_interior(qword_t *q)
     q = fill_rect(q, 410, 78, 570, 190, 30, 42, 50);
     q = fill_rect(q, 250, 250, 390, 286, 80, 57, 48);
     q = fill_rect(q, 265, 225, 375, 252, 100, 72, 57);
-    q = draw_bitmap_text(q, 52, 54, "OWNED HOME INTERIOR", 28, 245, 235, 225);
+    q = draw_bitmap_text(q, 52, 54,
+        aether_commerce_home(g_commerce.current_home)->name, 32, 245, 235, 225);
     q = draw_bitmap_text(q, 52, 94, "WARDROBE", 16, 235, 200, 145);
     q = draw_bitmap_text(q, 425, 94, "GARAGE", 16, 235, 200, 145);
     q = draw_bitmap_text(q, 260, 306, "RECOVERY AND SAFEHOUSE", 28, 220, 225, 235);
@@ -689,6 +703,16 @@ static void render_scene(void)
     q = g_packet->data;
     q = draw_clear(q, 0, 0, 0, 640, 448, 8, 13, 21);
     draw_city_3d(&q);
+    /* Every owned property has a distinct mapped entrance in the city. */
+    if (g_commerce.current_home < AETHER_HOME_COUNT && !g_home_interior) {
+        AetherScreenPoint home = project_city_vertex(current_home_x(), 0.0f, current_home_z());
+        if (home.valid) {
+            emit_segment(&q, home.x - 8.0f, home.y, home.x, home.y - 10.0f, 2.0f, 0xFFFFC36A);
+            emit_segment(&q, home.x, home.y - 10.0f, home.x + 8.0f, home.y, 2.0f, 0xFFFFC36A);
+            emit_segment(&q, home.x - 8.0f, home.y, home.x + 8.0f, home.y, 2.0f, 0xFFFFC36A);
+            q = fill_rect(q, home.x - 5.0f, home.y, home.x + 5.0f, home.y + 8.0f, 190, 125, 65);
+        }
+    }
     /* Active campaign destination beacon: visible in the world, not just a menu bar. */
     if (!g_story.campaign_complete) {
         const AetherStoryMission *mission = aether_story_current(&g_story);
