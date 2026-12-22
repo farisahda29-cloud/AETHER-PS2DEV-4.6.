@@ -2,8 +2,8 @@
 
 static float clamp_world(float value)
 {
-    if (value < -22.0f) return -22.0f;
-    if (value > 22.0f) return 22.0f;
+    if (value < -AETHER_WORLD_LIMIT) return -AETHER_WORLD_LIMIT;
+    if (value > AETHER_WORLD_LIMIT) return AETHER_WORLD_LIMIT;
     return value;
 }
 

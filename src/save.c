@@ -52,8 +52,8 @@ static int valid(const AetherSaveData *d)
     if (d->player_x != d->player_x || d->player_y != d->player_y ||
         d->player_z != d->player_z || d->health != d->health ||
         d->biomass != d->biomass) return 0;
-    if (d->player_x < -22.0f || d->player_x > 22.0f) return 0;
-    if (d->player_z < -22.0f || d->player_z > 22.0f) return 0;
+    if (d->player_x < -AETHER_WORLD_LIMIT || d->player_x > AETHER_WORLD_LIMIT) return 0;
+    if (d->player_z < -AETHER_WORLD_LIMIT || d->player_z > AETHER_WORLD_LIMIT) return 0;
     if (d->player_y < 0.0f || d->player_y > 8.0f) return 0;
     if (d->health < 0.0f || d->health > 100.0f) return 0;
     if (d->biomass < 0.0f || d->biomass > 100.0f) return 0;

@@ -1,7 +1,8 @@
 #ifndef AETHER_WORLD_H
 #define AETHER_WORLD_H
 #include <tamtypes.h>
-#define AETHER_BUILDING_COUNT 8
+#define AETHER_BUILDING_COUNT 24
+#define AETHER_WORLD_LIMIT 42.0f
 #define AETHER_ENEMY_COUNT 5
 #define AETHER_BTN_LEFT  0x0080
 #define AETHER_BTN_DOWN  0x0040

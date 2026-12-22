@@ -132,6 +132,8 @@ int main(void) {
     assert(w.camera.position.x >= -22.0f && w.camera.position.x <= 22.0f);
 
     aether_world_init(&w);
+    assert(AETHER_BUILDING_COUNT == 24);
+    assert(w.buildings[AETHER_BUILDING_COUNT-1].center.x == 26.0f);
     assert(w.player.health == 100.0f && w.total_kills == 0 && w.wave == 1);
     assert(w.enemies[0].active && w.enemies[AETHER_ENEMY_COUNT-1].active);
     w.enemies[0].position.x = 1.0f;
@@ -143,6 +145,9 @@ int main(void) {
     aether_world_update(&w, 1.0f/60.0f, 0);
     aether_world_update(&w, 1.0f/60.0f, AETHER_BTN_CROSS);
     assert(w.total_kills >= 1);
+    w.player.position.x = AETHER_WORLD_LIMIT;
+    aether_world_update(&w, 1.0f/60.0f, AETHER_BTN_RIGHT);
+    assert(w.player.position.x <= AETHER_WORLD_LIMIT);
 
     aether_story_init(&story);
     assert(aether_story_current(&story)->required_kills == 3);

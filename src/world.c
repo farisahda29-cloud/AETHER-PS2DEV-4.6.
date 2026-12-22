@@ -7,7 +7,24 @@ static const AetherBuilding s_city[AETHER_BUILDING_COUNT] = {
     {{-18.0f,7.0f,0.0f},{5.0f,7.0f,6.0f},0x343B46},
     {{19.0f,9.0f,3.0f},{6.0f,9.0f,5.0f},0x303B45},
     {{-10.0f,5.0f,17.0f},{5.0f,5.0f,5.0f},0x3B454F},
-    {{9.0f,7.0f,19.0f},{6.0f,7.0f,4.0f},0x35404A}
+    {{9.0f,7.0f,19.0f},{6.0f,7.0f,4.0f},0x35404A},
+    {{-34.0f,7.0f,-34.0f},{5.0f,7.0f,5.0f},0x303944},
+    {{-20.0f,11.0f,-36.0f},{4.0f,11.0f,5.0f},0x39434D},
+    {{-5.0f,6.0f,-35.0f},{5.0f,6.0f,4.0f},0x343E49},
+    {{12.0f,9.0f,-35.0f},{6.0f,9.0f,5.0f},0x424A54},
+    {{31.0f,5.0f,-31.0f},{5.0f,5.0f,6.0f},0x343B46},
+    {{37.0f,8.0f,-14.0f},{4.0f,8.0f,5.0f},0x303B45},
+    {{-36.0f,9.0f,-12.0f},{5.0f,9.0f,4.0f},0x3B454F},
+    {{34.0f,6.0f,8.0f},{5.0f,6.0f,5.0f},0x35404A},
+    {{-35.0f,5.0f,12.0f},{4.0f,5.0f,6.0f},0x46515B},
+    {{-25.0f,8.0f,29.0f},{6.0f,8.0f,5.0f},0x39434D},
+    {{-9.0f,6.0f,36.0f},{5.0f,6.0f,4.0f},0x343E49},
+    {{9.0f,10.0f,35.0f},{5.0f,10.0f,5.0f},0x424A54},
+    {{25.0f,7.0f,29.0f},{6.0f,7.0f,5.0f},0x343B46},
+    {{37.0f,9.0f,32.0f},{4.0f,9.0f,5.0f},0x303B45},
+    {{-27.0f,4.0f,-3.0f},{3.0f,4.0f,3.0f},0x3B454F},
+    {{26.0f,12.0f,-2.0f},{4.0f,12.0f,4.0f},0x35404A}
+
 };
 void aether_world_init(AetherWorld *w)
 {
@@ -88,10 +105,10 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             if (ddx != 0.0f && ddz != 0.0f) { ddx *= 0.7071f; ddz *= 0.7071f; }
             w->player.position.x += ddx * 0.42f;
             w->player.position.z += ddz * 0.42f;
-            if (w->player.position.x < -22.0f) w->player.position.x = -22.0f;
-            if (w->player.position.x > 22.0f) w->player.position.x = 22.0f;
-            if (w->player.position.z < -22.0f) w->player.position.z = -22.0f;
-            if (w->player.position.z > 22.0f) w->player.position.z = 22.0f;
+            if (w->player.position.x < -AETHER_WORLD_LIMIT) w->player.position.x = -AETHER_WORLD_LIMIT;
+            if (w->player.position.x > AETHER_WORLD_LIMIT) w->player.position.x = AETHER_WORLD_LIMIT;
+            if (w->player.position.z < -AETHER_WORLD_LIMIT) w->player.position.z = -AETHER_WORLD_LIMIT;
+            if (w->player.position.z > AETHER_WORLD_LIMIT) w->player.position.z = AETHER_WORLD_LIMIT;
             w->player.biomass -= 3.0f;
             w->dash_timer = 0.22f;
             w->dash_cooldown = 0.75f;
@@ -169,19 +186,19 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     w->player.wall_running=0;
     w->player.climbing=0;
     if (w->player.sprinting && w->player.position.y < 8.0f) {
-        if ((w->player.position.x <= -21.5f && dx < -0.1f) ||
-            (w->player.position.x >=  21.5f && dx >  0.1f) ||
-            (w->player.position.z <= -21.5f && dz < -0.1f) ||
-            (w->player.position.z >=  21.5f && dz >  0.1f)) {
+        if ((w->player.position.x <= (-AETHER_WORLD_LIMIT + 0.5f) && dx < -0.1f) ||
+            (w->player.position.x >=  (AETHER_WORLD_LIMIT - 0.5f) && dx >  0.1f) ||
+            (w->player.position.z <= (-AETHER_WORLD_LIMIT + 0.5f) && dz < -0.1f) ||
+            (w->player.position.z >=  (AETHER_WORLD_LIMIT - 0.5f) && dz >  0.1f)) {
             w->player.wall_running=1;
             w->player.climbing=1;
             w->player.gliding=0;
             w->player.position.y += 5.2f * dt;
             if (w->player.position.y > 8.0f) w->player.position.y=8.0f;
-            if (w->player.position.x < -21.5f) w->player.position.x=-21.5f;
-            if (w->player.position.x >  21.5f) w->player.position.x=21.5f;
-            if (w->player.position.z < -21.5f) w->player.position.z=-21.5f;
-            if (w->player.position.z >  21.5f) w->player.position.z=21.5f;
+            if (w->player.position.x < (-AETHER_WORLD_LIMIT + 0.5f)) w->player.position.x=(-AETHER_WORLD_LIMIT + 0.5f);
+            if (w->player.position.x >  (AETHER_WORLD_LIMIT - 0.5f)) w->player.position.x=(AETHER_WORLD_LIMIT - 0.5f);
+            if (w->player.position.z < (-AETHER_WORLD_LIMIT + 0.5f)) w->player.position.z=(-AETHER_WORLD_LIMIT + 0.5f);
+            if (w->player.position.z >  (AETHER_WORLD_LIMIT - 0.5f)) w->player.position.z=(AETHER_WORLD_LIMIT - 0.5f);
         }
     }
     if (w->player.gliding && w->player.position.y > 0.0f) {
@@ -194,10 +211,10 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             w->player.gliding=0;
         }
     }
-    if(w->player.position.x < -22.0f) w->player.position.x=-22.0f;
-    if(w->player.position.x >  22.0f) w->player.position.x= 22.0f;
-    if(w->player.position.z < -22.0f) w->player.position.z=-22.0f;
-    if(w->player.position.z >  22.0f) w->player.position.z= 22.0f;
+    if(w->player.position.x < -AETHER_WORLD_LIMIT) w->player.position.x=-AETHER_WORLD_LIMIT;
+    if(w->player.position.x >  AETHER_WORLD_LIMIT) w->player.position.x= AETHER_WORLD_LIMIT;
+    if(w->player.position.z < -AETHER_WORLD_LIMIT) w->player.position.z=-AETHER_WORLD_LIMIT;
+    if(w->player.position.z >  AETHER_WORLD_LIMIT) w->player.position.z= AETHER_WORLD_LIMIT;
     if(dx!=0.0f || dz!=0.0f) w->player.yaw=dx;
     {
         int i;
@@ -224,7 +241,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             else { w->wave_delay-=dt; if(w->wave_delay<=0.0f){
                 static const float sx[AETHER_ENEMY_COUNT]={-5.0f,5.0f,-3.0f,3.0f,0.0f};
                 static const float sz[AETHER_ENEMY_COUNT]={-4.0f,-4.0f,4.0f,4.0f,-5.0f};
-                w->wave++; for(i=0;i<AETHER_ENEMY_COUNT;i++){w->enemies[i].position.x=sx[i];w->enemies[i].position.y=0.0f;w->enemies[i].position.z=sz[i];w->enemies[i].archetype=(u8)((i+w->wave-1)%3);w->enemies[i].health=((w->enemies[i].archetype==2)?180.0f:((w->enemies[i].archetype==1)?75.0f:100.0f))+(float)(w->wave-1)*12.0f;w->enemies[i].attack_cooldown=0.0f;w->enemies[i].active=1;}
+                w->wave++; for(i=0;i<AETHER_ENEMY_COUNT;i++){w->enemies[i].position.x=w->player.position.x+sx[i];w->enemies[i].position.y=0.0f;w->enemies[i].position.z=w->player.position.z+sz[i]; if(w->enemies[i].position.x < -AETHER_WORLD_LIMIT)w->enemies[i].position.x=-AETHER_WORLD_LIMIT; if(w->enemies[i].position.x > AETHER_WORLD_LIMIT)w->enemies[i].position.x=AETHER_WORLD_LIMIT; if(w->enemies[i].position.z < -AETHER_WORLD_LIMIT)w->enemies[i].position.z=-AETHER_WORLD_LIMIT; if(w->enemies[i].position.z > AETHER_WORLD_LIMIT)w->enemies[i].position.z=AETHER_WORLD_LIMIT;w->enemies[i].archetype=(u8)((i+w->wave-1)%3);w->enemies[i].health=((w->enemies[i].archetype==2)?180.0f:((w->enemies[i].archetype==1)?75.0f:100.0f))+(float)(w->wave-1)*12.0f;w->enemies[i].attack_cooldown=0.0f;w->enemies[i].active=1;}
             }}
         } else w->wave_delay=0.0f;
     }
