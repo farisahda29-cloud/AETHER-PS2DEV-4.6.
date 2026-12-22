@@ -30,6 +30,7 @@ void aether_world_init(AetherWorld *w)
     for(i=0;i<AETHER_ENEMY_COUNT;i++){ w->enemies[i].health=100.0f; w->enemies[i].attack_cooldown=0.0f; w->enemies[i].active=1; }
     w->tendril_timer=0.0f; w->absorb_timer=0.0f;
     w->dash_timer=0.0f; w->dash_cooldown=0.0f;
+    w->target_index=0; w->lock_on=0;
     w->frame=0;
     w->previous_buttons=0;
 }
@@ -41,6 +42,28 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     speed = w->player.sprinting ? 8.0f : 5.0f;
     if (w->dash_cooldown > 0.0f) w->dash_cooldown -= dt;
     if (w->dash_timer > 0.0f) w->dash_timer -= dt;
+    if (pressed & AETHER_BTN_R2) {
+        int i, best = -1;
+        float best_d2 = 100000.0f;
+        for (i=0;i<AETHER_ENEMY_COUNT;i++) if (w->enemies[i].active) {
+            float tx=w->enemies[i].position.x-w->player.position.x;
+            float tz=w->enemies[i].position.z-w->player.position.z;
+            float td2=tx*tx+tz*tz;
+            if (td2<best_d2) { best_d2=td2; best=i; }
+        }
+        if (w->lock_on) w->lock_on=0;
+        else if (best>=0) { w->target_index=(u8)best; w->lock_on=1; }
+    }
+    if (w->lock_on && (w->target_index>=AETHER_ENEMY_COUNT || !w->enemies[w->target_index].active)) {
+        int i, best=-1; float best_d2=100000.0f;
+        for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active) {
+            float tx=w->enemies[i].position.x-w->player.position.x;
+            float tz=w->enemies[i].position.z-w->player.position.z;
+            float td2=tx*tx+tz*tz;
+            if(td2<best_d2){best_d2=td2;best=i;}
+        }
+        if(best>=0)w->target_index=(u8)best; else w->lock_on=0;
+    }
     if (pressed & AETHER_BTN_L2) {
         if (w->dash_cooldown <= 0.0f && w->player.biomass >= 3.0f) {
             float ddx = w->player.velocity.x;
