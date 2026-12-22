@@ -309,9 +309,11 @@ int main(void) {
     assert(aether_indonesia_find("Jawa Timur")->id == 14u);
     assert(aether_indonesia_enter(&indonesia, 14u));
     assert(aether_indonesia_enter(&indonesia, 32u));
+    assert(aether_indonesia_enter(&indonesia, 37u));
     assert(aether_indonesia_is_discovered(&indonesia, 14u));
-    assert(aether_indonesia_discovered_count(&indonesia) == 2u);
-    assert(indonesia.zone_generation == 2u);
+    assert(aether_indonesia_is_discovered(&indonesia, 37u));
+    assert(aether_indonesia_discovered_count(&indonesia) == 3u);
+    assert(indonesia.zone_generation == 3u);
     assert(!aether_indonesia_enter(&indonesia, 38u));
 
     aether_regions_init(&regions);
