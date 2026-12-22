@@ -47,6 +47,7 @@ static int valid(const AetherSaveData *d)
     if (!aether_appearance_valid(&d->appearance)) return 0;
     if (d->relationships.public_reputation > 100u) return 0;
     if (d->equipped_clothing >= 16u) return 0;
+    if (d->avatar_active > 1u || d->avatar_costume >= 8u) return 0;
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
     if (d->garage_capacity == 0u) return 0;
@@ -102,7 +103,7 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     out[55] = d->appearance.skin_tone;
     out[56] = d->appearance.body_build;
     out[57] = d->appearance.face_detail;
-    out[58] = 0u; out[59] = 0u;
+    out[58] = d->avatar_active; out[59] = d->avatar_costume;
     {
         u32 i;
         for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i) {
@@ -154,6 +155,7 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         d.appearance.skin_tone = image[55];
         d.appearance.body_build = image[56];
         d.appearance.face_detail = image[57];
+    d.avatar_active = image[58]; d.avatar_costume = image[59];
         aether_relationship_init(&d.relationships);
         for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i)
             (void)aether_relationship_register(&d.relationships, (u8)i, (u8)(21u + i));

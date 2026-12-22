@@ -96,7 +96,7 @@ void aether_world_init(AetherWorld *w)
     w->tendril_timer=0.0f; w->absorb_timer=0.0f;
     w->dash_timer=0.0f; w->dash_cooldown=0.0f;
     w->swing_anchor.x=0.0f; w->swing_anchor.y=0.0f; w->swing_anchor.z=0.0f;
-    w->swing_length=0.0f; w->swinging=0;
+    w->swing_length=0.0f; w->swinging=0; w->neural_pulse_cooldown=0.0f;
     w->target_index=0; w->lock_on=0;
     w->frame=0;
     w->previous_buttons=0;
@@ -116,6 +116,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             w->player.position.y = 3.8f;
     }
     if (w->dash_cooldown > 0.0f) w->dash_cooldown -= dt;
+    if (w->neural_pulse_cooldown > 0.0f) w->neural_pulse_cooldown -= dt;
     if (w->dash_timer > 0.0f) w->dash_timer -= dt;
     if ((pressed & AETHER_BTN_R2) && !(buttons & AETHER_BTN_R1)) {
         int i, best = -1;
@@ -436,4 +437,34 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     }
     w->previous_buttons=buttons;
     w->frame++;
+}
+
+/* AETHER-exclusive neural pulse: a short-range crowd-control burst.
+ * It is deliberately deterministic and allocation-free for the PS2 EE. */
+int aether_world_neural_pulse(AetherWorld *w)
+{
+    int i, hit = 0;
+    if (!w || w->neural_pulse_cooldown > 0.0f ||
+        w->player.biomass < 25.0f) return 0;
+    w->player.biomass -= 25.0f;
+    w->neural_pulse_cooldown = 8.0f;
+    for (i = 0; i < AETHER_ENEMY_COUNT; ++i) {
+        AetherEnemy *e = &w->enemies[i];
+        float dx, dy, dz, d2;
+        if (!e->active) continue;
+        dx = e->position.x - w->player.position.x;
+        dy = e->position.y - w->player.position.y;
+        dz = e->position.z - w->player.position.z;
+        d2 = dx*dx + dy*dy + dz*dz;
+        if (d2 > 100.0f) continue;
+        e->health -= e->is_boss ? 140.0f : 220.0f;
+        hit++;
+        if (e->health <= 0.0f) {
+            e->health = 0.0f;
+            e->active = 0;
+            w->total_kills++;
+            w->combo_count++;
+        }
+    }
+    return hit;
 }

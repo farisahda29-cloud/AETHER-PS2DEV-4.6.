@@ -4,7 +4,7 @@
 #include "appearance.h"
 #include "relationship.h"
 
-#define AETHER_SAVE_VERSION 3u
+#define AETHER_SAVE_VERSION 4u
 #define AETHER_SAVE_SIZE 120u
 
 typedef struct {
@@ -25,6 +25,8 @@ typedef struct {
     float biomass;
     AetherAppearance appearance;
     AetherRelationshipSystem relationships;
+    u8 avatar_active;
+    u8 avatar_costume;
 } AetherSaveData;
 
 /* Fixed-size, versioned save image. No pointers or compiler-dependent structs

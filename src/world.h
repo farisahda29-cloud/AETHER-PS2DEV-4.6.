@@ -36,6 +36,7 @@ typedef struct {
     float wave_delay;
     AetherVec3 swing_anchor;
     float swing_length;
+    float neural_pulse_cooldown;
     u8 swinging;
     u32 combo_count;
     u32 total_kills;
@@ -47,4 +48,5 @@ typedef struct {
 } AetherWorld;
 void aether_world_init(AetherWorld *world);
 void aether_world_update(AetherWorld *world, float delta_time, u16 buttons);
+int aether_world_neural_pulse(AetherWorld *world);
 #endif

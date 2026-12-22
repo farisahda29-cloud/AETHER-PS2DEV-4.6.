@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 
 int main(void) {
     AetherWorld w;
+    AetherWorld pulse_world;
     AetherStory story;
     AetherCommerce shop;
     AetherSkillState skills;
@@ -113,6 +114,16 @@ int main(void) {
 
     aether_coop_session_init(&coop);
     aether_world_init(&w);
+    aether_world_init(&pulse_world);
+    pulse_world.enemies[0].position.x = 2.0f;
+    pulse_world.enemies[0].health = 100.0f;
+    assert(aether_world_neural_pulse(&pulse_world) == 1);
+    assert(pulse_world.enemies[0].active == 0 && pulse_world.total_kills == 1);
+    assert(pulse_world.player.biomass == 75.0f);
+    assert(aether_world_neural_pulse(&pulse_world) == 0);
+    pulse_world.neural_pulse_cooldown = 0.0f;
+    pulse_world.player.biomass = 20.0f;
+    assert(aether_world_neural_pulse(&pulse_world) == 0);
     w.enemies[0].position.x = 3.5f; w.enemies[0].position.z = 0.0f;
     w.enemies[0].health = 20.0f;
     w.enemies[1].position.x = 2.6f; w.enemies[1].position.z = 0.0f;
@@ -263,6 +274,7 @@ int main(void) {
     assert(aether_language_mission_briefing(49, &language)[0] != '\0');
 
     save_in.mission_index = 12; save_in.total_kills = 37; save_in.credits = 54321;
+    save_in.avatar_active = 1u; save_in.avatar_costume = 3u;
     save_in.clothing_owned = 0x0085u; save_in.vehicles_owned = 0x00010021u;
     save_in.homes_owned = 0x05u; save_in.equipped_clothing = 2;
     save_in.selected_vehicle = 16; save_in.current_home = 2;
@@ -288,6 +300,7 @@ int main(void) {
     assert(save_out.appearance.hair_style == 7u && save_out.appearance.skin_tone == 5u);
     assert(save_out.relationships.people[0].affinity == 48u);
     assert(save_out.relationships.public_reputation == 73u && save_out.relationships.dates_completed == 2u);
+    assert(save_out.avatar_active == 1u && save_out.avatar_costume == 3u);
     /* v2 saves were 64 bytes; migration keeps campaign and appearance data. */
     for (int li = 0; li < 60; ++li) legacy_image[li] = save_image[li];
     legacy_image[4] = 2u; legacy_image[5] = 0u;

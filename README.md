@@ -90,3 +90,10 @@ The compact content catalogue is compiled into the game and indexed by category.
 - 32 rewards, unlock tokens and collectible records.
 
 Total: 200 named entries. These are catalogue definitions and progression hooks, not a claim that every entry already has a unique 3D model, animation, mission script or voice recording. The API returns stable category/id/name records and rejects invalid indices. Reuse of low-poly meshes, palette swaps and modular mission logic keeps the content target realistic for PS2 memory and CPU budgets.
+
+
+## AETHER signature ability and save integration
+
+AETHER has an exclusive Neural Pulse ability: press **SELECT + L1** while AETHER is active. It consumes 25 biomass, has an 8-second cooldown, and damages nearby enemies in a 10-unit radius. Regular enemies take 220 damage; bosses take 140. Defeated enemies award normal kill progression. The ability is implemented without dynamic allocation.
+
+Avatar selection and the selected AETHER costume are now stored in the existing save image's reserved bytes. The save format is version 4 while retaining the 120-byte layout; v2 migration initializes the avatar to Xian/default AETHER palette. The neural pulse and save round-trip have host regression tests.

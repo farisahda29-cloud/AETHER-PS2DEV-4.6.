@@ -919,6 +919,8 @@ static void save_campaign_to_card(void)
     data.biomass = g_world.player.biomass;
     data.appearance = g_appearance;
     data.relationships = g_relationships;
+    data.avatar_active = g_avatar_active;
+    data.avatar_costume = g_avatar_costume;
     (void)aether_mc_save_write(&data);
 }
 
@@ -940,6 +942,8 @@ static void load_campaign_from_card(void)
     g_world.player.biomass = data.biomass;
     if (aether_appearance_valid(&data.appearance)) g_appearance = data.appearance;
     g_relationships = data.relationships;
+    g_avatar_active = data.avatar_active;
+    g_avatar_costume = data.avatar_costume;
     g_commerce.credits = data.credits;
     g_commerce.clothing_owned = data.clothing_owned;
     g_commerce.vehicles_owned = data.vehicles_owned;
@@ -1134,10 +1138,18 @@ int main(int argc, char *argv[])
         u16 buttons = aether_input_read();
         u16 player2_buttons = aether_input_read_port(1);
         if ((buttons & AETHER_BTN_SELECT) && !(previous_language_buttons & AETHER_BTN_SELECT)) {
-            if (buttons & AETHER_BTN_TRIANGLE) g_avatar_active = (u8)!g_avatar_active;
-            else if (buttons & AETHER_BTN_LEFT) g_avatar_costume = (u8)((g_avatar_costume + 7u) % AETHER_AVATAR_COSTUME_COUNT);
-            else if (buttons & AETHER_BTN_RIGHT) g_avatar_costume = (u8)((g_avatar_costume + 1u) % AETHER_AVATAR_COSTUME_COUNT);
-            else aether_language_toggle(&g_language);
+            if (buttons & AETHER_BTN_TRIANGLE) {
+                g_avatar_active = (u8)!g_avatar_active;
+                save_campaign_to_card();
+            } else if (buttons & AETHER_BTN_LEFT) {
+                g_avatar_costume = (u8)((g_avatar_costume + AETHER_AVATAR_COSTUME_COUNT - 1u) % AETHER_AVATAR_COSTUME_COUNT);
+                save_campaign_to_card();
+            } else if (buttons & AETHER_BTN_RIGHT) {
+                g_avatar_costume = (u8)((g_avatar_costume + 1u) % AETHER_AVATAR_COSTUME_COUNT);
+                save_campaign_to_card();
+            } else if (buttons & AETHER_BTN_L1) {
+                if (g_avatar_active) (void)aether_world_neural_pulse(&g_world);
+            } else aether_language_toggle(&g_language);
         }
         previous_language_buttons = buttons;
         update_shop_menu(buttons, &previous_menu_buttons);
@@ -1186,6 +1198,8 @@ int main(int argc, char *argv[])
                 u16 world_buttons = npc_consumed ? 0 :
                     (interaction_consumed ?
                     (u16)(buttons & (u16)(~AETHER_BTN_R3)) : buttons);
+                if (buttons & AETHER_BTN_SELECT)
+                    world_buttons = (u16)(world_buttons & (u16)~(AETHER_BTN_SELECT|AETHER_BTN_L1|AETHER_BTN_LEFT|AETHER_BTN_RIGHT|AETHER_BTN_TRIANGLE));
                 aether_world_update(&g_world, g_video_delta, world_buttons);
             }
         }
