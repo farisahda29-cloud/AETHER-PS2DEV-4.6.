@@ -722,8 +722,8 @@ int main(void) {
     aether_skills_init(0);
     aether_skills_update(0, 0xFFFFFFFFu);
     assert(!aether_skills_unlock(0, 0u));
-    assert(!aether_skills_unlock(&skills, 0u)); /* not initialized: still no points */
     aether_skills_init(&skills);
+    assert(!aether_skills_unlock(&skills, 1u)); /* locked and insufficient kills */
     aether_skills_update(&skills, 0xFFFFFFFFu);
     assert(skills.skill_points == 0xFFFFu);
     aether_skills_update(&skills, 30);
