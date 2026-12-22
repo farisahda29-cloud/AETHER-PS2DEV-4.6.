@@ -13,8 +13,10 @@
 #include "world.h"
 #include "input.h"
 #include "xian_model.h"
+#include "story.h"
 
 static AetherWorld g_world;
+static AetherStory g_story;
 static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
@@ -379,6 +381,10 @@ static void render_scene(void)
     q = fill_rect(q, 18, 58, 138, 63, 35, 39, 43);
     q = fill_rect(q, 20, 60, 20 + (int)((1.0f - (g_world.dash_cooldown / 0.75f)) * 116.0f), 61,
                   185, 75, 105);
+    /* Campaign objective progress: one bar per active story milestone. */
+    q = fill_rect(q, 250, 18, 390, 25, 28, 32, 39);
+    q = fill_rect(q, 252, 20, 252 + (int)(136.0f * aether_story_progress(&g_story)), 23,
+                  g_story.campaign_complete ? 205 : 170, 75, 95);
     /* Combat progression: combo chain and current enemy wave. */
     q = fill_rect(q, 500, 44, 622, 52, 35, 39, 43);
     q = fill_rect(q, 502, 46, 502 + (int)(g_world.combo_count * 29.0f), 50, 220, 105, 65);
@@ -417,6 +423,7 @@ int main(int argc, char *argv[])
     (void)argc;
     (void)argv;
     aether_world_init(&g_world);
+    aether_story_init(&g_story);
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
@@ -426,6 +433,7 @@ int main(int argc, char *argv[])
 
     for (;;) {
         aether_world_update(&g_world, 1.0f / 60.0f, aether_input_read());
+        aether_story_update(&g_story, g_world.total_kills);
         render_scene();
     }
     return 0;
