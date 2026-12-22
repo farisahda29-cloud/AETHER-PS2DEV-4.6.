@@ -1,63 +1,46 @@
 #include "economy.h"
-static const AetherBusinessDef s_business[AETHER_BUSINESS_COUNT] = {
- {"Veyra Courier Network", 9000u, 420u},
- {"Eden Street Cafe", 15000u, 760u},
- {"Ironhaven Auto Workshop", 26000u, 1350u},
- {"Meridian Bio-Tech Lab", 48000u, 2450u}
+static const AetherCityAssetDef s_assets[AETHER_CITY_ASSET_COUNT] = {
+ {"Blacksmith", {2500u,5000u,9000u}, {180u,420u,780u}},
+ {"Tailor", {2200u,4600u,8500u}, {160u,390u,720u}},
+ {"Doctor", {3000u,6200u,11000u}, {220u,520u,950u}},
+ {"Food Market", {1800u,3800u,7000u}, {140u,340u,630u}},
+ {"Garage", {4200u,8000u,14500u}, {300u,680u,1250u}},
+ {"Courier Office", {3500u,7200u,13000u}, {260u,610u,1120u}},
+ {"Bio-Tech Lab", {6500u,12500u,22000u}, {480u,1050u,1900u}},
+ {"Entertainment Hall", {5000u,9800u,17500u}, {380u,850u,1550u}}
 };
-static const AetherBondDef s_bonds[AETHER_BOND_COUNT] = {
- {"City Infrastructure Bond", 3000u, 8u, 3u},
- {"Meridian Energy Bond", 10000u, 12u, 5u},
- {"Veyra Development Bond", 25000u, 18u, 8u}
-};
-static u32 clamp_add(u32 a,u32 b){return (0xFFFFFFFFu-a<b)?0xFFFFFFFFu:a+b;}
+static u32 safe_add(u32 a,u32 b){return 0xFFFFFFFFu-a<b?0xFFFFFFFFu:a+b;}
 void aether_economy_init(AetherEconomy *s)
 {
- u8 i; if(!s)return;
- s->business_owned=0u;s->bond_active=0u;s->passive_credits=0u;s->day=0u;s->market_tick=0u;
- for(i=0;i<AETHER_BOND_COUNT;i++){s->bond_principal[i]=0u;s->bond_days_left[i]=0u;}
+ u8 i;if(!s)return;
+ for(i=0;i<AETHER_CITY_ASSET_COUNT;i++)s->level[i]=0u;
+ s->bank_balance=0u;s->daily_income=0u;s->day=0u;
 }
-const AetherBusinessDef *aether_economy_business(u8 id){return id<AETHER_BUSINESS_COUNT?&s_business[id]:0;}
-const AetherBondDef *aether_economy_bond(u8 id){return id<AETHER_BOND_COUNT?&s_bonds[id]:0;}
-int aether_economy_buy_business(AetherEconomy *s,u32 *wallet,u8 id)
+const AetherCityAssetDef *aether_economy_asset(u8 id){return id<AETHER_CITY_ASSET_COUNT?&s_assets[id]:0;}
+u32 aether_economy_upgrade_cost(u8 id,u8 level)
 {
- const AetherBusinessDef *d;
- if(!s||!wallet||id>=AETHER_BUSINESS_COUNT)return 0;
- if(s->business_owned&(1u<<id))return 1;
- d=&s_business[id];if(*wallet<d->price)return 0;
- *wallet-=d->price;s->business_owned|=1u<<id;return 1;
+ if(id>=AETHER_CITY_ASSET_COUNT||level>=AETHER_CITY_MAX_LEVEL)return 0u;
+ return s_assets[id].renovation_cost[level];
 }
-int aether_economy_buy_bond(AetherEconomy *s,u32 *wallet,u8 id)
+int aether_economy_renovate(AetherEconomy *s,u32 *wallet,u8 id)
 {
- const AetherBondDef *d;
- if(!s||!wallet||id>=AETHER_BOND_COUNT)return 0;
- if(s->bond_active&(1u<<id))return 0;
- d=&s_bonds[id];if(*wallet<d->minimum)return 0;
- *wallet-=d->minimum;s->bond_principal[id]=d->minimum;
- s->bond_days_left[id]=d->days;s->bond_active|=1u<<id;return 1;
+ u8 level;u32 cost;
+ if(!s||!wallet||id>=AETHER_CITY_ASSET_COUNT)return 0;
+ level=s->level[id];if(level>=AETHER_CITY_MAX_LEVEL)return 0;
+ cost=aether_economy_upgrade_cost(id,level);if(*wallet<cost)return 0;
+ *wallet-=cost;s->level[id]=(u8)(level+1u);return 1;
 }
-u32 aether_economy_property_rent(u8 homes)
+u32 aether_economy_collect_bank(AetherEconomy *s,u32 *wallet)
 {
- return (u32)homes*90u;
+ u32 amount;if(!s||!wallet)return 0u;
+ amount=s->bank_balance;*wallet=safe_add(*wallet,amount);s->bank_balance=0u;return amount;
 }
-u32 aether_economy_collect_income(AetherEconomy *s,u32 *wallet)
+void aether_economy_advance_day(AetherEconomy *s)
 {
- u8 i;u32 income=0u;
- if(!s||!wallet)return 0u;
- for(i=0;i<AETHER_BUSINESS_COUNT;i++)if(s->business_owned&(1u<<i))income=clamp_add(income,s_business[i].daily_income);
- s->passive_credits=income;*wallet=clamp_add(*wallet,income);return income;
+ u8 i;u32 income=0u;if(!s)return;
+ s->day++;
+ for(i=0;i<AETHER_CITY_ASSET_COUNT;i++)if(s->level[i]>0u)
+  income=safe_add(income,s_assets[i].daily_income[s->level[i]-1u]);
+ s->daily_income=income;s->bank_balance=safe_add(s->bank_balance,income);
 }
-void aether_economy_advance_day(AetherEconomy *s,u32 *wallet)
-{
- u8 i;if(!s||!wallet)return;s->day++;
- (void)aether_economy_collect_income(s,wallet);
- for(i=0;i<AETHER_BOND_COUNT;i++)if(s->bond_active&(1u<<i)){
-  if(s->bond_days_left[i]>0u)s->bond_days_left[i]--;
-  if(s->bond_days_left[i]==0u){
-   u32 principal=s->bond_principal[i];
-   u32 payout=principal+(principal*(u32)s_bonds[i].payout_percent)/100u;
-   *wallet=clamp_add(*wallet,payout);s->bond_principal[i]=0u;
-   s->bond_active&=~(1u<<i);
-  }
- }
-}
+u32 aether_economy_property_rent(u8 homes){return (u32)homes*90u;}
