@@ -39,3 +39,14 @@ Three original biomass hunter enemies pursue Xian in the test arena. Cross perfo
 - The perspective projection now uses a camera position that follows Xian's world position, keeping the city and enemies aligned to the player.
 
 These are source-level prototype systems. The automated ELF build verifies compilation and packaging, not gameplay balance, visual correctness, or operation on a physical PS2/PCSX2. The renderer remains a software-projected GS scene rather than a full production 3D engine.
+
+## Original campaign foundation
+
+The campaign spine now contains five original narrative milestones:
+1. **BLACK SIGNAL** — Trace an impossible transmission beneath a sealed district.
+2. **THE QUIET QUARTER** — Protect survivors and investigate living residue.
+3. **RED HORIZON** — Break a hunter cordon and recover a missing research archive.
+4. **HOLLOW CROWN** — Face an evolved strain and expose an evacuation lie.
+5. **A NAME IN THE ASH** — Reach the signal's origin and decide what Xian becomes.
+
+The current code is a milestone/progression scaffold driven by confirmed combat kills, with an objective progress indicator in the HUD. It is not yet a complete campaign: mission spaces, scripted encounters, dialogue presentation, cutscenes, boss sequences, and save/load progression remain future implementation work. The 20–30 hour campaign length is a design target, not a measured or playable duration at this stage.
