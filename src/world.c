@@ -24,6 +24,11 @@ void aether_world_init(AetherWorld *w)
     w->camera.position.x=0; w->camera.position.y=3; w->camera.position.z=7;
     w->camera.target=w->player.position; w->camera.fov=60;
     for(i=0;i<AETHER_BUILDING_COUNT;i++) w->buildings[i]=s_city[i];
+    w->enemies[0].position.x=-4.0f; w->enemies[0].position.y=0; w->enemies[0].position.z=-2.0f;
+    w->enemies[1].position.x=4.0f;  w->enemies[1].position.y=0; w->enemies[1].position.z=-3.0f;
+    w->enemies[2].position.x=0.0f;  w->enemies[2].position.y=0; w->enemies[2].position.z=4.0f;
+    for(i=0;i<AETHER_ENEMY_COUNT;i++){ w->enemies[i].health=100.0f; w->enemies[i].attack_cooldown=0.0f; w->enemies[i].active=1; }
+    w->tendril_timer=0.0f; w->absorb_timer=0.0f;
     w->frame=0;
     w->previous_buttons=0;
 }
@@ -41,12 +46,37 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             w->player.apex_mode = 0;
         }
     }
+    if (pressed & AETHER_BTN_TRIANGLE) {
+        int i; w->tendril_timer=0.32f;
+        if(w->player.biomass>=5.0f){ w->player.biomass-=5.0f;
+            for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
+                float ex=w->enemies[i].position.x-w->player.position.x;
+                float ez=w->enemies[i].position.z-w->player.position.z;
+                if(ex*ex+ez*ez<36.0f) w->enemies[i].health-=45.0f;
+                if(w->enemies[i].health<=0.0f) w->enemies[i].active=0;
+            }
+        }
+    }
+    if (pressed & AETHER_BTN_CIRCLE) {
+        int i; for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
+            float ex=w->enemies[i].position.x-w->player.position.x;
+            float ez=w->enemies[i].position.z-w->player.position.z;
+            if(ex*ex+ez*ez<2.25f && w->enemies[i].health<=60.0f){
+                w->enemies[i].active=0; w->player.health+=18.0f; w->player.biomass+=25.0f;
+                if(w->player.health>100.0f)w->player.health=100.0f;
+                if(w->player.biomass>100.0f)w->player.biomass=100.0f;
+                w->absorb_timer=0.55f; break;
+            }
+        }
+    }
     if (pressed & AETHER_BTN_CROSS) {
         w->player.attacking = 1;
         w->player.attack_timer = 0.18f;
         w->player.biomass -= 2.0f;
         if (w->player.biomass < 0.0f) w->player.biomass = 0.0f;
     }
+    if(w->tendril_timer>0.0f)w->tendril_timer-=dt;
+    if(w->absorb_timer>0.0f)w->absorb_timer-=dt;
     if (w->player.attack_timer > 0.0f) {
         w->player.attack_timer -= dt;
         if (w->player.attack_timer <= 0.0f) {
@@ -68,6 +98,17 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     if(w->player.position.z < -5.0f) w->player.position.z=-5.0f;
     if(w->player.position.z >  5.0f) w->player.position.z= 5.0f;
     if(dx!=0.0f || dz!=0.0f) w->player.yaw=dx;
+    {
+        int i;
+        for(i=0;i<AETHER_ENEMY_COUNT;i++) if(w->enemies[i].active){
+            float ex=w->player.position.x-w->enemies[i].position.x;
+            float ez=w->player.position.z-w->enemies[i].position.z;
+            float d2=ex*ex+ez*ez;
+            if(d2>0.25f && d2<100.0f){ float inv=1.0f/(d2+0.001f); w->enemies[i].position.x+=ex*inv*1.6f*dt; w->enemies[i].position.z+=ez*inv*1.6f*dt; }
+            if(d2<1.2f && w->enemies[i].attack_cooldown<=0.0f){ w->player.health-=4.0f; w->enemies[i].attack_cooldown=0.9f; if(w->player.health<0.0f)w->player.health=0.0f; }
+            if(w->enemies[i].attack_cooldown>0.0f)w->enemies[i].attack_cooldown-=dt;
+        }
+    }
     w->camera.target.x=w->player.position.x;
     w->camera.target.y=w->player.position.y+1.2f;
     w->camera.target.z=w->player.position.z;
