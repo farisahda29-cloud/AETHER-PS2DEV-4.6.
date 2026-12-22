@@ -32,6 +32,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "indonesia.h"
 #include "effects.h"
 #include "vehicle_damage.h"
+#include "weather.h"
 
 int main(void) {
     AetherWorld w;
@@ -62,6 +63,20 @@ int main(void) {
     u8 legacy_image[64];
     u8 version3_image[AETHER_SAVE_SIZE];
     u32 legacy_checksum;
+    {
+        AetherWeather a,b;
+        aether_weather_init(&a,1234u,AETHER_CLIMATE_ALPINE);
+        aether_weather_init(&b,1234u,AETHER_CLIMATE_ALPINE);
+        aether_weather_force(&a,AETHER_WEATHER_SNOW);aether_weather_force(&b,AETHER_WEATHER_SNOW);
+        assert(a.type==AETHER_WEATHER_SNOW&&aether_weather_is_precipitating(&a));
+        aether_weather_update(&a,10.0f);aether_weather_update(&b,0.25f);
+        assert(a.snow_cover>0.0f&&a.snow_cover<=1.0f&&a.snow_cover==b.snow_cover);
+        aether_weather_set_climate(&a,AETHER_CLIMATE_TROPICAL);assert(a.type==AETHER_WEATHER_RAIN);
+        aether_weather_force(&a,AETHER_WEATHER_SNOW);assert(a.type!=AETHER_WEATHER_SNOW);
+        aether_weather_force(&a,AETHER_WEATHER_CLEAR);assert(!aether_weather_is_precipitating(&a));
+        aether_weather_update(&a,-1.0f);aether_weather_update(&a,11.0f);
+        assert(a.snow_cover>=0.0f&&a.snow_cover<=1.0f);
+    }
     aether_vehicle_damage_init(&vehicle_damage);
     assert(vehicle_damage.health == 100.0f);
     assert(aether_vehicle_can_drive(&vehicle_damage));
@@ -675,7 +690,7 @@ int main(void) {
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c", "src/effects.c", "src/vehicle_damage.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c", "src/effects.c", "src/vehicle_damage.c", "src/weather.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
