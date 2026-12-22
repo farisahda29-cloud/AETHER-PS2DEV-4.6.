@@ -7,9 +7,20 @@ static const AetherClothingDef s_clothes[AETHER_CLOTHING_COUNT]={
  {"Sovereign Form","Outfit",9000},{"Formal Suit","Outfit",3500}
 };
 static const AetherVehicleDef s_vehicles[AETHER_VEHICLE_COUNT]={
- {"Veyra Compact",6500,1.0f,8},{"Ironclad Sedan",11000,1.12f,7},
- {"Rift Sport",18000,1.42f,9},{"Street Fang Motorcycle",9000,1.55f,8},
- {"Aegis Interceptor",26000,1.35f,6},{"Meridian Utility SUV",15000,1.08f,8}
+ {"Veyra Compact",6500,1.00f,8,AETHER_VEHICLE_CAR,4},
+ {"Ironclad Sedan",11000,1.12f,7,AETHER_VEHICLE_CAR,5},
+ {"Rift Sport Coupe",18000,1.42f,9,AETHER_VEHICLE_CAR,2},
+ {"Meridian Utility SUV",15000,1.08f,8,AETHER_VEHICLE_CAR,5},
+ {"Ironhaven Pickup",13500,0.96f,7,AETHER_VEHICLE_CAR,4},
+ {"Aegis Interceptor",26000,1.35f,6,AETHER_VEHICLE_CAR,4},
+ {"Veyra Hyper GT",42000,1.65f,8,AETHER_VEHICLE_CAR,2},
+ {"Eden Rally Wagon",22000,1.28f,8,AETHER_VEHICLE_CAR,4},
+ {"Street Fang 600",9000,1.55f,8,AETHER_VEHICLE_MOTORCYCLE,2},
+ {"Nightblade Sport",14500,1.82f,7,AETHER_VEHICLE_MOTORCYCLE,2},
+ {"Ironclad Cruiser",12500,1.18f,9,AETHER_VEHICLE_MOTORCYCLE,2},
+ {"Rift Dirt Runner",8500,1.38f,8,AETHER_VEHICLE_MOTORCYCLE,1},
+ {"Meridian Touring",19500,1.30f,9,AETHER_VEHICLE_MOTORCYCLE,2},
+ {"Aegis Pursuit Bike",23000,1.72f,7,AETHER_VEHICLE_MOTORCYCLE,2}
 };
 static const AetherHomeDef s_homes[AETHER_HOME_COUNT]={
  {"Eden Studio Apartment",12000,1,1},
@@ -55,7 +66,7 @@ int aether_commerce_buy_vehicle(AetherCommerce *s,u8 id)
  for(i=0;i<AETHER_VEHICLE_COUNT;i++)if(s->vehicles_owned&(1u<<i))owned++;
  if(owned>=s->garage_capacity)return 0;
  d=&s_vehicles[id]; if(s->credits<d->price)return 0;
- s->credits-=d->price; s->vehicles_owned=(u8)(s->vehicles_owned|(1u<<id));
+ s->credits-=d->price; s->vehicles_owned=(u16)(s->vehicles_owned|(1u<<id));
  s->selected_vehicle=id; return 1;
 }
 int aether_commerce_select_vehicle(AetherCommerce *s,u8 id)

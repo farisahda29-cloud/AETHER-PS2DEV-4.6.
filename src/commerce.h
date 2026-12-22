@@ -2,17 +2,18 @@
 #define AETHER_COMMERCE_H
 #include <tamtypes.h>
 #define AETHER_CLOTHING_COUNT 10
-#define AETHER_VEHICLE_COUNT 6
+#define AETHER_VEHICLE_COUNT 14
 #define AETHER_HOME_COUNT 5
 #define AETHER_NO_SELECTION 255
 typedef struct { const char *name; const char *slot; u32 price; } AetherClothingDef;
-typedef struct { const char *name; u32 price; float speed; u8 handling; } AetherVehicleDef;
+typedef enum { AETHER_VEHICLE_CAR=0, AETHER_VEHICLE_MOTORCYCLE=1 } AetherVehicleType;
+typedef struct { const char *name; u32 price; float speed; u8 handling; u8 type; u8 seats; } AetherVehicleDef;
 typedef struct { const char *name; u32 price; u8 garage_slots; u8 prestige; } AetherHomeDef;
 typedef struct {
     u32 credits;
     u32 last_rewarded_kill;
     u16 clothing_owned;
-    u8 vehicles_owned;
+    u16 vehicles_owned;
     u8 homes_owned;
     u8 equipped_clothing;
     u8 selected_vehicle;
