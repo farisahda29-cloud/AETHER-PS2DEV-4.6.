@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends curl ca-certificates tar make file
+          sudo apt-get install -y --no-install-recommends curl ca-certificates tar make file python3
           export PS2DEV="$HOME/ps2dev"
           mkdir -p "$PS2DEV"
           curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/latest/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
@@ -39,23 +39,36 @@ jobs:
             echo "$PS2DEV/ps2sdk/bin"
           } >> "$GITHUB_PATH"
 
+      - name: Run cross-model compatibility source guards
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/compatibility_smoke.py
+
       - name: Compile and verify AETHER ELF
         shell: bash
         run: |
           set -euo pipefail
           command -v mips64r5900el-ps2-elf-gcc
+          command -v mips64r5900el-ps2-elf-readelf
           test -f "$PS2SDK/ee/startup/linkfile"
           make clean
           make V=1
           test -s aether.elf
           file aether.elf
           mkdir -p build
+          mips64r5900el-ps2-elf-readelf -h aether.elf | tee build/elf-header.txt
+          grep -Eq 'Class:.*ELF32' build/elf-header.txt
+          grep -Eq 'Data:.*little endian' build/elf-header.txt
+          grep -Eq 'Machine:.*MIPS' build/elf-header.txt
           cp aether.elf build/aether.elf
 
       - name: Upload verified PS2 ELF
         uses: actions/upload-artifact@v4
         with:
           name: aether-ps2-elf
-          path: build/aether.elf
+          path: |
+            build/aether.elf
+            build/elf-header.txt
           if-no-files-found: error
           retention-days: 14
