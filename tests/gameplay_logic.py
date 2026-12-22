@@ -90,6 +90,46 @@ int main(void) {
         aether_weather_update(&a,-1.0f);aether_weather_update(&a,11.0f);
         assert(a.snow_cover>=0.0f&&a.snow_cover<=1.0f);
     }
+    /* Deterministic weather stress: long runs, climate changes and invalid inputs. */
+    {
+        AetherWeather wa, wb;
+        u32 wi;
+        aether_weather_init(&wa, 0xA37E4u, AETHER_CLIMATE_ALPINE);
+        aether_weather_init(&wb, 0xA37E4u, AETHER_CLIMATE_ALPINE);
+        for (wi = 0u; wi < 5000u; ++wi) {
+            float step = (wi % 7u == 0u) ? 0.25f : 0.016f;
+            aether_weather_update(&wa, step);
+            aether_weather_update(&wb, step);
+            assert(wa.type == wb.type && wa.random_state == wb.random_state);
+            assert(wa.snow_cover >= 0.0f && wa.snow_cover <= 1.0f);
+            assert(wa.intensity >= 0.0f && wa.intensity <= 1.0f);
+            assert(wa.wind >= 0.0f && wa.wind <= 1.0f);
+            assert(wa.temperature_c >= -20.0f && wa.temperature_c <= 40.0f);
+            assert(wa.remaining_seconds >= 0.0f);
+            assert(wa.transition_seconds >= 0.0f);
+        }
+        aether_weather_set_climate(&wa, AETHER_CLIMATE_TROPICAL);
+        assert(wa.climate == AETHER_CLIMATE_TROPICAL);
+        aether_weather_force(&wa, AETHER_WEATHER_SNOW);
+        assert(wa.type != AETHER_WEATHER_SNOW);
+        aether_weather_force(&wa, (AetherWeatherType)-1);
+        assert(wa.type != (AetherWeatherType)-1);
+        aether_weather_set_climate(&wa, (AetherClimate)-1);
+        assert(wa.climate == AETHER_CLIMATE_TROPICAL);
+        aether_weather_update(&wa, -1.0f);
+        aether_weather_update(&wa, 11.0f);
+        aether_weather_update(&wa, 0.0f / effect_zero);
+        assert(wa.snow_cover >= 0.0f && wa.snow_cover <= 1.0f);
+        assert(aether_weather_is_precipitating(0) == 0);
+        aether_weather_init(&wa, 7u, AETHER_CLIMATE_TROPICAL);
+        aether_weather_init(&wb, 7u, AETHER_CLIMATE_TROPICAL);
+        for (wi = 0u; wi < 5000u; ++wi) {
+            aether_weather_update(&wa, 0.02f);
+            aether_weather_update(&wb, 0.02f);
+            assert(wa.type == wb.type && wa.random_state == wb.random_state);
+            assert(wa.snow_cover == 0.0f);
+        }
+    }
     aether_vehicle_damage_init(&vehicle_damage);
     assert(vehicle_damage.health == 100.0f);
     assert(aether_vehicle_can_drive(&vehicle_damage));
