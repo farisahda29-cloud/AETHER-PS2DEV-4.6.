@@ -796,11 +796,6 @@ static void update_vehicle_driving(u16 buttons, float dt)
     float speed = vehicle ? vehicle->speed * 8.0f : 8.0f;
     float next_x, next_z;
     int impact = 0;
-    int exploded = aether_vehicle_damage_update(&g_vehicle_damage, dt);
-    if (exploded && !g_vehicle_explosion_emitted) {
-        aether_effects_burst(&g_effects, g_vehicle_x, 0.6f, g_vehicle_z);
-        g_vehicle_explosion_emitted = 1u;
-    }
     if (g_vehicle_damage.state == AETHER_VEHICLE_EXPLODED) {
         g_vehicle_mode = 0u;
         g_world.player.position.x = g_vehicle_x + 1.4f;
@@ -1311,7 +1306,14 @@ int main(int argc, char *argv[])
         }
         g_previous_salon_buttons = buttons;
         {
-            int npc_consumed = update_npc_interaction(buttons);
+            int vehicle_exploded = aether_vehicle_damage_update(
+                &g_vehicle_damage, g_video_delta);
+            int npc_consumed;
+            if (vehicle_exploded && !g_vehicle_explosion_emitted) {
+                aether_effects_burst(&g_effects, g_vehicle_x, 0.6f, g_vehicle_z);
+                g_vehicle_explosion_emitted = 1u;
+            }
+            npc_consumed = update_npc_interaction(buttons);
             int interaction_consumed = update_world_interaction(buttons);
             if (g_commerce.menu_open) {
                 aether_world_update(&g_world, g_video_delta, 0);
