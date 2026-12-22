@@ -86,6 +86,7 @@ static packet_t *g_packet;
 /* Universal safe video profile: follow the console's ROM region. */
 static int g_video_region;
 static float g_video_delta;
+static u32 g_weather_frame;
 
 static void save_campaign_to_card(void);
 
@@ -206,6 +207,55 @@ static void emit_segment(qword_t **q, float x0, float y0,
     bx = x0 - ox; by = y0 - oy;
     emit_triangle(q, ax, ay, bx, by, x1 + ox, y1 + oy, rgba);
     emit_triangle(q, bx, by, x1 - ox, y1 - oy, x1 + ox, y1 + oy, rgba);
+}
+
+
+/* Screen-space weather uses a fixed particle budget and no per-frame allocation. */
+static u32 weather_visual_hash(u32 value)
+{
+    value ^= value >> 16;
+    value *= 0x7feb352du;
+    value ^= value >> 15;
+    value *= 0x846ca68bu;
+    return value ^ (value >> 16);
+}
+
+static qword_t *draw_weather_overlay(qword_t *q)
+{
+    u32 i, count, seed;
+    float intensity = g_weather.intensity;
+    if (intensity < 0.0f) intensity = 0.0f;
+    if (intensity > 1.0f) intensity = 1.0f;
+    if (g_weather.type == AETHER_WEATHER_RAIN || g_weather.type == AETHER_WEATHER_STORM) {
+        count = 8u + (u32)(intensity * (g_weather.type == AETHER_WEATHER_STORM ? 22.0f : 16.0f));
+        if (count > 30u) count = 30u;
+        for (i = 0u; i < count; ++i) {
+            seed = weather_visual_hash(i * 977u + 0x51u);
+            {
+                u32 speed = g_weather.type == AETHER_WEATHER_STORM ? 9u : 6u;
+                float x = (float)((seed % 640u + g_weather_frame * 2u) % 640u);
+                float y = (float)(((seed >> 10) % 448u + g_weather_frame * speed) % 448u);
+                float length = g_weather.type == AETHER_WEATHER_STORM ? 11.0f : 7.0f;
+                q = fill_rect(q, x, y, x + 1.0f, y + length, 125, 175, 220);
+            }
+        }
+    } else if (g_weather.type == AETHER_WEATHER_SNOW) {
+        count = 8u + (u32)(intensity * 18.0f);
+        if (count > 26u) count = 26u;
+        for (i = 0u; i < count; ++i) {
+            seed = weather_visual_hash(i * 1597u + 0xA7u);
+            {
+                float x = (float)((seed % 640u + g_weather_frame) % 640u);
+                float y = (float)(((seed >> 9) % 448u + g_weather_frame * 2u) % 448u);
+                q = fill_rect(q, x, y, x + 2.0f, y + 2.0f, 225, 235, 245);
+            }
+        }
+    } else if (g_weather.type == AETHER_WEATHER_FOG) {
+        q = fill_rect(q, 0.0f, 120.0f, 640.0f, 185.0f, 115, 125, 135);
+        q = fill_rect(q, 0.0f, 265.0f, 640.0f, 315.0f, 105, 115, 125);
+    }
+    g_weather_frame++;
+    return q;
 }
 
 static void draw_xian(qword_t **q, const AetherWorld *world)
@@ -1090,7 +1140,6 @@ static void load_campaign_from_card(void)
     g_economy = data.economy;
     g_indonesia = data.indonesia;
     aether_vehicle_damage_init(&g_vehicle_damage);
-    aether_weather_init(&g_weather, 0xA37E4u, AETHER_CLIMATE_TEMPERATE);
     g_vehicle_damage.health = (float)data.vehicle_health;
     g_vehicle_damage.state = data.vehicle_state;
     if (g_vehicle_damage.state == AETHER_VEHICLE_DISABLED)
@@ -1122,6 +1171,7 @@ static void render_scene(void)
         else
             q = fill_rect(q, ep.x-half, ep.y-half, ep.x+half, ep.y+half, 190, 105, 75);
     }
+    q = draw_weather_overlay(q);
     if(g_world.swinging) {
         AetherScreenPoint p0=project_city_vertex(g_world.player.position.x,g_world.player.position.y+1.0f,g_world.player.position.z);
         AetherScreenPoint p1=project_city_vertex(g_world.player.position.x*0.67f+g_world.swing_anchor.x*0.33f,g_world.player.position.y*0.67f+g_world.swing_anchor.y*0.33f-0.7f,g_world.player.position.z*0.67f+g_world.swing_anchor.z*0.33f);
@@ -1278,6 +1328,7 @@ int main(int argc, char *argv[])
     aether_world_init(&g_world);
     aether_effects_init(&g_effects);
     aether_vehicle_damage_init(&g_vehicle_damage);
+    aether_weather_init(&g_weather, 0xA37E4u, AETHER_CLIMATE_TEMPERATE);
     g_vehicle_explosion_emitted = 0u;
     g_effect_kill_snapshot = 0u;
     aether_story_init(&g_story);
