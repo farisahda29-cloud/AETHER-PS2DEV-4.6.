@@ -3,12 +3,15 @@
 #include <sifrpc.h>
 #include <loadfile.h>
 #include <libmc.h>
-#include <fileio.h>
 #include "mc_save.h"
 
 #define MC_SAVE_FILE "/AETHER.SAV"
 #define MC_SAVE_TEMP "/AETHER.TMP"
 #define MC_SAVE_BACKUP "/AETHER.BAK"
+#define MC_MC_FIO_O_RDONLY 0x0001
+#define MC_FIO_O_WRONLY 0x0002
+#define MC_FIO_O_CREAT  0x0200
+#define MC_FIO_O_TRUNC  0x0400
 static int s_mc_ready;
 
 static int mc_wait(int *result)
@@ -60,7 +63,7 @@ static int write_slot(int port, const u8 *image)
 {
     int fd, result = -1;
     fd = mc_open(port, MC_SAVE_TEMP,
-                 FIO_O_WRONLY | FIO_O_CREAT | FIO_O_TRUNC);
+                 MC_FIO_O_WRONLY | MC_FIO_O_CREAT | MC_FIO_O_TRUNC);
     if (fd < 0) return 0;
     if (mcWrite(fd, image, AETHER_SAVE_SIZE) < 0 ||
         mc_wait(&result) != (int)AETHER_SAVE_SIZE) {
