@@ -40,6 +40,7 @@ void aether_world_init(AetherWorld *w)
 void aether_world_update(AetherWorld *w,float dt,u16 buttons)
 {
     float speed;
+    int i;
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
     w->player.sprinting = (buttons & AETHER_BTN_R1) ? 1 : 0;
     speed = w->player.sprinting ? 8.0f : 5.0f;
