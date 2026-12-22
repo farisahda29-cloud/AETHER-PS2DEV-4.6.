@@ -136,8 +136,12 @@ void aether_coop_session_update(AetherCoopSession *session,
     {
         float px = player1_x - session->player2.position.x;
         float pz = player1_z - session->player2.position.z;
-        float d2 = px * px + pz * pz;
-        session->separation = d2 > 0.0f ? __builtin_sqrtf(d2) : 0.0f;
+        float ax = px < 0.0f ? -px : px;
+        float az = pz < 0.0f ? -pz : pz;
+        float major = ax > az ? ax : az;
+        float minor = ax > az ? az : ax;
+        /* Fast distance estimate avoids a libm dependency on the EE. */
+        session->separation = major + minor * 0.41421356f;
     }
     /* Locked SHARED mode: camera never transitions to split screen. */
     aether_coop_camera_set_mode(&session->camera_policy,
