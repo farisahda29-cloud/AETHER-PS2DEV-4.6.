@@ -1,25 +1,20 @@
 #ifndef AETHER_ECONOMY_H
 #define AETHER_ECONOMY_H
 #include <tamtypes.h>
-#define AETHER_BUSINESS_COUNT 4
-#define AETHER_BOND_COUNT 3
-typedef struct { const char *name; u32 price; u32 daily_income; } AetherBusinessDef;
-typedef struct { const char *name; u32 minimum; u16 payout_percent; u8 days; } AetherBondDef;
+#define AETHER_CITY_ASSET_COUNT 8
+#define AETHER_CITY_MAX_LEVEL 3
+typedef struct { const char *name; u32 renovation_cost[AETHER_CITY_MAX_LEVEL]; u32 daily_income[AETHER_CITY_MAX_LEVEL]; } AetherCityAssetDef;
 typedef struct {
-    u32 business_owned;
-    u32 bond_active;
-    u32 bond_principal[AETHER_BOND_COUNT];
-    u32 bond_days_left[AETHER_BOND_COUNT];
-    u32 passive_credits;
-    u32 day;
-    u32 market_tick;
+ u8 level[AETHER_CITY_ASSET_COUNT];
+ u32 bank_balance;
+ u32 daily_income;
+ u32 day;
 } AetherEconomy;
 void aether_economy_init(AetherEconomy *state);
-const AetherBusinessDef *aether_economy_business(u8 id);
-const AetherBondDef *aether_economy_bond(u8 id);
-int aether_economy_buy_business(AetherEconomy *state, u32 *wallet, u8 id);
-int aether_economy_buy_bond(AetherEconomy *state, u32 *wallet, u8 id);
-void aether_economy_advance_day(AetherEconomy *state, u32 *wallet);
-u32 aether_economy_collect_income(AetherEconomy *state, u32 *wallet);
+const AetherCityAssetDef *aether_economy_asset(u8 id);
+u32 aether_economy_upgrade_cost(u8 id,u8 current_level);
+int aether_economy_renovate(AetherEconomy *state,u32 *wallet,u8 id);
+u32 aether_economy_collect_bank(AetherEconomy *state,u32 *wallet);
+void aether_economy_advance_day(AetherEconomy *state);
 u32 aether_economy_property_rent(u8 homes_owned);
 #endif
