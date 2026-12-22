@@ -140,7 +140,8 @@ int main(void) {
 """)
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
-        "src/skills.c", "src/regions.c", "src/language.c", "src/save.c"
+        "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
+        "src/coop_camera.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
