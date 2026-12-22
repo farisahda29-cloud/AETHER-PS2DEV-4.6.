@@ -22,6 +22,7 @@
 #include "mc_save.h"
 #include "coop_session.h"
 #include "appearance.h"
+#include "relationship.h"
 
 static AetherWorld g_world;
 static AetherStory g_story;
@@ -31,6 +32,7 @@ static AetherLanguage g_language;
 static AetherCommerce g_commerce;
 static AetherCoopSession g_coop;
 static AetherAppearance g_appearance;
+static AetherRelationshipSystem g_relationships;
 static u16 g_previous_salon_buttons;
 static u8 g_shop_category;
 static u8 g_shop_cursor;
@@ -798,6 +800,7 @@ static void save_campaign_to_card(void)
     data.health = g_world.player.health;
     data.biomass = g_world.player.biomass;
     data.appearance = g_appearance;
+    data.relationships = g_relationships;
     (void)aether_mc_save_write(&data);
 }
 
@@ -818,6 +821,7 @@ static void load_campaign_from_card(void)
     g_world.player.health = data.health;
     g_world.player.biomass = data.biomass;
     if (aether_appearance_valid(&data.appearance)) g_appearance = data.appearance;
+    g_relationships = data.relationships;
     g_commerce.credits = data.credits;
     g_commerce.clothing_owned = data.clothing_owned;
     g_commerce.vehicles_owned = data.vehicles_owned;
@@ -981,6 +985,8 @@ int main(int argc, char *argv[])
     aether_commerce_init(&g_commerce);
     aether_coop_session_init(&g_coop);
     aether_appearance_default(&g_appearance);
+    aether_relationship_init(&g_relationships);
+    { u8 npc; for (npc = 0; npc < AETHER_ROMANCE_NPC_COUNT; ++npc)\n        (void)aether_relationship_register(&g_relationships, npc, (u8)(21u + npc)); }
     init_graphics();
     if (!aether_input_init())
         printf("AETHER: controller unavailable; demo mode.\\n");
