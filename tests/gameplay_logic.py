@@ -29,7 +29,9 @@ int main(void) {
     AetherCommerce shop;
     AetherSkillState skills;
     AetherRegionState regions;
-    AetherLanguage language;\n    AetherSaveData save_in, save_out;\n    u8 save_image[AETHER_SAVE_SIZE];
+    AetherLanguage language;
+    AetherSaveData save_in, save_out;
+    u8 save_image[AETHER_SAVE_SIZE];
     aether_world_init(&w);
     assert(w.player.health == 100.0f && w.total_kills == 0 && w.wave == 1);
     assert(w.enemies[0].active && w.enemies[AETHER_ENEMY_COUNT-1].active);
