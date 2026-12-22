@@ -674,8 +674,30 @@ static qword_t *draw_coop_partner(qword_t *q)
     q = draw_bitmap_text(q, 500, 102, "P2 D PAD MOVE", 20, 205, 225, 235);
     q = draw_bitmap_text(q, 500, 112, "CROSS ATTACK", 20, 205, 225, 235);
     q = draw_bitmap_text(q, 500, 122, "TRIANGLE BIO", 20, 205, 225, 235);
-    if (g_coop.out_of_range)
+    if (g_coop.out_of_range) {
+        float dx = g_coop.player2.position.x - g_world.player.position.x;
+        float dz = g_coop.player2.position.z - g_world.player.position.z;
+        float ax = dx < 0.0f ? -dx : dx;
+        float az = dz < 0.0f ? -dz : dz;
+        float ex = 320.0f + dx * 5.0f;
+        float ey = 224.0f + dz * 3.0f;
+        if (ex < 24.0f) ex = 24.0f;
+        if (ex > 616.0f) ex = 616.0f;
+        if (ey < 72.0f) ey = 72.0f;
+        if (ey > 400.0f) ey = 400.0f;
+        if (ax >= az) {
+            float sign = dx >= 0.0f ? 1.0f : -1.0f;
+            emit_triangle(&q, ex + sign * 13.0f, ey,
+                          ex - sign * 8.0f, ey - 9.0f,
+                          ex - sign * 8.0f, ey + 9.0f, 0xFFFFBE55);
+        } else {
+            float sign = dz >= 0.0f ? 1.0f : -1.0f;
+            emit_triangle(&q, ex, ey + sign * 13.0f,
+                          ex - 9.0f, ey - sign * 8.0f,
+                          ex + 9.0f, ey - sign * 8.0f, 0xFFFFBE55);
+        }
         q = draw_bitmap_text(q, 490, 420, "P2 OUT OF RANGE", 20, 255, 190, 105);
+    }
     return q;
 }
 
