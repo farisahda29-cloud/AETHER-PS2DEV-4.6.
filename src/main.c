@@ -136,6 +136,57 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     /* Shoulder accents evoke Xian's biological red-black combat design. */
     emit_triangle(q, cx + 9, ground - 116, cx + 19, ground - 111,
                   cx + 12, ground - 104, red);
+    /* Apex Bio-Form: layered mantle, plated chest and asymmetric armor. */
+    emit_triangle(q, cx - 14, ground - 116, cx - 27, ground - 101,
+                  cx - 20, ground - 74, dark);
+    emit_triangle(q, cx - 20, ground - 74, cx - 27, ground - 101,
+                  cx - 31, ground - 59, coat);
+    emit_triangle(q, cx + 14, ground - 116, cx + 27, ground - 101,
+                  cx + 20, ground - 74, dark);
+    emit_triangle(q, cx + 20, ground - 74, cx + 27, ground - 101,
+                  cx + 31, ground - 59, coat);
+
+    /* Segmented chest plates and glowing sternum channel. */
+    emit_triangle(q, cx - 10, ground - 115, cx, ground - 109,
+                  cx - 7, ground - 91, 0xFF303A43);
+    emit_triangle(q, cx + 10, ground - 115, cx, ground - 109,
+                  cx + 7, ground - 91, 0xFF303A43);
+    emit_triangle(q, cx - 2, ground - 108, cx + 2, ground - 108,
+                  cx + 1, ground - 91, 0xFFB83D4A);
+    emit_triangle(q, cx - 2, ground - 108, cx + 1, ground - 91,
+                  cx - 1, ground - 91, 0xFF6D1728);
+
+    /* Armored forearm and retractable bio-blade; extends on Cross attack. */
+    emit_triangle(q, cx + 20, ground - 91, cx + 30, ground - 83,
+                  cx + 26 + attack * 18, ground - 68, 0xFF252D35);
+    emit_triangle(q, cx + 26 + attack * 18, ground - 68,
+                  cx + 30 + attack * 42, ground - 48,
+                  cx + 22 + attack * 37, ground - 65, red);
+    emit_triangle(q, cx + 22 + attack * 37, ground - 65,
+                  cx + 30 + attack * 42, ground - 48,
+                  cx + 27 + attack * 47, ground - 74, 0xFFCE4650);
+    emit_triangle(q, cx - 27, ground - 103, cx - 35, ground - 96,
+                  cx - 30, ground - 86, 0xFF8E2935);
+
+    /* Reinforced knee guards, shin ridges and angular boot shells. */
+    emit_triangle(q, cx - 12 + ls * 38, ground - 43,
+                  cx - 5 + ls * 24, ground - 51,
+                  cx - 1 + ls * 24, ground - 41, 0xFF414B55);
+    emit_triangle(q, cx + 12 + rs * 38, ground - 43,
+                  cx + 5 + rs * 24, ground - 51,
+                  cx + 1 + rs * 24, ground - 41, 0xFF414B55);
+    emit_triangle(q, cx - 15 + ls * 38, ground - 5,
+                  cx - 4 + ls * 38, ground - 5,
+                  cx - 9 + ls * 38, ground - 13, 0xFF161B22);
+    emit_triangle(q, cx + 9 + rs * 38, ground - 5,
+                  cx + 15 + rs * 38, ground - 5,
+                  cx + 4 + rs * 38, ground - 13, 0xFF161B22);
+
+    /* Small bio-energy vents on shoulder and mantle edges. */
+    emit_triangle(q, cx + 18, ground - 112, cx + 24, ground - 108,
+                  cx + 20, ground - 102, 0xFFD34C58);
+    emit_triangle(q, cx - 25, ground - 98, cx - 29, ground - 88,
+                  cx - 23, ground - 84, 0xFFB83D4A);
     *q = draw_prim_end(*q, 2, DRAW_RGBAQ_REGLIST);
 }
 
