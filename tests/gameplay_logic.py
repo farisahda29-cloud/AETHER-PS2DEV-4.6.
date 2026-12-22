@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "language.h"
 #include "save.h"
 #include "coop_camera.h"
+#include "coop_session.h"
 
 int main(void) {
     AetherWorld w;
@@ -33,6 +34,8 @@ int main(void) {
     AetherLanguage language;
     AetherSaveData save_in, save_out;
     AetherCoopCameraState camera;
+    AetherCoopSession coop;
+    AetherCamera coop_view;
     u8 save_image[AETHER_SAVE_SIZE];
     aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
     assert(aether_coop_camera_update(&camera, 0, 0, 10, 0) == AETHER_COOP_LAYOUT_SHARED);
@@ -43,6 +46,21 @@ int main(void) {
     assert(aether_coop_camera_update(&camera, 0, 0, 1, 1) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
     aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_SHARED);
     assert(aether_coop_camera_update(&camera, 0, 0, 100, 100) == AETHER_COOP_LAYOUT_SHARED);
+
+    aether_coop_session_init(&coop);
+    coop_view.position.x = coop_view.position.y = coop_view.position.z = 0.0f;
+    coop_view.target.x = coop_view.target.y = coop_view.target.z = 0.0f;
+    aether_coop_session_update(&coop, &coop_view, 0.0f, 0.0f,
+                               AETHER_BTN_RIGHT, 1.0f);
+    assert(coop.enabled && coop.player2.position.x > 2.5f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    assert(coop_view.position.z <= 23.0f);
+    aether_coop_session_update(&coop, &coop_view, -22.0f, -22.0f,
+                               0, 1.0f);
+    assert(coop.out_of_range);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    assert(coop_view.position.x >= -22.0f && coop_view.position.x <= 22.0f);
 
     aether_world_init(&w);
     assert(w.player.health == 100.0f && w.total_kills == 0 && w.wave == 1);
@@ -141,7 +159,7 @@ int main(void) {
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c"
+        "src/coop_camera.c", "src/coop_session.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",

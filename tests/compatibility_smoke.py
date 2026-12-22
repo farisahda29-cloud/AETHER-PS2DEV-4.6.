@@ -12,6 +12,7 @@ def read(path):
 video = read("src/video.c")
 main = read("src/main.c")
 pad = read("src/input.c")
+coop = read("src/coop_session.c")
 make = read("Makefile")
 sources = "".join(p.read_text(errors="ignore") for p in (root / "src").glob("*.[ch]"))
 
@@ -23,6 +24,9 @@ checks = {
     "main uses centralized video profile": "aether_video_initialize(" in main and "aether_video_fixed_step(" in main,
     "standard pad driver modules": 'rom0:SIO2MAN' in pad and 'rom0:PADMAN' in pad,
     "pad state is checked before reading": "padGetState(" in pad and "padRead(" in pad,
+    "both PS2 controller ports are opened": "AETHER_PAD_PORTS 2" in pad and "padPortOpen(port, 0" in pad,
+    "second player uses shared camera only": "AETHER_COOP_CAMERA_SHARED" in coop and "out_of_range" in coop,
+    "local co-op session is integrated": "aether_coop_session_update(" in main and "draw_coop_partner(" in main,
     "no hard-coded SCPH model gate": not re.search(r"SCPH[-_ ]?\d{4,5}", sources, re.I),
     "PS2SDK libraries linked": all(x in make for x in ("-lgraph", "-lpad", "-lkernel", "-ldma")),
     "video module is built": "src/video.o" in make and "src/video.c" in make,
