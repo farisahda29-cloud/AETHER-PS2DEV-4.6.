@@ -102,6 +102,7 @@ int main(void) {
     aether_relationship_init(&npc_relationships);
     aether_npc_register_all(&npc_relationships);
     aether_npc_world_init();
+    assert(aether_npc_nearest(-10.0f, -10.0f) == 0u);
     {
         const AetherNpcProfile *before = aether_npc_profile(0u);
         float start_x = before->x, start_z = before->z;
@@ -131,7 +132,6 @@ int main(void) {
         assert(aether_npc_profile(0u)->x == start_x &&
                aether_npc_profile(0u)->z == start_z);
     }
-    assert(aether_npc_nearest(-10.0f, -10.0f) == 0u);
     assert(aether_npc_nearest(0.0f, 0.0f) == AETHER_NPC_NONE);
     /* Invalid world coordinates must never select an arbitrary NPC. */
     {
