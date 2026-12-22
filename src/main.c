@@ -19,6 +19,9 @@ static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
 
+typedef struct { float x, y; int valid; } AetherScreenPoint;
+static AetherScreenPoint project_city_vertex(float x, float y, float z);
+
 static void set_color(color_t *c, u8 r, u8 g, u8 b)
 {
     c->r = r; c->g = g; c->b = b; c->a = 0x80; c->q = 1.0f;
@@ -220,7 +223,6 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
 
 /* Perspective-projected original city block. Geometry is transformed in software
  * and submitted as GS triangles, keeping the renderer compatible with PS2. */
-typedef struct { float x, y; int valid; } AetherScreenPoint;
 
 static AetherScreenPoint project_city_vertex(float x, float y, float z)
 {
