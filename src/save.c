@@ -57,7 +57,7 @@ static int valid(const AetherSaveData *d)
     if (d->selected_vehicle != 255u && d->selected_vehicle >= 20u) return 0;
     if (d->current_home != 255u && d->current_home >= 8u) return 0;
     if (d->garage_capacity == 0u) return 0;
-    if (d->vehicle_health > 100u || d->vehicle_state > 3u) return 0;
+    if (d->vehicle_health > 100u || d->vehicle_state > 3u || d->campaign_complete > 1u) return 0;
     if ((d->vehicle_state >= 2u) != (d->vehicle_health == 0u)) return 0;
     if (d->player_x != d->player_x || d->player_y != d->player_y ||
         d->player_z != d->player_z || d->health != d->health ||
@@ -143,6 +143,8 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
     put_u32(out + 148u, d->indonesia.zone_generation);
     out[152] = d->vehicle_health;
     out[153] = d->vehicle_state;
+    out[154] = d->campaign_complete;
+    out[155] = 0u;
     put_u32(out + SAVE_CHECKSUM_OFFSET, aether_save_checksum(out, SAVE_CHECKSUM_OFFSET));
     return 1;
 }
@@ -242,9 +244,11 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         if (get_u16(image + 4) >= 6u) {
             d.vehicle_health = image[152];
             d.vehicle_state = image[153];
+            d.campaign_complete = image[154];
         } else {
             d.vehicle_health = 100u;
             d.vehicle_state = 0u;
+            d.campaign_complete = 0u;
         }
     } else {
         d.vehicle_health = 100u;
