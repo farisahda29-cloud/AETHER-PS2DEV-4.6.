@@ -107,6 +107,13 @@ int main(void) {
     assert(!aether_save_decode(save_image, sizeof(save_image)-1u, &save_out));
     save_in.mission_index = 50;
     assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_in.mission_index = 12;
+    save_in.player_x = 0.0f / 0.0f;
+    assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_in.player_x = -3.5f;
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_image[4] = 99u;
+    assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
 
     puts("PASS: world combat, campaign, expanded commerce, vehicle/home ownership, skills, regions, localization, save codec");
     return 0;
