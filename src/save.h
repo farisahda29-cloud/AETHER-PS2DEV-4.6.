@@ -3,9 +3,11 @@
 #include <tamtypes.h>
 #include "appearance.h"
 #include "relationship.h"
+#include "economy.h"
+#include "indonesia.h"
 
-#define AETHER_SAVE_VERSION 4u
-#define AETHER_SAVE_SIZE 120u
+#define AETHER_SAVE_VERSION 5u
+#define AETHER_SAVE_SIZE 160u
 
 typedef struct {
     u32 mission_index;
@@ -28,6 +30,8 @@ typedef struct {
     u8 avatar_active;
     u8 avatar_costume;
     u32 skill_unlocked_mask;
+    AetherEconomy economy;
+    AetherIndonesiaState indonesia;
 } AetherSaveData;
 
 /* Fixed-size, versioned save image. No pointers or compiler-dependent structs
