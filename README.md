@@ -1,26 +1,22 @@
 # AETHER Prototype 1
 
-An original PlayStation 2 open-world bio-action game project led by **Xian Nan Lian**.
+An original PlayStation 2 bio-action game project led by **Xian Nan Lian**.
 
-## Unified campaign direction
+## Campaign and world direction
 
-AETHER now targets one unified 30-mission saga: the first movement follows the outbreak, the signal mystery, hidden research, and survivor crisis; the second escalates into a personal manhunt, faction warfare, coordinated biological evolution, and a city-wide final conflict. The story, cast, factions, dialogue, environments, and assets are original.
+AETHER's current story blueprint contains **50 main mission milestones across five acts (10 per act)**. It combines high-speed urban traversal, biological combat and evolution, a citywide outbreak mystery, rival factions, and a final conflict beneath Veyra. The story, cast, factions, dialogue, environments, and assets are original.
 
-- **5 acts × 6 missions = 30 main missions**
-- Main campaign duration target: **35–45 hours**
-- Optional exploration and activities target: **15–25 additional hours**
-- Broad completion target: **50–70 hours**
-- These are design targets, not measured or currently playable durations.
+The intended game is a connected open-world experience with optional exploration and GTA-style ownership systems: outfits, vehicles, homes, and garages. Those systems currently have data/catalog and purchase-logic foundations only; they are not yet playable shops, drivable vehicles, or enterable homes.
 
-See [docs/CAMPAIGN_BLUEPRINT.md](docs/CAMPAIGN_BLUEPRINT.md) for the complete mission list, story premise, factions, traversal pillars, world structure, optional activities, and implementation boundaries.
+All campaign durations are planning estimates, not measured or currently playable completion times.
 
 ## Current playable-code status
 
-The repository contains a PS2 GS arena prototype with player movement, sprint, Bio-Dash, target lock, Apex toggle, basic attacks, enemy archetypes, escalating waves, combo tracking, and a five-step campaign milestone scaffold based on kill thresholds and world-space objectives.
+The repository currently builds a compact PS2 GS test scene. It includes basic player movement, sprint, Bio-Dash, target lock, Apex toggle, close-range and tendril attacks, absorption of weakened enemies, five active enemies, enemy archetypes, escalating waves, combo tracking, a procedural low-poly Xian placeholder, and 50 story milestone records.
 
-**Important:** the current executable is not yet a complete open-world game. The full 30 mission scripts, streamed city districts, sustained flight, wall-running, mission-specific encounters, NPC rescue, branching dialogue, cutscenes, complete boss AI, save/load, and finished upgrade progression remain development targets.
+The campaign logic is still a milestone scaffold: each step checks a kill threshold and a target coordinate inside the small test arena. It does not yet implement 50 bespoke missions, cutscenes, branching dialogue, rescue/escort scripting, or the full story locations. The skills and commerce modules expose data and logic APIs but do not yet have complete in-game menus or save persistence.
 
-## Controls currently represented in source
+## Current controller mapping
 
 - D-pad: move Xian in the test block.
 - R1: sprint.
@@ -30,11 +26,17 @@ The repository contains a PS2 GS arena prototype with player movement, sprint, B
 - Triangle: tendril shock attack.
 - Circle: absorb a weakened nearby enemy.
 - Cross: close bio-blade strike.
+- R3: toggle the current glide test state.
+- SELECT: switch the internal language state between Indonesian and English (visible localization menus/text are not yet rendered).
 
-## Rendering and validation limits
+## Video and rendering
 
-The current renderer is a software-projected PlayStation 2 GS scene, not a production 3D open-world engine. Xian's mesh is an early low-poly procedural model. Automated GitHub Actions builds install the PS2 toolchain, compile the EE sources, verify the MIPS ELF, and upload the artifact. Build success confirms compilation and packaging only; it does not prove gameplay balance, visual correctness, performance, or operation on PCSX2/physical PS2 hardware.
+The executable detects the PS2 ROM region and initializes the standard interlaced NTSC or PAL output path. This is not physical cable detection and does not guarantee every third-party converter or television. Progressive output is not forced.
 
-## Build
+The current renderer is a software-projected GS scene, not a production 3D open-world engine. The logical canvas is 640×448 with 16-bit color. Xian and enemy meshes are placeholders. The NTSC 60 FPS and PAL 50 FPS cadences are development targets; no sustained hardware frame-rate benchmark has been completed.
 
-Use the repository's GitHub Actions workflow **AETHER PS2 Auto Build** to compile and verify the ELF artifact.
+## Build and validation
+
+GitHub Actions installs the PS2 toolchain, compiles the EE sources, verifies the MIPS ELF, and uploads the aether-ps2-elf artifact. A successful CI build confirms compilation and packaging only. It does not prove visual correctness, gameplay completeness, performance, or operation on PCSX2 or physical PS2 hardware.
+
+See docs/PS2_SCPH77000_PERFORMANCE_PROFILE.md for the hardware test plan.

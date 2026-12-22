@@ -73,23 +73,29 @@ void aether_story_update(AetherStory *story, u32 total_kills, float player_x, fl
     story->target_reached = 0;
     if (story->campaign_complete) return;
     mission = &s_missions[story->mission_index];
+    if (story->mission_index >= AETHER_STORY_MISSION_COUNT) {
+        story->mission_index = AETHER_STORY_MISSION_COUNT - 1;
+        story->campaign_complete = 1;
+        return;
+    }
     if (total_kills < mission->required_kills) return;
     dx = player_x - mission->target_x;
     dz = player_z - mission->target_z;
-    if (dx * dx + dz * dz <= 1.8f) {
+    story->target_reached = (u8)((dx * dx + dz * dz) <= 1.8f);
+    if (story->target_reached) {
         story->mission_index++;
         story->mission_changed = 1;
         if (story->mission_index >= AETHER_STORY_MISSION_COUNT) {
             story->mission_index = AETHER_STORY_MISSION_COUNT - 1;
             story->campaign_complete = 1;
         }
-    } else {
-        story->target_reached = 1;
     }
 }
 
 const AetherStoryMission *aether_story_current(const AetherStory *story)
 {
+    if (story->mission_index >= AETHER_STORY_MISSION_COUNT)
+        return &s_missions[AETHER_STORY_MISSION_COUNT - 1];
     return &s_missions[story->mission_index];
 }
 
