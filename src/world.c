@@ -74,6 +74,7 @@ static void aether_resolve_building_sides(AetherWorld *w)
 void aether_world_init(AetherWorld *w)
 {
     int i;
+    if (!w) return;
     w->player.position.x=0; w->player.position.y=0; w->player.position.z=0;
     w->player.velocity.x=0; w->player.velocity.y=0; w->player.velocity.z=0;
     w->player.yaw=0;
@@ -112,6 +113,10 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
 {
     float speed;
     int i;
+    if (!w) return;
+    /* Reject invalid time and cap long stalls to prevent giant simulation steps. */
+    if (dt != dt || dt < 0.0f) dt = 0.0f;
+    if (dt > 0.25f) dt = 0.25f;
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
     /* Staged structural collapse; fixed 24-building update, no allocation. */
     for (i=0; i<AETHER_BUILDING_COUNT; ++i) {
