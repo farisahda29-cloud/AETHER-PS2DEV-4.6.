@@ -28,6 +28,17 @@ static AetherLanguage g_language;
 static AetherCommerce g_commerce;
 static u8 g_shop_category;
 static u8 g_shop_cursor;
+static u8 g_vehicle_mode;
+static u8 g_home_interior;
+static float g_vehicle_x = 2.0f;
+static float g_vehicle_z = 3.5f;
+static float g_home_return_x;
+static float g_home_return_z;
+static u16 g_previous_interaction_buttons;
+#define AETHER_STARTER_CAR_X 2.0f
+#define AETHER_STARTER_CAR_Z 3.5f
+#define AETHER_HOME_DOOR_X (-12.0f)
+#define AETHER_HOME_DOOR_Z (-13.0f)
 static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
@@ -501,6 +512,175 @@ static void update_shop_menu(u16 buttons, u16 *previous_buttons)
     *previous_buttons = buttons;
 }
 
+
+static float distance_sq(float ax, float az, float bx, float bz)
+{
+    float dx = ax - bx, dz = az - bz;
+    return dx * dx + dz * dz;
+}
+
+static int aether_near_vehicle(void)
+{
+    return distance_sq(g_world.player.position.x, g_world.player.position.z,
+                       g_vehicle_x, g_vehicle_z) < 5.0f;
+}
+
+static int aether_near_home(void)
+{
+    return distance_sq(g_world.player.position.x, g_world.player.position.z,
+                       AETHER_HOME_DOOR_X, AETHER_HOME_DOOR_Z) < 7.0f;
+}
+
+/* R3 is contextual: enter/exit a vehicle or home; otherwise it remains glide. */
+static int update_world_interaction(u16 buttons)
+{
+    u16 pressed = (u16)(buttons & (u16)(~g_previous_interaction_buttons));
+    int consumed_r3 = 0;
+    if (pressed & AETHER_BTN_R3) {
+        if (g_vehicle_mode) {
+            g_vehicle_mode = 0;
+            g_world.player.position.x = g_vehicle_x + 1.4f;
+            g_world.player.position.z = g_vehicle_z;
+            g_world.player.velocity.x = g_world.player.velocity.z = 0.0f;
+            consumed_r3 = 1;
+        } else if (g_home_interior) {
+            g_home_interior = 0;
+            g_world.player.position.x = g_home_return_x;
+            g_world.player.position.z = g_home_return_z;
+            g_world.player.position.y = 0.0f;
+            consumed_r3 = 1;
+        } else if (aether_near_vehicle() &&
+                   g_commerce.selected_vehicle != AETHER_NO_SELECTION) {
+            g_vehicle_mode = 1;
+            consumed_r3 = 1;
+        } else if (aether_near_home() &&
+                   g_commerce.current_home != AETHER_NO_SELECTION) {
+            g_home_return_x = g_world.player.position.x;
+            g_home_return_z = g_world.player.position.z;
+            g_home_interior = 1;
+            g_world.player.position.x = 0.0f;
+            g_world.player.position.y = 0.0f;
+            g_world.player.position.z = 0.0f;
+            g_world.player.velocity.x = g_world.player.velocity.z = 0.0f;
+            consumed_r3 = 1;
+        }
+    }
+    g_previous_interaction_buttons = buttons;
+    return consumed_r3;
+}
+
+static void update_vehicle_driving(u16 buttons, float dt)
+{
+    const AetherVehicleDef *vehicle =
+        aether_commerce_vehicle(g_commerce.selected_vehicle);
+    float dx = 0.0f, dz = 0.0f;
+    float speed = vehicle ? vehicle->speed * 8.0f : 8.0f;
+    if (buttons & AETHER_BTN_LEFT) dx -= 1.0f;
+    if (buttons & AETHER_BTN_RIGHT) dx += 1.0f;
+    if (buttons & AETHER_BTN_UP) dz -= 1.0f;
+    if (buttons & AETHER_BTN_DOWN) dz += 1.0f;
+    if (buttons & AETHER_BTN_R1) speed *= 1.35f;
+    if (dx != 0.0f && dz != 0.0f) { dx *= 0.7071f; dz *= 0.7071f; }
+    g_vehicle_x += dx * speed * dt;
+    g_vehicle_z += dz * speed * dt;
+    if (g_vehicle_x < -22.0f) g_vehicle_x = -22.0f;
+    if (g_vehicle_x >  22.0f) g_vehicle_x =  22.0f;
+    if (g_vehicle_z < -22.0f) g_vehicle_z = -22.0f;
+    if (g_vehicle_z >  22.0f) g_vehicle_z =  22.0f;
+    g_world.player.position.x = g_vehicle_x;
+    g_world.player.position.y = 0.0f;
+    g_world.player.position.z = g_vehicle_z;
+    g_world.player.velocity.x = dx * speed;
+    g_world.player.velocity.z = dz * speed;
+    if (dx != 0.0f || dz != 0.0f) g_world.player.yaw = dx;
+    g_world.camera.target.x = g_vehicle_x;
+    g_world.camera.target.y = 1.0f;
+    g_world.camera.target.z = g_vehicle_z;
+    g_world.camera.position.x = g_vehicle_x;
+    g_world.camera.position.y = 5.0f;
+    g_world.camera.position.z = g_vehicle_z + 11.0f;
+    g_world.previous_buttons = (u16)(buttons & (u16)(~AETHER_BTN_R3));
+    g_world.frame++;
+}
+
+static void update_home_interior(u16 buttons, float dt)
+{
+    float dx = 0.0f, dz = 0.0f;
+    if (buttons & AETHER_BTN_LEFT) dx -= 1.0f;
+    if (buttons & AETHER_BTN_RIGHT) dx += 1.0f;
+    if (buttons & AETHER_BTN_UP) dz -= 1.0f;
+    if (buttons & AETHER_BTN_DOWN) dz += 1.0f;
+    if (dx != 0.0f && dz != 0.0f) { dx *= 0.7071f; dz *= 0.7071f; }
+    g_world.player.position.x += dx * 3.5f * dt;
+    g_world.player.position.z += dz * 3.5f * dt;
+    if (g_world.player.position.x < -4.0f) g_world.player.position.x = -4.0f;
+    if (g_world.player.position.x >  4.0f) g_world.player.position.x =  4.0f;
+    if (g_world.player.position.z < -3.0f) g_world.player.position.z = -3.0f;
+    if (g_world.player.position.z >  3.0f) g_world.player.position.z =  3.0f;
+    g_world.camera.target.x = g_world.player.position.x;
+    g_world.camera.target.y = 1.0f;
+    g_world.camera.target.z = g_world.player.position.z;
+    g_world.camera.position.x = g_world.player.position.x;
+    g_world.camera.position.y = 4.0f;
+    g_world.camera.position.z = g_world.player.position.z + 9.0f;
+    g_world.previous_buttons = (u16)(buttons & (u16)(~AETHER_BTN_R3));
+    g_world.frame++;
+}
+
+static qword_t *draw_owned_vehicle(qword_t *q)
+{
+    const AetherVehicleDef *vehicle =
+        aether_commerce_vehicle(g_commerce.selected_vehicle);
+    float vx = g_vehicle_mode ? g_vehicle_x : AETHER_STARTER_CAR_X;
+    float vz = g_vehicle_mode ? g_vehicle_z : AETHER_STARTER_CAR_Z;
+    AetherScreenPoint p;
+    float scale;
+    if (!vehicle || g_home_interior) return q;
+    p = project_city_vertex(vx, 0.35f, vz);
+    if (!p.valid) return q;
+    scale = 11.0f / (g_world.camera.position.z - vz);
+    if (scale < 0.25f || scale > 2.2f) return q;
+    if (vehicle->type == AETHER_VEHICLE_MOTORCYCLE) {
+        q = fill_rect(q, p.x - 17.0f*scale, p.y + 7.0f*scale,
+                      p.x - 9.0f*scale, p.y + 15.0f*scale, 12, 15, 20);
+        q = fill_rect(q, p.x + 9.0f*scale, p.y + 7.0f*scale,
+                      p.x + 17.0f*scale, p.y + 15.0f*scale, 12, 15, 20);
+        q = fill_rect(q, p.x - 12.0f*scale, p.y + 2.0f*scale,
+                      p.x + 12.0f*scale, p.y + 8.0f*scale, 165, 42, 58);
+        q = fill_rect(q, p.x - 3.0f*scale, p.y - 5.0f*scale,
+                      p.x + 5.0f*scale, p.y + 4.0f*scale, 40, 48, 58);
+    } else {
+        q = fill_rect(q, p.x - 23.0f*scale, p.y + 4.0f*scale,
+                      p.x - 13.0f*scale, p.y + 14.0f*scale, 10, 13, 18);
+        q = fill_rect(q, p.x + 13.0f*scale, p.y + 4.0f*scale,
+                      p.x + 23.0f*scale, p.y + 14.0f*scale, 10, 13, 18);
+        q = fill_rect(q, p.x - 27.0f*scale, p.y - 1.0f*scale,
+                      p.x + 27.0f*scale, p.y + 9.0f*scale, 135, 35, 52);
+        q = fill_rect(q, p.x - 15.0f*scale, p.y - 9.0f*scale,
+                      p.x + 15.0f*scale, p.y - 1.0f*scale, 48, 68, 82);
+    }
+    return q;
+}
+
+static qword_t *draw_home_interior(qword_t *q)
+{
+    q = fill_rect(q, 0, 0, 640, 448, 18, 25, 35);
+    q = fill_rect(q, 28, 34, 612, 350, 48, 58, 67);
+    q = fill_rect(q, 28, 34, 612, 42, 155, 43, 58);
+    q = fill_rect(q, 28, 350, 612, 448, 31, 37, 43);
+    q = fill_rect(q, 52, 80, 230, 220, 31, 43, 54);
+    q = fill_rect(q, 410, 78, 570, 190, 30, 42, 50);
+    q = fill_rect(q, 250, 250, 390, 286, 80, 57, 48);
+    q = fill_rect(q, 265, 225, 375, 252, 100, 72, 57);
+    q = draw_bitmap_text(q, 52, 54, "OWNED HOME INTERIOR", 28, 245, 235, 225);
+    q = draw_bitmap_text(q, 52, 94, "WARDROBE", 16, 235, 200, 145);
+    q = draw_bitmap_text(q, 425, 94, "GARAGE", 16, 235, 200, 145);
+    q = draw_bitmap_text(q, 260, 306, "RECOVERY AND SAFEHOUSE", 28, 220, 225, 235);
+    q = draw_bitmap_text(q, 52, 372, "D PAD EXPLORE ROOM", 24, 220, 225, 235);
+    q = draw_bitmap_text(q, 52, 390, "R3 EXIT HOME", 18, 255, 185, 105);
+    return q;
+}
+
 static void render_scene(void)
 {
     qword_t *q;
@@ -522,8 +702,9 @@ static void render_scene(void)
         }
     }
 
-    /* Xian Nan Lian - procedural low-poly articulated character mesh. */
-    draw_xian(&q, &g_world);
+    /* Xian is on foot outside; owned vehicles render as driveable world props. */
+    if (!g_vehicle_mode && !g_home_interior) draw_xian(&q, &g_world);
+    q = draw_owned_vehicle(q);
 
     /* Original biomass hunters with health bars. */
     for (i=0;i<AETHER_ENEMY_COUNT;i++) if(g_world.enemies[i].active) {
@@ -612,6 +793,15 @@ static void render_scene(void)
     } else {
         q = draw_bitmap_text(q, 26, 82, "CAMPAIGN COMPLETE", 24, 255, 190, 105);
     }
+    if (g_home_interior) { q = draw_home_interior(q); draw_xian(&q, &g_world); }
+    if (g_vehicle_mode) {
+        q = fill_rect(q, 18, 408, 250, 432, 12, 17, 25);
+        q = draw_bitmap_text(q, 28, 414, "DRIVING R3 EXIT", 22, 255, 190, 105);
+    } else if (aether_near_vehicle() && !g_home_interior) {
+        q = draw_bitmap_text(q, 20, 414, "R3 ENTER VEHICLE", 24, 255, 190, 105);
+    } else if (aether_near_home() && !g_home_interior) {
+        q = draw_bitmap_text(q, 20, 414, "R3 ENTER HOME", 22, 255, 190, 105);
+    }
     if (g_commerce.menu_open) q = draw_shop_menu(q);
     q = draw_finish(q);
     dma_channel_send_normal(DMA_CHANNEL_GIF, g_packet->data,
@@ -646,8 +836,20 @@ int main(int argc, char *argv[])
             aether_language_toggle(&g_language);
         previous_language_buttons = buttons;
         update_shop_menu(buttons, &previous_menu_buttons);
-        aether_world_update(&g_world, g_video_delta,
-                            g_commerce.menu_open ? 0 : buttons);
+        {
+            int interaction_consumed = update_world_interaction(buttons);
+            if (g_commerce.menu_open) {
+                aether_world_update(&g_world, g_video_delta, 0);
+            } else if (g_vehicle_mode) {
+                update_vehicle_driving(buttons, g_video_delta);
+            } else if (g_home_interior) {
+                update_home_interior(buttons, g_video_delta);
+            } else {
+                u16 world_buttons = interaction_consumed ?
+                    (u16)(buttons & (u16)(~AETHER_BTN_R3)) : buttons;
+                aether_world_update(&g_world, g_video_delta, world_buttons);
+            }
+        }
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
         aether_skills_update(&g_skills, g_world.total_kills);
         aether_regions_update(&g_regions, g_story.mission_index);

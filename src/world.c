@@ -88,10 +88,10 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             if (ddx != 0.0f && ddz != 0.0f) { ddx *= 0.7071f; ddz *= 0.7071f; }
             w->player.position.x += ddx * 0.42f;
             w->player.position.z += ddz * 0.42f;
-            if (w->player.position.x < -7.0f) w->player.position.x = -7.0f;
-            if (w->player.position.x > 7.0f) w->player.position.x = 7.0f;
-            if (w->player.position.z < -5.0f) w->player.position.z = -5.0f;
-            if (w->player.position.z > 5.0f) w->player.position.z = 5.0f;
+            if (w->player.position.x < -22.0f) w->player.position.x = -7.0f;
+            if (w->player.position.x > 22.0f) w->player.position.x = 7.0f;
+            if (w->player.position.z < -22.0f) w->player.position.z = -5.0f;
+            if (w->player.position.z > 22.0f) w->player.position.z = 5.0f;
             w->player.biomass -= 3.0f;
             w->dash_timer = 0.22f;
             w->dash_cooldown = 0.75f;
@@ -169,19 +169,19 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     w->player.wall_running=0;
     w->player.climbing=0;
     if (w->player.sprinting && w->player.position.y < 8.0f) {
-        if ((w->player.position.x <= -6.8f && dx < -0.1f) ||
-            (w->player.position.x >=  6.8f && dx >  0.1f) ||
-            (w->player.position.z <= -4.8f && dz < -0.1f) ||
-            (w->player.position.z >=  4.8f && dz >  0.1f)) {
+        if ((w->player.position.x <= -21.5f && dx < -0.1f) ||
+            (w->player.position.x >=  21.5f && dx >  0.1f) ||
+            (w->player.position.z <= -21.5f && dz < -0.1f) ||
+            (w->player.position.z >=  21.5f && dz >  0.1f)) {
             w->player.wall_running=1;
             w->player.climbing=1;
             w->player.gliding=0;
             w->player.position.y += 5.2f * dt;
             if (w->player.position.y > 8.0f) w->player.position.y=8.0f;
-            if (w->player.position.x < -6.8f) w->player.position.x=-6.8f;
-            if (w->player.position.x >  6.8f) w->player.position.x=6.8f;
-            if (w->player.position.z < -4.8f) w->player.position.z=-4.8f;
-            if (w->player.position.z >  4.8f) w->player.position.z=4.8f;
+            if (w->player.position.x < -21.5f) w->player.position.x=-6.8f;
+            if (w->player.position.x >  21.5f) w->player.position.x=6.8f;
+            if (w->player.position.z < -21.5f) w->player.position.z=-4.8f;
+            if (w->player.position.z >  21.5f) w->player.position.z=4.8f;
         }
     }
     if (w->player.gliding && w->player.position.y > 0.0f) {
@@ -194,9 +194,9 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             w->player.gliding=0;
         }
     }
-    if(w->player.position.x < -7.0f) w->player.position.x=-7.0f;
+    if(w->player.position.x < -22.0f) w->player.position.x=-7.0f;
     if(w->player.position.x >  7.0f) w->player.position.x= 7.0f;
-    if(w->player.position.z < -5.0f) w->player.position.z=-5.0f;
+    if(w->player.position.z < -22.0f) w->player.position.z=-5.0f;
     if(w->player.position.z >  5.0f) w->player.position.z= 5.0f;
     if(dx!=0.0f || dz!=0.0f) w->player.yaw=dx;
     {

@@ -6,7 +6,7 @@ An original PlayStation 2 bio-action game project led by **Xian Nan Lian**. The 
 
 AETHER's current story blueprint contains **50 main mission milestones across five acts (10 per act)**. It combines high-speed urban traversal, biological combat and evolution, a citywide outbreak mystery, rival factions, and a final conflict beneath Veyra. The story, cast, factions, dialogue, environments, and assets are original.
 
-The intended game is a connected open-world experience with optional exploration and GTA-style ownership systems: outfits, vehicles, homes, and garages. A basic in-game market menu now exposes the clothing, vehicle, and home catalogs and purchase/equip/select actions. Vehicles are not yet drivable, homes are not enterable, and there is no persistent save system.
+The intended game is a connected open-world experience with optional exploration and GTA-style ownership systems: outfits, vehicles, homes, and garages. The market now includes 16 outfits, 10 car classes/models, 10 motorcycle models, and 8 property tiers. A starter compact car and studio apartment are owned at game start. R3 contextually enters/exits the starter vehicle and owned home; cars and motorcycles have separate handling/speed profiles, and a simple walkable interior is available. This is a first playable interaction pass, not final vehicle physics, finished vehicle meshes, detailed interiors, or persistent save data.
 
 All campaign durations are planning estimates, not measured or currently playable completion times.
 
@@ -18,7 +18,7 @@ The campaign logic is still a milestone scaffold: each step checks a kill thresh
 
 ## Current controller mapping
 
-- D-pad: move Xian in the test block; in the market, up/down selects an item and left/right changes category.
+- D-pad: move Xian through the expanded city test area; while driving, steer the vehicle; inside a home, explore the room. In the market, up/down selects an item and left/right changes category.
 - R1: sprint.
 - L2: Bio-Dash.
 - R2: lock/unlock the nearest active enemy.
@@ -26,7 +26,7 @@ The campaign logic is still a milestone scaffold: each step checks a kill thresh
 - Triangle: tendril shock attack.
 - Circle: absorb a weakened nearby enemy; in the market, close the menu.
 - Cross: close bio-blade strike; in the market, purchase/equip/select the highlighted item.
-- R3: toggle the current glide test state.
+- R3: enter/exit a nearby owned vehicle or owned home; otherwise toggle glide.
 - SELECT: switch the visible Indonesian / English mission title and briefing in the HUD.
 - L3: open/close the Aether City Market.
 

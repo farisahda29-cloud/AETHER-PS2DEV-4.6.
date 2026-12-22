@@ -4,7 +4,10 @@ static const AetherClothingDef s_clothes[AETHER_CLOTHING_COUNT]={
  {"Black Runner","Outfit",1800},{"Aegis Disguise","Outfit",2400},
  {"Meridian Coat","Outfit",3200},{"Crimson Apex","Outfit",5000},
  {"Night Hunter","Outfit",4200},{"Ironhaven Gear","Outfit",2800},
- {"Sovereign Form","Outfit",9000},{"Formal Suit","Outfit",3500}
+ {"Sovereign Form","Outfit",9000},{"Formal Suit","Outfit",3500},
+ {"Veyra Streetwear","Outfit",1600},{"Eden Minimalist","Outfit",2100},
+ {"Aegis Field Suit","Outfit",4600},{"Rift Nomad","Outfit",3900},
+ {"Obsidian Monarch","Outfit",7800},{"Ceremonial Black","Outfit",6200}
 };
 static const AetherVehicleDef s_vehicles[AETHER_VEHICLE_COUNT]={
  {"Veyra Compact",6500,1.00f,8,AETHER_VEHICLE_CAR,4},
@@ -15,26 +18,37 @@ static const AetherVehicleDef s_vehicles[AETHER_VEHICLE_COUNT]={
  {"Aegis Interceptor",26000,1.35f,6,AETHER_VEHICLE_CAR,4},
  {"Veyra Hyper GT",42000,1.65f,8,AETHER_VEHICLE_CAR,2},
  {"Eden Rally Wagon",22000,1.28f,8,AETHER_VEHICLE_CAR,4},
+ {"Sovereign Muscle V8",31000,1.48f,7,AETHER_VEHICLE_CAR,4},
+ {"Meridian Grand Tourer",36000,1.52f,9,AETHER_VEHICLE_CAR,2},
  {"Street Fang 600",9000,1.55f,8,AETHER_VEHICLE_MOTORCYCLE,2},
  {"Nightblade Sport",14500,1.82f,7,AETHER_VEHICLE_MOTORCYCLE,2},
  {"Ironclad Cruiser",12500,1.18f,9,AETHER_VEHICLE_MOTORCYCLE,2},
  {"Rift Dirt Runner",8500,1.38f,8,AETHER_VEHICLE_MOTORCYCLE,1},
  {"Meridian Touring",19500,1.30f,9,AETHER_VEHICLE_MOTORCYCLE,2},
- {"Aegis Pursuit Bike",23000,1.72f,7,AETHER_VEHICLE_MOTORCYCLE,2}
+ {"Aegis Pursuit Bike",23000,1.72f,7,AETHER_VEHICLE_MOTORCYCLE,2},
+ {"Veyra Superbike R",28500,1.95f,8,AETHER_VEHICLE_MOTORCYCLE,2},
+ {"Eden Naked 900",16500,1.62f,9,AETHER_VEHICLE_MOTORCYCLE,2},
+ {"Ironhaven Scrambler",17500,1.44f,8,AETHER_VEHICLE_MOTORCYCLE,2},
+ {"Rift Touring GT",24500,1.58f,9,AETHER_VEHICLE_MOTORCYCLE,2}
 };
 static const AetherHomeDef s_homes[AETHER_HOME_COUNT]={
  {"Eden Studio Apartment",12000,1,1},
  {"Veyra City Apartment",28000,2,2},
  {"Ironhaven Loft",42000,3,3},
  {"Central Penthouse",85000,4,5},
- {"Hillside Safehouse",60000,3,4}
+ {"Hillside Safehouse",60000,3,4},
+ {"Meridian Sky Residence",110000,5,5},
+ {"Veyra Garden Villa",145000,5,5},
+ {"Sovereign Estate",220000,8,5}
 };
 void aether_commerce_init(AetherCommerce *s)
 {
  s->credits=8000; s->last_rewarded_kill=0; s->clothing_owned=1u;
- s->vehicles_owned=0; s->homes_owned=0; s->equipped_clothing=0;
- s->selected_vehicle=AETHER_NO_SELECTION; s->current_home=AETHER_NO_SELECTION;
- s->garage_capacity=1; s->menu_open=0;
+ /* A starter compact and studio are included so driving and entering a home
+    can be tested immediately; premium purchases still use the AC economy. */
+ s->vehicles_owned=1u; s->homes_owned=1u; s->equipped_clothing=0;
+ s->selected_vehicle=0; s->current_home=0;
+ s->garage_capacity=2; s->menu_open=0;
 }
 void aether_commerce_update_rewards(AetherCommerce *s,u32 kills)
 {
@@ -66,7 +80,7 @@ int aether_commerce_buy_vehicle(AetherCommerce *s,u8 id)
  for(i=0;i<AETHER_VEHICLE_COUNT;i++)if(s->vehicles_owned&(1u<<i))owned++;
  if(owned>=s->garage_capacity)return 0;
  d=&s_vehicles[id]; if(s->credits<d->price)return 0;
- s->credits-=d->price; s->vehicles_owned=(u16)(s->vehicles_owned|(1u<<id));
+ s->credits-=d->price; s->vehicles_owned|=(1u<<id);
  s->selected_vehicle=id; return 1;
 }
 int aether_commerce_select_vehicle(AetherCommerce *s,u8 id)

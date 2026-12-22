@@ -29,6 +29,9 @@ checks = {
     "localized mission HUD is rendered": "draw_bitmap_text(q, 26, 82" in main and "aether_language_mission_title" in main,
     "market menu is wired to controller": "update_shop_menu(buttons" in main and "AETHER_BTN_L3" in main,
     "market menu renders catalog and wallet": "draw_shop_menu(q)" in main and "g_commerce.credits" in main,
+    "contextual vehicle and home entry exists": "update_world_interaction(buttons)" in main and "g_vehicle_mode" in main and "g_home_interior" in main,
+    "vehicle driving and home interior are rendered": "update_vehicle_driving(buttons" in main and "draw_home_interior(q)" in main,
+    "expanded vehicle and property catalog": "AETHER_VEHICLE_COUNT 20" in (root / "src/commerce.h").read_text() and "AETHER_HOME_COUNT 8" in (root / "src/commerce.h").read_text(),
 }
 for name, ok in checks.items():
     print(f"[{'PASS' if ok else 'FAIL'}] {name}")

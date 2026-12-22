@@ -1,23 +1,33 @@
 # AETHER — Open-World Lifestyle & Property Systems
 
-## Distinctive feature
-AETHER combines high-speed biological traversal and combat with an urban lifestyle economy. The protagonist can buy outfits, own and select vehicles, purchase homes, and expand personal garage capacity.
+## Clothing and wardrobe
+Sixteen outfit entries span casual, tactical, streetwear, formal, and evolution-inspired styles. The first pass tracks ownership and equips a selected outfit; visual character-mesh swaps remain a separate rendering task.
 
-## Clothing shops and wardrobe
-Ten initial outfit catalog entries: Street Casual (starter), Urban Tactical, Black Runner, Aegis Disguise, Meridian Coat, Crimson Apex, Night Hunter, Ironhaven Gear, Sovereign Form, and Formal Suit. Clothing is cosmetic in the first pass. A wardrobe/equip system selects owned outfits; clothing should not change combat stats unless a later balance pass explicitly defines it.
+## Cars, motorcycles, dealerships, and garage
+The catalog contains 10 cars (compact, sedan, sport coupe, SUV, pickup, interceptor, hyper GT, rally wagon, muscle car, grand tourer) and 10 motorcycles (street, sport, cruiser, dirt, touring, pursuit, superbike, naked, scrambler, touring GT). Each definition has a price, speed multiplier, handling rating, vehicle type, and seat count. A starter compact is included.
 
-## Vehicle dealerships and garage
-Six initial vehicles: Veyra Compact, Ironclad Sedan, Rift Sport, Street Fang Motorcycle, Aegis Interceptor, and Meridian Utility SUV. Vehicles have purchase prices, speed multipliers, and handling ratings. Players buy vehicles, select owned vehicles, and must have garage capacity. A starter parking slot is provided; purchased homes expand garage capacity.
+Owned vehicles occupy garage slots. The starter studio expands the initial garage; purchased homes add further capacity. R3 enters/exits the selected owned vehicle near its parked location. D-pad steers, R1 accelerates, and vehicle type changes the handling profile. This first driving pass uses bounded arcade movement; collision, traffic, damage, passenger animations, and detailed vehicle meshes remain future work.
 
 ## Homes and safehouses
-Five initial properties: Eden Studio Apartment, Veyra City Apartment, Ironhaven Loft, Central Penthouse, and Hillside Safehouse. Properties have prices, garage capacity, and prestige values. Owned homes can be selected as the current home. Planned home functions: wardrobe, garage, save point, mission planning, and recovery.
+Eight properties range from a starter studio to a Sovereign Estate. A starter studio is available immediately. Owned properties can be selected from the market. R3 enters/exits at the city safehouse entrance; the interior is a walkable room prototype with wardrobe, garage, and recovery points represented in the environment. Full room-specific interactions, storage, mission planning, save/load, and unique interior layouts remain future work.
+
+## Controls
+- L3: open/close Aether City Market.
+- D-pad left/right: change market category; up/down: choose item.
+- Cross: buy/equip/select highlighted item.
+- Circle: close market.
+- R3 near owned vehicle: enter/exit vehicle.
+- R3 near owned home: enter/exit home.
+- R3 elsewhere: toggle glide.
+- While driving: D-pad steers; R1 accelerates.
+- Inside a home: D-pad explores the room.
 
 ## Economy
-- Currency: **Aether Credits (AC)**, a fictional in-game currency.
+- Currency: Aether Credits (AC).
 - Starting wallet: 8,000 AC.
 - Combat reward: 120 AC per confirmed enemy defeat.
 - Mission completion bonuses can be granted by the mission system.
 - Prices are balance placeholders and will be tuned after playtesting.
 
-## PS2 implementation notes
-The code now contains item catalogs, wallet/reward accounting, ownership masks, purchase checks, outfit equip selection, vehicle selection, home ownership/selection, and garage-capacity checks. A basic readable Aether City Market overlay is now wired to L3, the D-pad, Cross, and Circle. It lets players browse all three catalog categories and purchase/equip outfits, purchase/select vehicles, and purchase/select homes; the world simulation pauses while the menu is open. The full district-based in-world storefronts, vehicle models and driving physics, enter/exit animations, home interiors, save persistence, and rendered outfit swaps are not yet complete.
+## Implementation status
+Catalog ownership, purchasing, garage capacity, vehicle selection, contextual enter/exit, bounded arcade driving, and a walkable interior prototype are implemented in the PS2 code. The renderer still uses simple vehicle silhouettes and a generic home room. Persistent saves and hardware playtesting are not yet complete.
