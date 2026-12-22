@@ -28,6 +28,9 @@ static AetherCommerce g_commerce;
 static framebuffer_t g_frame;
 static zbuffer_t g_z;
 static packet_t *g_packet;
+/* Universal safe video profile: follow the console's ROM region. */
+static int g_video_region;
+static float g_video_delta;
 
 typedef struct { float x, y; int valid; } AetherScreenPoint;
 static AetherScreenPoint project_city_vertex(float x, float y, float z);
@@ -301,6 +304,11 @@ static void draw_city_3d(qword_t **q)
 
 static void init_graphics(void)
 {
+    /* The PS2 SDK identifies NTSC/PAL from the console ROM region. Cable and TV
+       capabilities are not reliably detectable by software, so boot in the
+       broadly compatible interlaced mode and keep progressive as an opt-in. */
+    g_video_region = graph_get_region();
+    g_video_delta = (g_video_region == GRAPH_MODE_PAL) ? (1.0f / 50.0f) : (1.0f / 60.0f);
     g_frame.width = 640;
     g_frame.height = 448;
     g_frame.mask = 0;
@@ -318,6 +326,14 @@ static void init_graphics(void)
     dma_channel_fast_waits(DMA_CHANNEL_GIF);
     graph_initialize(g_frame.address, g_frame.width, g_frame.height,
                      g_frame.psm, 0, 0);
+    /* Re-apply the selected region explicitly; keep the renderer's 640x448
+       logical canvas centered by the SDK's standard screen setup. */
+    graph_set_mode(GRAPH_MODE_INTERLACED, g_video_region,
+                   GRAPH_MODE_FIELD, GRAPH_ENABLE);
+    graph_set_screen(0, 0, g_frame.width, g_frame.height);
+    graph_set_framebuffer_filtered(g_frame.address, g_frame.width,
+                                   g_frame.psm, 0, 0);
+    graph_enable_output();
 
     /* Reserve enough GIF packet space for the complete city frame. */
     g_packet = packet_init(4096, PACKET_NORMAL);
@@ -463,13 +479,14 @@ int main(int argc, char *argv[])
         if ((buttons & AETHER_BTN_SELECT) && !(previous_language_buttons & AETHER_BTN_SELECT))
             aether_language_toggle(&g_language);
         previous_language_buttons = buttons;
-        aether_world_update(&g_world, 1.0f / 60.0f, buttons);
+        aether_world_update(&g_world, g_video_delta, buttons);
         aether_story_update(&g_story, g_world.total_kills, g_world.player.position.x, g_world.player.position.z);
         aether_skills_update(&g_skills, g_world.total_kills);
         aether_regions_update(&g_regions, g_story.mission_index);
         aether_commerce_update_rewards(&g_commerce, g_world.total_kills);
         render_scene();
-        /* 60 FPS is the NTSC performance target; real hardware profiling is required. */
+        /* NTSC uses a 60 Hz simulation step; PAL uses 50 Hz. Output is safely
+           interlaced for broad cable/TV compatibility. This is not 120 Hz output. */
         }
     }
     return 0;
