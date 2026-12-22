@@ -1104,6 +1104,7 @@ static void save_campaign_to_card(void)
     data.indonesia = g_indonesia;
     data.vehicle_health = (u8)(g_vehicle_damage.health + 0.5f);
     data.vehicle_state = g_vehicle_damage.state;
+    data.campaign_complete = g_story.campaign_complete;
     (void)aether_mc_save_write(&data);
 }
 
@@ -1115,7 +1116,7 @@ static void load_campaign_from_card(void)
     g_story.mission_index = data.mission_index;
     g_story.mission_start_kills = data.total_kills;
     g_story.confirmed_kills = data.total_kills;
-    g_story.campaign_complete = 0;
+    g_story.campaign_complete = data.campaign_complete;
     g_story.mission_changed = 1;
     g_world.total_kills = data.total_kills;
     g_world.player.position.x = data.player_x;
