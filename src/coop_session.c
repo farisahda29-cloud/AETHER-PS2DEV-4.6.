@@ -18,7 +18,11 @@ void aether_coop_session_init(AetherCoopSession *session)
     session->player2.velocity.z = 0.0f;
     session->player2.health = 100.0f;
     session->player2.biomass = 100.0f;
+    session->player2.attack_timer = 0.0f;
     session->player2.yaw = 0.0f;
+    session->player2.jumping = 0;
+    session->player2.parkour = 0;
+    session->player2.parkour_target_y = 0.0f;
     session->player2.sprinting = 0;
     session->player2.attacking = 0;
     session->player2.apex_mode = 0;
@@ -170,9 +174,7 @@ void aether_coop_session_update(AetherCoopSession *session,
         /* Fast distance estimate avoids a libm dependency on the EE. */
         session->separation = major + minor * 0.41421356f;
     }
-    /* Locked SHARED mode: camera never transitions to split screen. */
-    aether_coop_camera_set_mode(&session->camera_policy,
-                                AETHER_COOP_CAMERA_SHARED);
+    /* Respect the selected AUTO, SHARED, or SPLIT camera policy. */
     (void)aether_coop_camera_update(&session->camera_policy,
                                     player1_x, player1_z,
                                     session->player2.position.x,

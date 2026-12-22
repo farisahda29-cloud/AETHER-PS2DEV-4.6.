@@ -109,6 +109,9 @@ int main(void) {
     assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 2u, 0u));
     assert(appearance.body_build == 4u && salon_wallet == 0u);
     assert(!aether_appearance_set_hair_color(&appearance, 99u));
+    aether_coop_camera_init(&camera, (AetherCoopCameraMode)99);
+    assert(camera.mode == AETHER_COOP_CAMERA_AUTO);
+    assert(camera.layout == AETHER_COOP_LAYOUT_SHARED);
     aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
     assert(aether_coop_camera_update(&camera, 0, 0, 10, 0) == AETHER_COOP_LAYOUT_SHARED);
     assert(aether_coop_camera_update(&camera, 0, 0, 18, 0) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
@@ -120,6 +123,9 @@ int main(void) {
     assert(aether_coop_camera_update(&camera, 0, 0, 100, 100) == AETHER_COOP_LAYOUT_SHARED);
 
     aether_coop_session_init(&coop);
+    assert(coop.player2.attack_timer == 0.0f);
+    assert(!coop.player2.jumping && !coop.player2.parkour);
+    assert(coop.player2.parkour_target_y == 0.0f);
     aether_world_init(&w);
     aether_world_init(&pulse_world);
     aether_world_init(&skill_world);
@@ -162,6 +168,21 @@ int main(void) {
     assert(coop.out_of_range);
     assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
     assert(w.camera.position.x >= -22.0f && w.camera.position.x <= 22.0f);
+
+    /* Session updates must preserve all three selectable camera policies. */
+    for (int ci = 0; ci < AETHER_ENEMY_COUNT; ++ci) w.enemies[ci].active = 0;
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_AUTO);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_AUTO);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_SHARED);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_SPLIT);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SPLIT);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
 
     aether_world_init(&w);
     assert(AETHER_BUILDING_COUNT == 24);
