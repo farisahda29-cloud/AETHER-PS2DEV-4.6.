@@ -104,7 +104,7 @@ Save compatibility note: version-4 saves keep the existing 120-byte layout. The 
 
 ## Skill progression and market integration
 
-The evolution tree now contains 24 actual skill definitions across Blade, Tendril, Heavy, Armor, Mobility, Traversal and Evolution branches. Open the city market with **L3**, then use LEFT/RIGHT to reach **SKILLS**. UP/DOWN selects an upgrade and CROSS unlocks it when kill requirements and skill points are met. Skill points are earned from campaign kills. The 24-bit unlock mask is persisted in save v4; v2/v3 saves migrate with the starter skill only.
+The evolution tree now contains 24 actual skill definitions across Blade, Tendril, Heavy, Armor, Mobility, Traversal and Evolution branches. Open the city market with **L3**, then use LEFT/RIGHT to reach **SKILLS**. UP/DOWN selects an upgrade and CROSS unlocks it when kill requirements and skill points are met. Skill points are earned from campaign kills. The 24-bit unlock mask is persisted in save v6; older v2/v3 saves migrate with the starter skill only.
 
 
 Implemented passive skill effects now feed the simulation: Super Sprint (skill 9 in the menu / bit 8) increases sprint speed by 25%; Rapid Regeneration (bit 7) restores health gradually; Biomass Siphon (bit 20) returns biomass on kills. The world receives the saved skill mask from the campaign state before each player simulation step.
@@ -119,13 +119,13 @@ The city market's fifth category is **CITY RENOVATION**. It replaces the experim
 - A game day advances every five minutes of active gameplay. Owned businesses deposit their combined income into a city bank balance.
 - The player visits the market's **BANK COLLECT** entry to transfer the stored balance into their AC wallet.
 - Owned homes also provide a small daily rent payment.
-- This is a first logic/UI integration pass. Business ownership, renovation levels, and bank balance are not yet included in the memory-card save format; district map ownership, physical storefront renovation visuals, and NPC shop activity remain future implementation work.
+- Renovation levels, bank balance, daily income, and economy day are persisted in save v5/v6; owned homes and wallet credits are also included in the save image. District map ownership, physical storefront renovation visuals, and NPC shop activity remain future implementation work.
 
 
 ## Indonesia Archipelago expansion (38 provinces)
 
 The optional **AETHER: Indonesia Archipelago** world pack now has a compiled data foundation for all 38 Indonesian provinces. Each province record includes its province name, capital, representative landmark, island-region grouping, and schematic overview-map coordinates. The seven macro regions are Sumatra, Java, Kalimantan, Sulawesi, Bali–Nusa Tenggara, Maluku, and Papua.
 
-The lightweight zone-state API tracks the active province, discovered-province bitmask, and zone-generation counter. It is designed for one active province zone at a time so future scene streaming can unload distant geometry and stay within PS2 memory limits. The overview coordinates are illustrative map-layout coordinates, not GPS or a surveyed road network.
+The lightweight zone-state API tracks the active province, discovered-province bitmask, and zone-generation counter. These values are persisted in save v5/v6. It is designed for one active province zone at a time so future scene streaming can unload distant geometry and stay within PS2 memory limits. The overview coordinates are illustrative map-layout coordinates, not GPS or a surveyed road network.
 
 This batch adds province metadata and tested discovery/zone-state logic. It does **not** yet contain detailed 3D city meshes, drivable inter-island transport, complete road networks, interiors, or all landmark models. Those must be authored and profiled as separate zone assets; the whole country is never resident in memory at once.
