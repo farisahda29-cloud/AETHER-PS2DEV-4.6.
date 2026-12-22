@@ -129,3 +129,10 @@ The optional **AETHER: Indonesia Archipelago** world pack now has a compiled dat
 The lightweight zone-state API tracks the active province, discovered-province bitmask, and zone-generation counter. These values are persisted in save v5/v6. It is designed for one active province zone at a time so future scene streaming can unload distant geometry and stay within PS2 memory limits. The overview coordinates are illustrative map-layout coordinates, not GPS or a surveyed road network.
 
 This batch adds province metadata and tested discovery/zone-state logic. It does **not** yet contain detailed 3D city meshes, drivable inter-island transport, complete road networks, interiors, or all landmark models. Those must be authored and profiled as separate zone assets; the whole country is never resident in memory at once.
+
+
+## Master engineering work backlog
+
+AETHER Prototype 1 is tracked through **1,000 individual engineering work items** across 25 workstreams. These are development tasks, not in-game catalog entries. Each starts unverified and must be marked complete only with implementation/integration evidence and passing relevant tests.
+
+See [`docs/MASTER_WORK_BACKLOG_1000.md`](docs/MASTER_WORK_BACKLOG_1000.md).
