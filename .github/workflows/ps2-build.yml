@@ -33,11 +33,6 @@ jobs:
             echo "PS2DEV=$PS2DEV"
             echo "PS2SDK=$PS2DEV/ps2sdk"
             echo "GSKIT=$PS2DEV/gsKit"
-            echo "$PS2DEV/bin"
-            echo "$PS2DEV/ee/bin"
-            echo "$PS2DEV/iop/bin"
-            echo "$PS2DEV/dvp/bin"
-            echo "$PS2DEV/ps2sdk/bin"
           } >> "$GITHUB_ENV"
           {
             echo "$PS2DEV/bin"
