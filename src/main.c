@@ -83,7 +83,7 @@ static void draw_xian(qword_t **q, const AetherWorld *world)
     AetherXianPose pose;
     prim_t prim;
     color_t base;
-    AetherScreenPoint player_screen = project_city_vertex(world->player.position.x, 0.0f, world->player.position.z);
+    AetherScreenPoint player_screen = project_city_vertex(world->player.position.x, world->player.position.y, world->player.position.z);
     float cx = player_screen.valid ? player_screen.x : 320.0f;
     float ground = player_screen.valid ? player_screen.y + 108.0f : 420.0f;
     float ls, rs, arm, attack, apex;

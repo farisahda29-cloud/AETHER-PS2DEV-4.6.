@@ -21,6 +21,7 @@ void aether_world_init(AetherWorld *w)
     w->player.sprinting=0;
     w->player.attacking=0;
     w->player.apex_mode=0;
+    w->player.wall_running=0; w->player.gliding=0; w->player.climbing=0;
     w->camera.position.x=0; w->camera.position.y=3; w->camera.position.z=7;
     w->camera.target=w->player.position; w->camera.position.x=0.0f; w->camera.position.y=4.0f; w->camera.position.z=11.0f; w->camera.fov=60;
     for(i=0;i<AETHER_BUILDING_COUNT;i++) w->buildings[i]=s_city[i];
@@ -44,6 +45,13 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
     w->player.sprinting = (buttons & AETHER_BTN_R1) ? 1 : 0;
     speed = w->player.sprinting ? 8.0f : 5.0f;
+    if (pressed & AETHER_BTN_R3) {
+        w->player.gliding = (u8)!w->player.gliding;
+        w->player.wall_running = 0;
+        w->player.climbing = 0;
+        if (w->player.gliding && w->player.position.y < 3.8f)
+            w->player.position.y = 3.8f;
+    }
     if (w->dash_cooldown > 0.0f) w->dash_cooldown -= dt;
     if (w->dash_timer > 0.0f) w->dash_timer -= dt;
     if (pressed & AETHER_BTN_R2) {
@@ -156,6 +164,36 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     if (w->dash_timer > 0.0f) { w->player.velocity.x *= 2.2f; w->player.velocity.z *= 2.2f; }
     w->player.position.x+=w->player.velocity.x*dt;
     w->player.position.z+=w->player.velocity.z*dt;
+
+    /* Traversal test lane: sprint into a district boundary to latch and climb. */
+    w->player.wall_running=0;
+    w->player.climbing=0;
+    if (w->player.sprinting && w->player.position.y < 8.0f) {
+        if ((w->player.position.x <= -6.8f && dx < -0.1f) ||
+            (w->player.position.x >=  6.8f && dx >  0.1f) ||
+            (w->player.position.z <= -4.8f && dz < -0.1f) ||
+            (w->player.position.z >=  4.8f && dz >  0.1f)) {
+            w->player.wall_running=1;
+            w->player.climbing=1;
+            w->player.gliding=0;
+            w->player.position.y += 5.2f * dt;
+            if (w->player.position.y > 8.0f) w->player.position.y=8.0f;
+            if (w->player.position.x < -6.8f) w->player.position.x=-6.8f;
+            if (w->player.position.x >  6.8f) w->player.position.x=6.8f;
+            if (w->player.position.z < -4.8f) w->player.position.z=-4.8f;
+            if (w->player.position.z >  4.8f) w->player.position.z=4.8f;
+        }
+    }
+    if (w->player.gliding && w->player.position.y > 0.0f) {
+        w->player.position.y -= 0.65f * dt;
+        if (w->player.position.y < 0.0f) w->player.position.y=0.0f;
+    } else if (!w->player.wall_running && w->player.position.y > 0.0f) {
+        w->player.position.y -= 5.5f * dt;
+        if (w->player.position.y <= 0.0f) {
+            w->player.position.y=0.0f;
+            w->player.gliding=0;
+        }
+    }
     if(w->player.position.x < -7.0f) w->player.position.x=-7.0f;
     if(w->player.position.x >  7.0f) w->player.position.x= 7.0f;
     if(w->player.position.z < -5.0f) w->player.position.z=-5.0f;
@@ -176,7 +214,7 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     w->camera.target.y=w->player.position.y+1.2f;
     w->camera.target.z=w->player.position.z;
     w->camera.position.x=w->player.position.x;
-    w->camera.position.y=4.2f;
+    w->camera.position.y=4.2f+w->player.position.y;
     w->camera.position.z=w->player.position.z+11.0f;
     {
         int alive=0;

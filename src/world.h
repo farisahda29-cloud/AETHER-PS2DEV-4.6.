@@ -12,11 +12,14 @@
 #define AETHER_BTN_L1    0x0400
 #define AETHER_BTN_CIRCLE 0x2000
 #define AETHER_BTN_TRIANGLE 0x1000
-#define AETHER_BTN_L2 0x0001
-#define AETHER_BTN_R2 0x0002
+#define AETHER_BTN_SELECT 0x0001
+#define AETHER_BTN_L3 0x0002
+#define AETHER_BTN_R3 0x0004
+#define AETHER_BTN_L2 0x0100
+#define AETHER_BTN_R2 0x0200
 typedef struct { float x, y, z; } AetherVec3;
 typedef struct { AetherVec3 center; AetherVec3 half_extent; u32 color; } AetherBuilding;
-typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; } AetherPlayer;
+typedef struct { AetherVec3 position; AetherVec3 velocity; float yaw; float health; float biomass; float attack_timer; u8 sprinting; u8 attacking; u8 apex_mode; u8 wall_running; u8 gliding; u8 climbing; } AetherPlayer;
 typedef struct { AetherVec3 position; float health; float attack_cooldown; u8 active; u8 archetype; } AetherEnemy;
 typedef struct { AetherVec3 position; AetherVec3 target; float fov; } AetherCamera;
 typedef struct {
