@@ -1006,6 +1006,15 @@ int main(void) {
         assert(fx.merged_visuals==1u);
         assert(!aether_effects_spawn(&fx,AETHER_EFFECT_FLASH,1000,0,0,0,0,0,1,1));
         assert(fx.dropped_visuals==1u);
+        {
+            const AetherEffect *sample = aether_effects_get(&fx, 0u);
+            assert(sample != 0 && sample->active);
+            assert(aether_effects_lod(sample, sample->x, sample->y, sample->z) == AETHER_EFFECT_LOD_FULL);
+            assert(aether_effects_lod(sample, sample->x + 15.0f, sample->y, sample->z) == AETHER_EFFECT_LOD_CULLED);
+            assert(aether_effects_lod(sample, sample->x + 28.0f, sample->y, sample->z) == AETHER_EFFECT_LOD_CULLED);
+            assert(aether_effects_lod(sample, sample->x + 31.0f, sample->y, sample->z) == AETHER_EFFECT_LOD_CULLED);
+            assert(aether_effects_lod(sample, 5000.0f, 0.0f, 0.0f) == AETHER_EFFECT_LOD_CULLED);
+        }
         aether_effects_update(&fx,0.05f);
         assert(aether_effects_active_count(&fx)<=AETHER_EFFECT_CAPACITY);
         aether_effects_update(&fx,1000.0f);
