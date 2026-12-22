@@ -589,9 +589,11 @@ int main(void) {
     assert(aether_world_damage_building(&w,0u,120.0f));
     assert(w.buildings[0].collapse_stage==1u && w.buildings[0].health==0.0f);
     assert(!aether_world_damage_building(&w,0u,10.0f));
-    aether_world_update(&w,0.80f,0u);
+    /* Long frame deltas are capped at 0.25s; advance enough bounded steps
+       to preserve the real 0.75s + 0.65s collapse timeline. */
+    for(int ci=0;ci<3;ci++) aether_world_update(&w,0.25f,0u);
     assert(w.buildings[0].collapse_stage==2u);
-    aether_world_update(&w,0.70f,0u);
+    for(int ci=0;ci<3;ci++) aether_world_update(&w,0.25f,0u);
     assert(w.buildings[0].collapse_stage==3u);
     assert(!aether_world_damage_building(&w,0u,10.0f));
     assert(!aether_world_damage_building(&w,AETHER_BUILDING_COUNT,10.0f));
