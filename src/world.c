@@ -194,9 +194,9 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
             w->player.gliding=0;
         }
     }
-    if(w->player.position.x < -22.0f) w->player.position.x=-7.0f;
+    if(w->player.position.x < -22.0f) w->player.position.x=-22.0f;
     if(w->player.position.x >  22.0f) w->player.position.x= 22.0f;
-    if(w->player.position.z < -22.0f) w->player.position.z=-5.0f;
+    if(w->player.position.z < -22.0f) w->player.position.z=-22.0f;
     if(w->player.position.z >  22.0f) w->player.position.z= 22.0f;
     if(dx!=0.0f || dz!=0.0f) w->player.yaw=dx;
     {
