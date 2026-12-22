@@ -123,10 +123,46 @@ int aether_save_encode(const AetherSaveData *d, u8 *out, u32 out_size)
 int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
 {
     AetherSaveData d;
-    if (!image || !out || image_size != AETHER_SAVE_SIZE) return 0;
+    if (!image || !out) return 0;
     if (image[0] != SAVE_MAGIC_0 || image[1] != SAVE_MAGIC_1 ||
         image[2] != SAVE_MAGIC_2 || image[3] != SAVE_MAGIC_3) return 0;
-    if (get_u16(image + 4) != AETHER_SAVE_VERSION ||
+
+    /* Migrate the previous 64-byte v2 image without losing campaign progress. */
+    if (image_size == 64u && get_u16(image + 4) == 2u &&
+        get_u16(image + 6) == 64u) {
+        u32 i;
+        if (get_u32(image + 60u) != aether_save_checksum(image, 60u)) return 0;
+        d.mission_index = get_u32(image + 8);
+        d.total_kills = get_u32(image + 12);
+        d.credits = get_u32(image + 16);
+        d.clothing_owned = get_u16(image + 20);
+        d.vehicles_owned = get_u32(image + 22);
+        d.homes_owned = image[26];
+        d.equipped_clothing = image[27];
+        d.selected_vehicle = image[28];
+        d.current_home = image[29];
+        d.garage_capacity = image[30];
+        d.player_x = get_float(image + 32);
+        d.player_y = get_float(image + 36);
+        d.player_z = get_float(image + 40);
+        d.health = get_float(image + 44);
+        d.biomass = get_float(image + 48);
+        d.appearance.hair_style = image[52];
+        d.appearance.hair_color = image[53];
+        d.appearance.face_shape = image[54];
+        d.appearance.skin_tone = image[55];
+        d.appearance.body_build = image[56];
+        d.appearance.face_detail = image[57];
+        aether_relationship_init(&d.relationships);
+        for (i = 0; i < AETHER_ROMANCE_NPC_COUNT; ++i)
+            (void)aether_relationship_register(&d.relationships, (u8)i, (u8)(21u + i));
+        if (!valid(&d)) return 0;
+        *out = d;
+        return 1;
+    }
+
+    if (image_size != AETHER_SAVE_SIZE ||
+        get_u16(image + 4) != AETHER_SAVE_VERSION ||
         get_u16(image + 6) != AETHER_SAVE_SIZE) return 0;
     if (get_u32(image + SAVE_CHECKSUM_OFFSET) !=
         aether_save_checksum(image, SAVE_CHECKSUM_OFFSET)) return 0;
