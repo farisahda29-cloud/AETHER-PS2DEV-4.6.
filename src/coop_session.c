@@ -18,7 +18,11 @@ void aether_coop_session_init(AetherCoopSession *session)
     session->player2.velocity.z = 0.0f;
     session->player2.health = 100.0f;
     session->player2.biomass = 100.0f;
+    session->player2.attack_timer = 0.0f;
     session->player2.yaw = 0.0f;
+    session->player2.jumping = 0;
+    session->player2.parkour = 0;
+    session->player2.parkour_target_y = 0.0f;
     session->player2.sprinting = 0;
     session->player2.attacking = 0;
     session->player2.apex_mode = 0;
