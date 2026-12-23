@@ -498,6 +498,22 @@ int main(void) {
         aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0, 1.0f / 60.0f);
         assert(coop.player2.health == 0.0f);
         assert(coop.respawn_timer > 2.9f && coop.respawn_timer <= 3.0f);
+
+        /* An infinite timer must not trap Player 2 in an endless downed state. */
+        aether_coop_session_init(&coop);
+        aether_world_init(&w);
+        coop.respawn_timer = infinity;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer > 2.9f && coop.respawn_timer <= 3.0f);
+
+        /* Negative timers are normalized without downing a healthy player. */
+        aether_coop_session_init(&coop);
+        aether_world_init(&w);
+        coop.respawn_timer = -5.0f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
+        assert(coop.player2.health == 100.0f);
+        assert(coop.respawn_timer == 0.0f);
     }
     aether_coop_session_init(&coop);
     /* Co-op simulation clamps stalled/invalid frame deltas safely. */
