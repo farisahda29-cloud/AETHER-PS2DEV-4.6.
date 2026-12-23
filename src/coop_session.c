@@ -32,6 +32,14 @@ static float clamp_attack_timer(float value)
     return value;
 }
 
+static float clamp_respawn_timer(float value)
+{
+    /* A corrupt timer must never leave Player 2 respawning forever. */
+    if (!(value > 0.0f)) return 0.0f;
+    if (value > 3.0f) return 3.0f;
+    return value;
+}
+
 static void update_shared_camera(AetherCoopSession *session,
                                   AetherWorld *world,
                                   float player1_x, float player1_z)
@@ -114,6 +122,9 @@ void aether_coop_session_update(AetherCoopSession *session,
     session->player2.health = clamp_stat(session->player2.health, 100.0f);
     session->player2.biomass = clamp_stat(session->player2.biomass, 100.0f);
     session->player2.attack_timer = clamp_attack_timer(session->player2.attack_timer);
+    session->player2.parkour_target_y = clamp_world(session->player2.parkour_target_y);
+    session->player2.yaw = clamp_world(session->player2.yaw);
+    session->respawn_timer = clamp_respawn_timer(session->respawn_timer);
     if (!(session->player2.yaw == session->player2.yaw))
         session->player2.yaw = 0.0f;
     /* Sanitize Player 1 coordinates before separation and shared-camera math. */

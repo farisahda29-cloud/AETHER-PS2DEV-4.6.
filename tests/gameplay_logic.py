@@ -468,6 +468,23 @@ int main(void) {
     assert(coop.player2.attack_timer == 0.0f);
     assert(!coop.player2.jumping && !coop.player2.parkour);
     assert(coop.player2.parkour_target_y == 0.0f);
+    /* NaN/infinite respawn timers must recover to a finite, bounded state. */
+    {
+        volatile float zero = 0.0f;
+        float invalid = zero / zero;
+        float infinity = 1.0f / zero;
+        aether_coop_session_init(&coop);
+        aether_world_init(&w);
+        coop.respawn_timer = invalid;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0, 1.0f / 60.0f);
+        assert(coop.respawn_timer == 0.0f);
+        coop.respawn_timer = infinity;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0, 1.0f / 60.0f);
+        assert(coop.respawn_timer > 2.8f && coop.respawn_timer < 3.0f);
+        coop.respawn_timer = -infinity;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0, 1.0f / 60.0f);
+        assert(coop.respawn_timer == 0.0f);
+    }
     /* Corrupted Player 2 state must be normalized before camera/combat math. */
     {
         volatile float zero = 0.0f;
