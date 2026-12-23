@@ -88,6 +88,18 @@ const AetherNpcProfile *aether_npc_profile(u8 npc)
 {
     return npc < AETHER_NPC_COUNT ? &s_npcs[npc] : 0;
 }
+float aether_npc_render_scale(float camera_z, float npc_z)
+{
+    float depth = camera_z - npc_z;
+    float scale;
+    /* Inequality form rejects NaN and infinities without libm dependencies. */
+    if (!(depth > 0.5f) || !(depth <= 4096.0f)) return 0.0f;
+    scale = 285.0f / depth;
+    if (!(scale >= 2.0f)) return 0.0f;
+    if (scale > 32.0f) scale = 32.0f;
+    return scale;
+}
+
 u8 aether_npc_nearest(float x, float z)
 {
     u8 i, nearest = AETHER_NPC_NONE;
