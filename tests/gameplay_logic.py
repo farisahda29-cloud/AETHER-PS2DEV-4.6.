@@ -1012,6 +1012,36 @@ int main(void) {
         aether_traffic_update(&traffic_a,10.0f);
         assert(traffic_a.frames==2u);
         assert(!aether_traffic_collision(&traffic_a,0.0f,0.0f,-1.0f));
+        {
+            AetherTraffic long_run;
+            u32 step, i, j;
+            aether_traffic_init(&long_run);
+            for(i=0u;i<AETHER_TRAFFIC_COUNT;i++)
+                for(j=i+1u;j<AETHER_TRAFFIC_COUNT;j++)
+                    if(long_run.cars[i].lane==long_run.cars[j].lane)
+                        assert(long_run.cars[i].direction==long_run.cars[j].direction);
+            for(step=0u;step<1000u;step++) aether_traffic_update(&long_run,0.25f);
+            assert(long_run.frames==1000u);
+            for(i=0u;i<AETHER_TRAFFIC_COUNT;i++) {
+                assert(long_run.cars[i].z>=-42.0f&&long_run.cars[i].z<=42.0f);
+                for(j=0u;j<AETHER_TRAFFIC_COUNT;j++) {
+                    float gap;
+                    if(i==j||long_run.cars[i].lane!=long_run.cars[j].lane)continue;
+                    gap=(long_run.cars[j].z-long_run.cars[i].z)*
+                        (float)long_run.cars[i].direction;
+                    while(gap<0.0f)gap+=84.0f;
+                    while(gap>=84.0f)gap-=84.0f;
+                    assert(gap>3.0f);
+                }
+            }
+            {
+                u32 before=long_run.frames;
+                aether_traffic_update(&long_run,-1.0f);
+                assert(long_run.frames==before);
+                aether_traffic_update(&long_run,0.0f/0.0f);
+                assert(long_run.frames==before);
+            }
+        }
     }
     /* Vehicle/building collision uses expanded AABBs and releases rubble after collapse. */
     {
