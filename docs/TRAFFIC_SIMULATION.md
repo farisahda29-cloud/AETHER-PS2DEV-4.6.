@@ -6,7 +6,7 @@
 - Two parallel lanes with one direction per lane, preventing opposing traffic from sharing a lane.
 - Deterministic movement using a snapshot of all vehicle positions per update.
 - A 0.25-second maximum simulation step and an 84-unit wraparound road segment.
-- Same-lane following checks preserve a minimum 5-unit target gap.
+- Same-lane following checks resolve from a shared position snapshot and clamp follower movement so the 5-unit minimum gap is preserved even when a faster car approaches a stopped leader.
 - Player-to-traffic collision query uses bounded axis-aligned extents and rejects invalid inputs.
 - Main-loop integration draws traffic through the existing city projection and viewport visibility check.
 
@@ -17,6 +17,8 @@ Host regression covers deterministic duplicate simulations, lane direction consi
 ## Explicit limitations
 
 This is an ambient traffic prototype, not a complete traffic system. It does not yet implement junction routing, traffic lights, lane changes, pedestrian interactions, road graph navigation, police/emergency response, or a production vehicle physics/collision solver. The six cars are local prototype entities and do not establish full-city traffic density or performance.
+
+- Regression includes a fast-follower/stopped-leader case that verifies the post-update gap remains at least five units.
 
 
 ## Staggered visual-effect updates
@@ -30,3 +32,4 @@ This is an ambient traffic prototype, not a complete traffic system. It does not
 ## Effect validation cadence
 
 Invalid active effect records are checked when their half of the fixed pool is serviced. With alternating halves, malformed entries are deactivated no later than the next service of their slot (within two update calls). The host regression explicitly checks this bounded cleanup window.
+
