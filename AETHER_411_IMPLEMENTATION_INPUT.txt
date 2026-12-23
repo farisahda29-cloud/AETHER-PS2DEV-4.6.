@@ -1,0 +1,2981 @@
+=== AETHER 4.11 IMPLEMENTATION INPUT ===
+=== GIT STATUS ===
+## aether/dev-20261223-193306
+?? AETHER_411_FULL_HANDOFF.txt
+?? AETHER_411_IMPLEMENTATION_INPUT.txt
+?? AETHER_AGENT_DIAGNOSTIC.zip
+?? AETHER_CORE_4_7_INTEGRATION_AUDIT.txt
+?? AETHER_OLLAMA_CONNECTION.env
+?? AETHER_OLLAMA_CONNECTION.env.backup-before-local
+?? AETHER_OLLAMA_CONNECTION_REPORT.txt
+?? AETHER_SOURCE_AUDIT_COMPLETE.txt
+?? AETHER_SOURCE_DIAGNOSTIC.zip
+?? Downloads/
+?? INSTALL_AETHER_AGENT_PATCH.bat
+?? PATCH_FILES/
+?? aether_agents/
+?? data.mission_kill_progress
+?? logs/
+?? mission_index++
+=== GIT DIFF STAT ===
+=== PYTHON ENVIRONMENT ===
+Python 3.14.11
+WARNING: Package(s) not found: pytest
+=== PROJECT FILE INVENTORY ===
+
+FullName                                                                                                   Length
+--------                                                                                                   ------
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\appearance.c                                                    3369
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\appearance.h                                                    1753
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\avatar_catalog.c                                                 630
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\avatar_catalog.h                                                 270
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\commerce.c                                                      5314
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\commerce.h                                                      1659
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\content_catalog.c                                               6614
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\content_catalog.h                                                654
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\coop_camera.c                                                   3427
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\coop_camera.h                                                   1012
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\coop_session.c                                                 13208
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\coop_session.h                                                   654
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\economy.c                                                       2239
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\economy.h                                                        826
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\effects.c                                                       5384
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\effects.h                                                       1328
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\indonesia.c                                                     4169
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\indonesia.h                                                     1215
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\input.c                                                         1527
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\input.h                                                          303
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\language.c                                                     10998
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\language.h                                                       662
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\main.c                                                         72887
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\mc_save.c                                                       4586
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\mc_save.h                                                        214
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\npc_world.c                                                     5512
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\npc_world.h                                                     1099
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\regions.c                                                        901
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\regions.h                                                        456
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\relationship.c                                                  4147
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\relationship.h                                                  1779
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\save.c                                                         12186
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\save.h                                                          1319
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\skills.c                                                        1956
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\skills.h                                                         584
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\story.c                                                        10253
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\story.h                                                          771
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\traffic.c                                                       4732
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\traffic.h                                                        496
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\vehicle_damage.c                                                3034
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\vehicle_damage.h                                                 850
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\video.c                                                          803
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\video.h                                                          358
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\weather.c                                                       4368
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\weather.h                                                       1447
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\world.c                                                        32679
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\world.h                                                         2537
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\xian_model.c                                                     937
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\src\xian_model.h                                                     268
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\tests\compatibility_smoke.py                                        6886
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\tests\gameplay_logic.py                                            89850
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\tests\mc_save_host.py                                               8390
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\tests\run_gameplay_ubsan.py                                         1183
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\tools\audit_backlog.py                                              2455
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\tools\audit_expanded_register.py                                    3270
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\tools\generate_work_register.py                                    14618
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system.py                                      24685
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system.py.backup-before-optimization           11471
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system.py.backup-before-single-agent           11470
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system.py.backup-single-agent-safe             11786
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system.py.backup-streaming                     12008
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system.py.backup_20261223_234215                9121
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system.py.backup_20261223_234759                9121
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system_debug.txt                               12008
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system_v47_backup.py                           13949
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system_v48_backup.py                           19041
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\agent_system_v49_backup.py                           23421
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\DEBUG_GENERATE.txt                                    2505
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\README.md                                              620
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_PARTIAL_20261224_014045.md          3463
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_PARTIAL_20261224_015640.md          7253
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_PARTIAL_20261224_024425.md           670
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_PARTIAL_20261224_025621.md          2722
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_PARTIAL_20261224_031112.md          2921
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_REPORT_20261224_010354.md            494
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_REPORT_20261224_010651.md            601
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_REPORT_20261224_014045.md           4914
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_REPORT_20261224_015640.md           8754
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_REPORT_20261224_024425.md            956
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_REPORT_20261224_025621.md           6167
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_AGENT_REPORT_20261224_031112.md           3330
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\runs\AETHER_CORE_4_9_CONTEXT_PREVIEW.txt            113373
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\__pycache__\agent_system.cpython-314.pyc             35122
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\__pycache__\agent_system_v47_backup.cpython-314.pyc  21109
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\__pycache__\agent_system_v48_backup.cpython-314.pyc  27634
+E:\AETHER_AI\workspace\AETHER-PS2DEV-4.6\aether_agents\__pycache__\agent_system_v49_backup.cpython-314.pyc  33120
+
+
+
+=== BUILD AND TEST CONFIGURATION ===
+=== ACTIVE AGENT SYSTEM ===
+#!/usr/bin/env python3
+"""AETHER CORE 4.10 - source-first, resilient-streaming, evidence-gated six-agent read-only Ollama orchestrator."""
+import argparse
+import datetime
+import json
+import pathlib
+import os
+import re
+import sys
+import time
+import urllib.request
+import urllib.error
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "AETHER_OLLAMA_CONNECTION.env"
+RUNS = pathlib.Path(__file__).resolve().parent / "runs"
+
+WORKERS = {
+    "engine": "ENGINE WORKER: Analyze PS2 engine architecture, C code, memory, performance and build compatibility.",
+    "gameplay": "GAMEPLAY WORKER: Analyze character control, combat, movement, camera, gameplay logic and mechanics.",
+    "graphics": "GRAPHICS WORKER: Analyze rendering, models, animation, textures, lighting and PS2 graphics constraints.",
+    "systems": "SYSTEMS WORKER: Analyze save/load, input, audio, interfaces, data systems and runtime reliability.",
+    "world": "WORLD AND CONTENT WORKER: Analyze levels, environment, missions, story integration and game content.",
+    "qa": "QA AND INTEGRATION WORKER: Analyze bugs, test coverage, compatibility, integration risks and regression prevention."
+}
+
+CODE_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".cc", ".hh", ".py", ".s", ".asm"}
+BUILD_SUFFIXES = {".cmake", ".yml", ".yaml"}
+SOURCE_SUFFIXES = CODE_SUFFIXES | BUILD_SUFFIXES
+EXCLUDED = {
+    ".git", "build", "node_modules", "__pycache__",
+    ".venv", "venv", "runs", "data", "logs", "log", "reports",
+    "artifacts", "output", "outputs", "results", "cache", "tmp",
+    "third_party", "vendor", "datasets", "testdata", "fixtures"
+}
+
+CONTEXT_LINE_LIMITS = {}
+CONTEXT_INCLUDED_FILES = []
+EVIDENCE_PATTERN = re.compile(
+    r"\[EVIDENCE:\s*([^\]\r\n]+?):L(\d+)(?:-L?(\d+))?\s*\]",
+    re.IGNORECASE
+)
+
+
+def load_config():
+    if not CONFIG.is_file():
+        raise RuntimeError(f"Configuration missing: {CONFIG}")
+    result = {}
+    for line in CONFIG.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        result[key.strip()] = value.strip().strip('"').strip("'")
+    base = result.get("AETHER_OLLAMA_BASE_URL", "").rstrip("/")
+    model = result.get("AETHER_OLLAMA_MODEL", "")
+    if not base or not model:
+        raise RuntimeError("Ollama URL or model missing in connection config.")
+    return base, model
+
+
+def request_json(url, payload=None, timeout=300):
+    data = None
+    headers = {}
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(
+        url, data=data, headers=headers, method="POST" if data else "GET"
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read()
+            return json.loads(raw.decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code}: {detail[:1000]}") from exc
+    except Exception as exc:
+        raise RuntimeError(f"Ollama request failed: {type(exc).__name__}: {exc}") from exc
+
+
+def check_connection(base, model, timeout=20):
+    result = request_json(base + "/api/tags", timeout=timeout)
+    models = [item.get("name", "") for item in result.get("models", [])]
+    print("Ollama endpoint:", base, flush=True)
+    print("Configured model:", model, flush=True)
+    print("Available models:", ", ".join(models) or "(none)", flush=True)
+    if model not in models and not any(
+        name.split(":")[0] == model.split(":")[0] for name in models
+    ):
+        raise RuntimeError("Configured model not found in Ollama model list.")
+    print("CONNECTION CHECK: PASS", flush=True)
+
+
+class OllamaStreamError(RuntimeError):
+    """Streaming failure that preserves any text received before the failure."""
+    def __init__(self, message, partial_text=""):
+        super().__init__(message)
+        self.partial_text = partial_text
+
+
+def generate(base, model, prompt, timeout=900, max_output_tokens=650):
+    """Stream Ollama output so the console shows live progress."""
+    payload = {
+        "model": model,
+        "prompt": prompt,
+        "stream": True,
+        "keep_alive": "10m",
+        "options": {
+            "temperature": 0.2,
+            "num_ctx": 8192,
+            "num_predict": max_output_tokens
+        }
+    }
+    request = urllib.request.Request(
+        base + "/api/generate",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+    chunks = []
+    started = time.monotonic()
+    print("[STREAM] Waiting for Ollama; generated text will appear below:", flush=True)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            for raw_line in response:
+                if not raw_line.strip():
+                    continue
+                item = json.loads(raw_line.decode("utf-8"))
+                piece = item.get("response", "")
+                if piece:
+                    chunks.append(piece)
+                    print(piece, end="", flush=True)
+                if item.get("error"):
+                    raise RuntimeError(f"Ollama: {item['error']}")
+                if item.get("done"):
+                    break
+        print(f"\n[STREAM COMPLETE] {time.monotonic() - started:.1f}s", flush=True)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code}: {detail[:1000]}") from exc
+    except Exception as exc:
+        partial = "".join(chunks).strip()
+        detail = f"Ollama streaming request failed: {type(exc).__name__}: {exc}"
+        if partial:
+            detail += f"\nPARTIAL RESPONSE ({len(partial)} chars):\n{partial[:6000]}"
+        raise OllamaStreamError(detail, partial_text=partial) from exc
+    result = "".join(chunks).strip()
+    if not result:
+        raise RuntimeError("Ollama returned an empty response.")
+    return result
+
+
+WORKER_PATH_HINTS = {
+    "engine": ("engine", "core", "main", "platform", "ps2", "memory", "dma", "build", "toolchain", "kernel", "runtime"),
+    "gameplay": ("gameplay", "player", "character", "combat", "movement", "camera", "physics", "vehicle", "input", "control"),
+    "graphics": ("render", "graphic", "gfx", "texture", "model", "mesh", "material", "lighting", "animation", "sprite", "draw", "gs"),
+    "systems": ("save", "load", "memorycard", "mc_", "input", "audio", "sound", "system", "storage", "file", "menu", "config"),
+    "world": ("world", "level", "map", "mission", "scene", "environment", "traffic", "weather", "vehicle", "npc", "content", "terrain"),
+    "qa": ("test", "qa", "build", "workflow", "ci", "main", "engine", "gameplay", "render", "save", "world")
+}
+
+
+def _source_candidates():
+    candidates = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        try:
+            relative = path.relative_to(ROOT)
+        except ValueError:
+            continue
+        if any(part.lower() in EXCLUDED for part in relative.parts):
+            continue
+        suffix = path.suffix.lower()
+        if suffix not in SOURCE_SUFFIXES:
+            continue
+        # JSON/TXT/log-like datasets are intentionally not source evidence.
+        candidates.append((path, relative.as_posix(), suffix))
+    return candidates
+
+
+def collect_project_context(max_total=16000, worker_name="qa"):
+    """Select source code first; exclude datasets/logs so they cannot crowd out code."""
+    global CONTEXT_LINE_LIMITS, CONTEXT_INCLUDED_FILES
+    CONTEXT_LINE_LIMITS = {}
+    CONTEXT_INCLUDED_FILES = []
+    candidates = _source_candidates()
+    hints = WORKER_PATH_HINTS.get(worker_name, WORKER_PATH_HINTS["qa"])
+
+    def rank(item):
+        path, rel, suffix = item
+        lower = rel.lower()
+        score = sum(3 for hint in hints if hint in lower)
+        if suffix in CODE_SUFFIXES:
+            score += 8
+        if lower.startswith(("src/", "source/", "include/", "game/", "engine/")):
+            score += 4
+        if suffix in BUILD_SUFFIXES:
+            score -= 2
+        # Keep deterministic ordering among equally relevant files.
+        return (-score, len(rel), rel.lower())
+
+    candidates.sort(key=rank)
+    selected = []
+    snippets = []
+    total = 0
+    per_file_budget = 2600
+    max_files = 12
+    for path, rel, suffix in candidates:
+        if len(selected) >= max_files or total >= max_total:
+            break
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except Exception:
+            continue
+        remaining = min(per_file_budget, max_total - total)
+        excerpt_lines = []
+        used = 0
+        for line_number, line in enumerate(lines, start=1):
+            rendered = f"{line_number:05d} | {line}"
+            if used + len(rendered) + 1 > remaining:
+                break
+            excerpt_lines.append(rendered)
+            used += len(rendered) + 1
+        if not excerpt_lines:
+            continue
+        key = rel.replace("\\", "/")
+        CONTEXT_LINE_LIMITS[key] = len(excerpt_lines)
+        CONTEXT_INCLUDED_FILES.append(key)
+        block = f"\n--- SOURCE FILE: {key} (visible lines 1-{len(excerpt_lines)} of {len(lines)}) ---\n"
+        block += "\n".join(excerpt_lines) + "\n"
+        snippets.append(block)
+        selected.append(key)
+        total += len(block)
+
+    code_count = sum(1 for _, _, suffix in candidates if suffix in CODE_SUFFIXES)
+    inventory = "\n".join(f"- {name}" for name in selected) or "(NO SOURCE FILES SELECTED)"
+    return (
+        f"SPECIALIST: {worker_name.upper()}\n"
+        f"SOURCE CODE CANDIDATES DISCOVERED: {code_count}\n"
+        "SELECTED SOURCE FILES (only these files are evidence-eligible):\n"
+        + inventory
+        + "\n\nLINE-NUMBERED SOURCE EXCERPTS (datasets, runtime logs, reports, and generated outputs excluded):\n"
+        + ("".join(snippets) if snippets else "(NO SOURCE EXCERPTS AVAILABLE)\n")
+    )
+
+
+def validate_evidence(report):
+    """Validate exact path and visible line ranges; never infer semantic correctness."""
+    checks = []
+    for match in EVIDENCE_PATTERN.finditer(report):
+        raw_path, first_text, last_text = match.groups()
+        key = raw_path.strip().replace("\\", "/")
+        first = int(first_text)
+        last = int(last_text or first_text)
+        try:
+            candidate = (ROOT / pathlib.Path(key)).resolve()
+            candidate.relative_to(ROOT.resolve())
+            visible_limit = CONTEXT_LINE_LIMITS.get(key)
+            if first < 1 or last < first:
+                status = "INVALID: line range is malformed"
+            elif key not in CONTEXT_INCLUDED_FILES:
+                status = "INVALID: file was not supplied to this specialist"
+            elif not candidate.is_file():
+                status = "INVALID: file does not exist inside project"
+            elif visible_limit is None or last > visible_limit:
+                status = f"INVALID: cited range exceeds supplied excerpt (1-{visible_limit or 0})"
+            else:
+                status = "REFERENCE VALID (semantic meaning still requires human review)"
+        except Exception as exc:
+            status = f"INVALID: {type(exc).__name__}: {exc}"
+        checks.append((match.group(0), status))
+
+    if not checks:
+        return {"count": 0, "valid": 0, "text": "AUTOMATED EVIDENCE CHECK: NO VALID EVIDENCE MARKERS FOUND; all technical claims are UNVERIFIED."}
+    valid = sum("REFERENCE VALID" in status for _, status in checks)
+    lines = [f"AUTOMATED EVIDENCE CHECK: {valid}/{len(checks)} references valid.",
+             "Reference validity confirms only that the exact source lines were supplied; it does not prove the interpretation."]
+    lines.extend(f"- {marker} -> {status}" for marker, status in checks)
+    if valid != len(checks):
+        lines.append("Claims relying on invalid references are UNVERIFIED.")
+    return {"count": len(checks), "valid": valid, "text": "\n".join(lines)}
+
+
+def deterministic_audit_gate(results, failures, attempted_workers=None):
+    """Non-LLM gate: count attempted workers, including failures, not just successful reports."""
+    worker_failures = sum(1 for key in failures if key != "master")
+    eligible = attempted_workers if attempted_workers is not None else (len(results) + worker_failures)
+    evidence_workers = 0
+    valid_refs = 0
+    for body in results.values():
+        match = re.search(r"AUTOMATED EVIDENCE CHECK: (\d+)/(\d+) references valid\.", body)
+        if match and int(match.group(1)) > 0:
+            evidence_workers += 1
+            valid_refs += int(match.group(1))
+    if eligible == 0 or evidence_workers == 0:
+        status = "AUDIT FAILED"
+    elif evidence_workers < eligible or failures:
+        status = "AUDIT PARTIAL"
+    else:
+        status = "SOURCE REFERENCES PRESENT — HUMAN SEMANTIC REVIEW REQUIRED"
+    return (status, evidence_workers, valid_refs,
+            f"DETERMINISTIC AUDIT GATE: {status}\n"
+            f"Workers with at least one valid source reference: {evidence_workers}/{eligible}\n"
+            f"Successful worker reports: {len(results)}\n"
+            f"Failed worker attempts: {worker_failures}\n"
+            f"Valid source references total: {valid_refs}\n"
+            "This gate checks source-reference integrity only; it does not certify that a finding is true.")
+
+
+def run_worker(name, role, task, context, base, model, timeout, max_output_tokens):
+    prompt = f"""
+You are one specialist worker in AETHER CORE 4.10. Analyze only the specialist-scoped source code excerpts supplied below.
+You are READ-ONLY. Do not execute commands or modify files.
+
+SPECIALIST ROLE:
+{role}
+
+USER TASK:
+{task}
+
+PROJECT ROOT:
+{ROOT}
+
+SPECIALIST-SCOPED SOURCE INVENTORY AND LINE-NUMBERED EXCERPTS:
+{context}
+
+MANDATORY EVIDENCE RULES:
+- Never invent a file, function, variable, API, test, build result, or implementation detail.
+- Only selected source code/build files are supplied; datasets, logs, old reports, and generated JSON are excluded.
+- Do not use connection logs, Ollama responses, WSL diagnostics, or dataset records as evidence of game-code correctness.
+- Inventory paths prove only that a path exists, not what it implements.
+- Use only source lines actually shown in the excerpts. Do not infer unseen file contents.
+- Every concrete technical finding MUST include:
+  [EVIDENCE: relative/path/from/project/root:L12-L18]
+- The cited file and line range must be visible in the supplied excerpts.
+- If you cannot cite supporting lines, label the claim UNVERIFIED and state what source is missing.
+- Distinguish OBSERVED FACT, POTENTIAL ISSUE, and UNVERIFIED.
+- Do not call something a bug merely because it deserves review.
+- Do not claim you changed, compiled, executed, or tested anything.
+- Respect PlayStation 2 hardware constraints; avoid unsupported performance claims.
+- Preserve user modifications. No source edits.
+
+Return:
+1. Findings (each with status, explanation, evidence marker or UNVERIFIED)
+2. Relevant files (only paths supported by supplied excerpts)
+3. Proposed work (prioritized; no edits performed)
+4. Risks and unknowns
+5. Tests needed (proposed only; not executed)
+6. Missing evidence needed for a stronger audit
+"""
+    return generate(base, model, prompt, timeout, max_output_tokens)
+
+
+def write_report(path, timestamp, model, task, master, results, failures, gate_text=""):
+    RUNS.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_suffix(path.suffix + ".tmp")
+    with temp_path.open("w", encoding="utf-8") as output:
+        output.write("# AETHER CORE 4.10 - Source-First Evidence-Gated Agent Report\n\n")
+        output.write(f"Date: {timestamp}\nModel: {model}\nTask: {task}\n")
+        output.write("\n# DETERMINISTIC AUDIT GATE\n\n" + (gate_text or "Not evaluated yet.") + "\n")
+        output.write("\n# MASTER SYNTHESIS\n\n")
+        output.write((master or "Master synthesis unavailable; see specialist reports and failures.") + "\n")
+        output.write("\n# SPECIALIST REPORTS\n\n")
+        for name, body in sorted(results.items()):
+            output.write(f"===== {name.upper()} =====\n{body}\n\n")
+        if failures:
+            output.write("# WORKER FAILURES\n\n")
+            output.write(json.dumps(failures, indent=2) + "\n")
+    temp_path.replace(path)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="AETHER CORE 4.10 source-first evidence-gated read-only Ollama orchestrator"
+    )
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--task", type=str)
+    parser.add_argument("--worker-timeout", type=int, default=900,
+                        help="Maximum socket inactivity wait for each worker's Ollama stream (seconds; default: 900).")
+    parser.add_argument("--master-timeout", type=int, default=900,
+                        help="Maximum socket inactivity wait for master synthesis (seconds; default: 900).")
+    parser.add_argument("--max-context-chars", type=int, default=18000)
+    parser.add_argument("--worker-output-tokens", type=int, default=450)
+    parser.add_argument("--master-output-tokens", type=int, default=700)
+    parser.add_argument("--single-agent", choices=tuple(WORKERS), help="Run only one specialist worker.")
+    parser.add_argument("--show-context", action="store_true", help="Show source files selected per specialist without calling Ollama.")
+    args = parser.parse_args()
+
+    base, model = load_config()
+    if args.check:
+        check_connection(base, model)
+        return 0
+    if args.show_context:
+        for specialist in WORKERS:
+            preview = collect_project_context(args.max_context_chars, specialist)
+            print(f"\n===== {specialist.upper()} SOURCE CONTEXT =====")
+            print(preview)
+        return 0
+    if not args.task or not args.task.strip():
+        parser.error("Provide a task using --task")
+    if args.worker_timeout < 30 or args.master_timeout < 30:
+        parser.error("Timeout values must be at least 30 seconds.")
+
+    check_connection(base, model)
+    print("\nAETHER MASTER 4.10: resilient streaming, source-first specialists queued; READ-ONLY.", flush=True)
+
+    results = {}
+    failures = {}
+    worker_items = [(args.single_agent, WORKERS[args.single_agent])] if args.single_agent else list(WORKERS.items())
+    worker_total = len(worker_items)
+    run_timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    partial_path = RUNS / f"AETHER_AGENT_PARTIAL_{run_timestamp}.md"
+    interrupted = False
+    attempted_workers = 0
+    for index, (name, role) in enumerate(worker_items, start=1):
+        print(
+            f"\n[{index}/{worker_total}] START {name.upper()} "
+            f"(timeout={args.worker_timeout}s, output_limit={args.worker_output_tokens})",
+            flush=True
+        )
+        started = time.monotonic()
+        attempted_workers += 1
+        try:
+            context = collect_project_context(args.max_context_chars, name)
+            if "(NO SOURCE EXCERPTS AVAILABLE)" in context:
+                raise RuntimeError(f"No source excerpts selected for {name}; refusing to generate unsupported audit claims.")
+            output = run_worker(
+                name, role, args.task, context, base, model,
+                args.worker_timeout, args.worker_output_tokens
+            )
+            evidence_check = validate_evidence(output)
+            output = output.rstrip() + "\n\n--- DETERMINISTIC SOURCE REFERENCE CHECK ---\n" + evidence_check["text"]
+            results[name] = output
+            elapsed = time.monotonic() - started
+            print(f"\n[DONE] {name} ({elapsed:.1f}s)", flush=True)
+        except KeyboardInterrupt:
+            interrupted = True
+            failures[name] = "Interrupted by user (Ctrl+C)."
+            print(f"\n[INTERRUPTED] {name}; saving completed worker results.", flush=True)
+            break
+        except Exception as exc:
+            elapsed = time.monotonic() - started
+            failures[name] = f"{type(exc).__name__}: {exc}"
+            if isinstance(exc, OllamaStreamError) and exc.partial_text:
+                failures[name] += f"\n[PARTIAL OUTPUT PRESERVED: {len(exc.partial_text)} chars]"
+            print(f"\n[FAILED] {name} after {elapsed:.1f}s: {failures[name]}", flush=True)
+        # Durable checkpoint after every worker, so Ctrl+C never discards completed reports.
+        write_report(partial_path, run_timestamp, model, args.task, "", results, failures)
+        print(f"[CHECKPOINT SAVED] {partial_path}", flush=True)
+
+    worker_reports = "\n\n".join(
+        f"===== {name.upper()} =====\n{output}"
+        for name, output in sorted(results.items())
+    )
+    master = ""
+    master_failure = None
+
+    if results and not interrupted:
+        master_prompt = f"""
+You are the AETHER CORE 4.10 MASTER ORCHESTRATOR. Apply evidence gates strictly.
+
+Original task:
+{args.task}
+
+Specialist worker reports:
+{worker_reports}
+
+Worker failures:
+{json.dumps(failures, indent=2)}
+
+Produce one integrated decision report:
+1. Executive result: distinguish orchestration success from audit correctness.
+2. Evidence-backed findings with exact [EVIDENCE: path:Lx-Ly] markers.
+3. Unverified claims listed separately; never promote them to facts.
+4. Conflicts and duplicated findings across workers.
+5. Prioritized implementation plan and dependencies.
+6. Files that may need modification, only when evidenced.
+7. Risks, safeguards, and PS2 hardware constraints.
+8. Proposed tests and acceptance criteria (not executed).
+9. Human review items and missing source evidence.
+
+STRICT MASTER RULES:
+- Treat a finding as source-referenced only when its deterministic source-reference check says REFERENCE VALID.
+- A valid reference proves only that the file/line range was supplied, not that the interpretation is correct.
+- Flag nonexistent functions, files, and APIs. Never repeat unsupported claims as facts.
+- Do not invent source details, verification, build results, or test results.
+- If excerpts are incomplete, state the audit limitation.
+- Keep recommendations READ-ONLY; do not claim implementation or tests have happened.
+- Keep recommendations compatible with PlayStation 2 hardware.
+- Explicitly identify specialist failures or evidence gaps.
+"""
+        print("\nAETHER MASTER: integrating successful specialist reports.", flush=True)
+        try:
+            master = generate(
+                base, model, master_prompt,
+                args.master_timeout, args.master_output_tokens
+            )
+            print("[DONE] MASTER SYNTHESIS", flush=True)
+        except Exception as exc:
+            master_failure = f"{type(exc).__name__}: {exc}"
+            print("[FAILED] MASTER SYNTHESIS:", master_failure, flush=True)
+    else:
+        if interrupted:
+            master_failure = "Master synthesis skipped because the run was interrupted."
+            print("\n[WARNING] Run interrupted; preserving completed specialist reports.", flush=True)
+        else:
+            master_failure = "No specialist worker produced a report; master synthesis skipped."
+            print("\n[WARNING] All specialists failed; saving failure report without master synthesis.", flush=True)
+
+    if master_failure:
+        failures["master"] = master_failure
+
+    gate_status, evidence_workers, valid_refs, gate_text = deterministic_audit_gate(results, failures, attempted_workers)
+    timestamp = run_timestamp
+    RUNS.mkdir(parents=True, exist_ok=True)
+    report_path = RUNS / f"AETHER_AGENT_REPORT_{timestamp}.md"
+    write_report(report_path, timestamp, model, args.task, master, results, failures, gate_text)
+
+    print("\n========== AETHER AGENT RESULT ==========", flush=True)
+    if master:
+        print(master, flush=True)
+    else:
+        print("Master synthesis unavailable. Specialist reports/failures were saved.", flush=True)
+    print("\nReport saved:", report_path, flush=True)
+    print("Successful workers:", len(results), "/", worker_total, flush=True)
+    print("Failed workers:", len([k for k in failures if k != "master"]), flush=True)
+    print("MODE: READ-ONLY; no project source files modified.", flush=True)
+    print("\n" + gate_text, flush=True)
+    if interrupted:
+        print("Partial checkpoint:", partial_path, flush=True)
+    return 0 if results and gate_status != "AUDIT FAILED" else 2
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        print("ERROR:", exc, file=sys.stderr, flush=True)
+        sys.exit(1)
+=== TEST RUNNERS ===
+--- tests/compatibility_smoke.py
+#!/usr/bin/env python3
+"""Static guards plus host-side unit tests for the NTSC/PAL selector."""
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+def read(path):
+    return (root / path).read_text(encoding="utf-8")
+
+video = read("src/video.c")
+main = read("src/main.c")
+pad = read("src/input.c")
+coop = read("src/coop_session.c")
+make = read("Makefile")
+sources = "".join(p.read_text(errors="ignore") for p in (root / "src").glob("*.[ch]"))
+
+checks = {
+    "ROM-region detection uses PS2SDK": "graph_get_region()" in video,
+    "safe SDK video initialization": "graph_initialize(" in video,
+    "PAL fixed-step cadence": "1.0f / 50.0f" in video,
+    "NTSC fixed-step cadence": "1.0f / 60.0f" in video,
+    "main uses centralized video profile": "aether_video_initialize(" in main and "aether_video_fixed_step(" in main,
+    "standard pad driver modules": 'rom0:SIO2MAN' in pad and 'rom0:PADMAN' in pad,
+    "pad state is checked before reading": "padGetState(" in pad and "padRead(" in pad,
+    "both PS2 controller ports are opened": "AETHER_PAD_PORTS 2" in pad and "padPortOpen(port, 0" in pad,
+    "campaign region changes update weather climate": "aether_weather_apply_region" in read("src/main.c") and "g_regions.region_changed" in read("src/main.c") and "aether_weather_climate_for_region" in read("src/weather.c"),
+    "second player uses shared camera only": "AETHER_COOP_CAMERA_SHARED" in coop and "out_of_range" in coop,
+    "local co-op session is integrated": "aether_coop_session_update(" in main and "draw_coop_partner(" in main,
+    "no hard-coded SCPH model gate": not re.search(r"SCPH[-_ ]?\d{4,5}", sources, re.I),
+    "PS2SDK libraries linked": all(x in make for x in ("-lgraph", "-lpad", "-lkernel", "-ldma")),
+    "video module is built": "src/video.o" in make and "src/video.c" in make,
+    "bounded vehicle damage is compiled and integrated": "src/vehicle_damage.o" in make and "aether_vehicle_damage_apply" in main and "aether_vehicle_damage_update" in main,
+    "vehicle condition persists in v6 memory-card saves": "AETHER_SAVE_VERSION 6u" in read("src/save.h") and "out[152] = d->vehicle_health" in read("src/save.c") and "data.vehicle_state = g_vehicle_damage.state" in main,
+    "memory card reader falls back to backup save": "read_slot(port, MC_SAVE_BACKUP" in read("src/mc_save.c") and "MC_SAVE_BACKUP \"/AETHER.BAK\"" in read("src/mc_save.c"),
+    "memory card reader recovers a flushed temporary save": "read_slot(port, MC_SAVE_TEMP" in read("src/mc_save.c") and "aether_save_decode(image, image_size, data)" in read("src/mc_save.c"),
+    "Xian face has eye nose and mouth detail": all(token in main for token in ("0xFFE8E2D8", "0xFF9B6856", "0xFF70413D")),
+    "Xian clothing has material seams and highlights": "0xFF59616A" in main and "0xFF68717B" in main,
+    "AETHER avatar catalogue is compiled": "src/avatar_catalog.o" in make and "AETHER_AVATAR_COSTUME_COUNT 8u" in read("src/avatar_catalog.h"),
+    "AETHER avatar selector is integrated": "g_avatar_active" in main and "AETHER_BTN_TRIANGLE" in main,
+    "248-entry content catalogue is compiled": "src/content_catalog.o" in make and "AETHER_CONTENT_TOTAL 248u" in read("src/content_catalog.h") and "AETHER_CONTENT_WORLD_EVENT" in read("src/content_catalog.h"),
+    "24-skill progression is available in the market": "AETHER_SKILL_COUNT 24" in read("src/skills.h") and "aether_skills_unlock(&g_skills" in main and "SKILLS" in main,
+    "unlocked skill passives feed the gameplay simulation": "g_world.skill_mask = g_skills.unlocked_mask" in main and "(1u << 20)" in read("src/world.c"),
+    "AETHER neural pulse has controller and gameplay integration": "aether_world_neural_pulse(&g_world)" in main and "SELECT L1 NEURAL PULSE" in main,
+    "localized mission HUD is rendered": "draw_bitmap_text(q, 26, 82" in main and "aether_language_mission_title" in main,
+    "market menu is wired to controller": "update_shop_menu(buttons" in main and "AETHER_BTN_L3" in main,
+    "market menu renders catalog and wallet": "draw_shop_menu(q)" in main and "g_commerce.credits" in main,
+    "contextual vehicle and home entry exists": "update_world_interaction(buttons)" in main and "g_vehicle_mode" in main and "g_home_interior" in main,
+    "vehicle driving and home interior are rendered": "update_vehicle_driving(buttons" in main and "draw_home_interior(q)" in main,
+    "buildings have staged damage and collapse": "collapse_stage" in read("src/world.h") and "aether_world_damage_building" in read("src/world.c") and "collapse_stage>=3u" in main,
+    "expanded vehicle and property catalog": "AETHER_VEHICLE_COUNT 20" in (root / "src/commerce.h").read_text() and "AETHER_HOME_COUNT 8" in (root / "src/commerce.h").read_text(),
+}
+for name, ok in checks.items():
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}")
+if not all(checks.values()):
+    raise SystemExit("Static compatibility guard failed")
+
+# Compile the actual video.c against a tiny host stub, then exercise both regions.
+with tempfile.TemporaryDirectory(prefix="aether-video-test-") as td:
+    td = Path(td)
+    (td / "graph.h").write_text(
+        "#define GRAPH_MODE_PAL 1\n#define GRAPH_MODE_NTSC 0\n"
+        "int graph_get_region(void);\n"
+        "int graph_initialize(int,int,int,int,int,int);\n"
+    )
+    (td / "test.c").write_text("""
+#include <stdio.h>
+#include "graph.h"
+#include "video.h"
+static int region = GRAPH_MODE_NTSC;
+int graph_get_region(void) { return region; }
+int graph_initialize(int a,int b,int c,int d,int e,int f) {
+    return (a==123 && b==640 && c==448 && d==16 && e==0 && f==0) ? 0 : -1;
+}
+int main(void) {
+    if (aether_video_region() != GRAPH_MODE_NTSC) return 1;
+    if (aether_video_fixed_step(GRAPH_MODE_NTSC) < 0.0166f ||
+        aether_video_fixed_step(GRAPH_MODE_NTSC) > 0.0167f) return 2;
+    if (aether_video_region_name(GRAPH_MODE_NTSC)[0] != 'N') return 3;
+    region = GRAPH_MODE_PAL;
+    if (aether_video_region() != GRAPH_MODE_PAL) return 4;
+    if (aether_video_fixed_step(GRAPH_MODE_PAL) < 0.0199f ||
+        aether_video_fixed_step(GRAPH_MODE_PAL) > 0.0201f) return 5;
+    if (aether_video_region_name(GRAPH_MODE_PAL)[0] != 'P') return 6;
+    if (!aether_video_initialize(123,640,448,16)) return 7;
+    puts("PASS: NTSC/PAL selector and initialization unit tests");
+    return 0;
+}
+""")
+    subprocess.run([
+        "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
+        "-I", str(td), "-I", str(root / "src"),
+        str(root / "src/video.c"), str(td / "test.c"), "-o", str(td / "test")
+    ], check=True)
+    subprocess.run([str(td / "test")], check=True)
+subprocess.run(["python3", str(root / "tests/mc_save_host.py")], check=True)
+print(f"PASS: {len(checks)} static guards plus NTSC/PAL and memory-card host unit tests")
+--- tests/gameplay_logic.py
+#!/usr/bin/env python3
+"""Host-side regression tests for core AETHER gameplay systems."""
+from pathlib import Path
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
+    td = Path(td)
+    (td / "tamtypes.h").write_text(
+        "#ifndef TEST_TAMTYPES_H\n#define TEST_TAMTYPES_H\n"
+        "#include <stdint.h>\ntypedef uint8_t u8; typedef int8_t s8; typedef uint16_t u16; typedef uint32_t u32;\n"
+        "#endif\n"
+    )
+    (td / "test.c").write_text(r"""
+#include <assert.h>
+#include <stdio.h>
+#include "world.h"
+#include "story.h"
+#include "commerce.h"
+#include "skills.h"
+#include "regions.h"
+#include "language.h"
+#include "save.h"
+#include "coop_camera.h"
+#include "coop_session.h"
+#include "appearance.h"
+#include "relationship.h"
+#include "npc_world.h"
+#include "content_catalog.h"
+#include "economy.h"
+#include "indonesia.h"
+#include "effects.h"
+#include "vehicle_damage.h"
+#include "traffic.h"
+#include "weather.h"
+
+int main(void) {
+    AetherWorld w;
+    AetherEffects effects;
+    AetherEffects stagger_effects;
+    AetherEffects saturated_effects;
+    AetherVehicleDamage vehicle_damage;
+    u32 effect_i;
+    volatile float effect_zero = 0.0f;
+    AetherWorld pulse_world;
+    AetherWorld skill_world;
+    AetherStory story;
+    AetherCommerce shop;
+    AetherEconomy economy;
+    AetherIndonesiaState indonesia;
+    u32 economy_wallet = 60000u;
+    AetherSkillState skills;
+    AetherRegionState regions;
+    AetherLanguage language;
+    AetherSaveData save_in, save_out;
+    AetherCoopCameraState camera;
+    AetherCoopSession coop;
+    AetherAppearance appearance, presets[AETHER_APPEARANCE_PRESET_COUNT];
+    AetherRelationshipSystem relationships;
+    AetherRelationshipSystem npc_relationships;
+    u32 npc_wallet = 900u;
+    u32 relationship_wallet = 1200u;
+    u32 salon_wallet = 2000u;
+    u8 save_image[AETHER_SAVE_SIZE];
+    u8 legacy_image[64];
+    u8 version3_image[AETHER_SAVE_SIZE];
+    u8 version5_image[AETHER_SAVE_SIZE];
+    u32 legacy_checksum;
+    {
+        AetherWeather a,b;
+        aether_weather_init(&a,1234u,AETHER_CLIMATE_ALPINE);
+        /* Exhaustively validate all 38 province IDs against metadata and climate presets. */
+        {
+            u8 province_id;
+            for (province_id = 0u; province_id < AETHER_ID_PROVINCE_COUNT; ++province_id) {
+                const AetherIndonesiaProvince *province = aether_indonesia_province(province_id);
+                AetherClimate expected = (province_id == 32u || province_id == 35u ||
+                    province_id == 36u) ? AETHER_CLIMATE_ALPINE : AETHER_CLIMATE_TROPICAL;
+                assert(province != 0);
+                assert(province->id == province_id);
+                assert(province->province != 0 && province->province[0] != '\0');
+                assert(aether_weather_climate_for_province(province_id) == expected);
+                aether_weather_apply_province(&a, province_id);
+                assert(a.climate == expected);
+            }
+            assert(aether_indonesia_province(AETHER_ID_PROVINCE_COUNT) == 0);
+            assert(aether_weather_climate_for_province(AETHER_ID_PROVINCE_COUNT) ==
+                   AETHER_CLIMATE_TEMPERATE);
+            assert(aether_weather_climate_for_province(255u) == AETHER_CLIMATE_TEMPERATE);
+            /* The sentinel means "no active province": do not reset current climate. */
+            aether_weather_apply_province(&a, AETHER_ID_NO_PROVINCE);
+            assert(a.climate == AETHER_CLIMATE_TROPICAL);
+        }
+        assert(aether_weather_climate_for_region(0u)==AETHER_CLIMATE_TROPICAL);
+        assert(aether_weather_climate_for_region(1u)==AETHER_CLIMATE_TROPICAL);
+        assert(aether_weather_climate_for_region(2u)==AETHER_CLIMATE_TEMPERATE);
+        assert(aether_weather_climate_for_region(3u)==AETHER_CLIMATE_ALPINE);
+        assert(aether_weather_climate_for_region(4u)==AETHER_CLIMATE_TEMPERATE);
+        assert(aether_weather_climate_for_region(255u)==AETHER_CLIMATE_TEMPERATE);
+        aether_weather_apply_region(&a,0u);assert(a.climate==AETHER_CLIMATE_TROPICAL);
+        aether_weather_apply_region(&a,1u);assert(a.climate==AETHER_CLIMATE_TROPICAL);
+        aether_weather_apply_region(&a,3u);assert(a.climate==AETHER_CLIMATE_ALPINE);
+        /* Exercise the actual campaign-region progression and climate hand-off. */
+        {
+            AetherRegionState rs;
+            aether_regions_init(&rs);
+            assert(rs.current_region==0u && rs.region_changed);
+            aether_weather_apply_region(&a,rs.current_region);
+            assert(a.climate==AETHER_CLIMATE_TROPICAL);
+            aether_regions_update(&rs,10u);
+            assert(rs.current_region==1u && rs.region_changed);
+            aether_weather_apply_region(&a,rs.current_region);
+            assert(a.climate==AETHER_CLIMATE_TROPICAL);
+            aether_regions_update(&rs,20u);
+            assert(rs.current_region==2u && rs.region_changed);
+            aether_weather_apply_region(&a,rs.current_region);
+            assert(a.climate==AETHER_CLIMATE_TEMPERATE);
+            aether_regions_update(&rs,30u);
+            assert(rs.current_region==3u && rs.region_changed);
+            aether_weather_apply_region(&a,rs.current_region);
+            assert(a.climate==AETHER_CLIMATE_ALPINE);
+        }
+        aether_weather_apply_region(&a,255u);assert(a.climate==AETHER_CLIMATE_ALPINE);
+        aether_weather_apply_region(0,3u);
+        aether_weather_apply_province(&a,255u);assert(a.climate==AETHER_CLIMATE_ALPINE);
+        aether_weather_init(&b,4321u,(AetherClimate)-1);
+        assert(b.climate==AETHER_CLIMATE_TEMPERATE&&b.temperature_c==18.0f);
+        aether_weather_set_climate(&b,(AetherClimate)-1);
+        assert(b.climate==AETHER_CLIMATE_TEMPERATE);
+        aether_weather_init(&b,1234u,AETHER_CLIMATE_ALPINE);
+        aether_weather_force(&a,AETHER_WEATHER_SNOW);aether_weather_force(&b,AETHER_WEATHER_SNOW);
+        assert(a.type==AETHER_WEATHER_SNOW&&aether_weather_is_precipitating(&a));
+        aether_weather_update(&a,10.0f);aether_weather_update(&b,0.25f);
+        assert(a.snow_cover>0.0f&&a.snow_cover<=1.0f&&a.snow_cover==b.snow_cover);
+        aether_weather_set_climate(&a,AETHER_CLIMATE_TROPICAL);assert(a.type==AETHER_WEATHER_RAIN);
+        aether_weather_set_climate(&a,(AetherClimate)-1);assert(a.climate==AETHER_CLIMATE_TROPICAL);
+        aether_weather_force(&a,AETHER_WEATHER_SNOW);assert(a.type!=AETHER_WEATHER_SNOW);
+        aether_weather_force(&a,AETHER_WEATHER_CLEAR);assert(!aether_weather_is_precipitating(&a));
+        aether_weather_update(&a,-1.0f);aether_weather_update(&a,11.0f);
+        assert(a.snow_cover>=0.0f&&a.snow_cover<=1.0f);
+        /* NaN and infinity must be ignored without mutating deterministic state. */
+        {
+            volatile float zero = 0.0f;
+            float nan_step = zero / zero;
+            float infinite_step = 1.0f / zero;
+            AetherWeather before = a;
+            aether_weather_update(&a, nan_step);
+            aether_weather_update(&a, infinite_step);
+            assert(a.type == before.type && a.climate == before.climate);
+            assert(a.intensity == before.intensity && a.wind == before.wind);
+            assert(a.temperature_c == before.temperature_c);
+            assert(a.snow_cover == before.snow_cover);
+            assert(a.transition_seconds == before.transition_seconds);
+            assert(a.remaining_seconds == before.remaining_seconds);
+            assert(a.random_state == before.random_state);
+        }
+    }
+    /* Deterministic weather stress: long runs, climate changes and invalid inputs. */
+    {
+        AetherWeather wa, wb;
+        u32 wi;
+        aether_weather_init(&wa, 0xA37E4u, AETHER_CLIMATE_ALPINE);
+        aether_weather_init(&wb, 0xA37E4u, AETHER_CLIMATE_ALPINE);
+        for (wi = 0u; wi < 5000u; ++wi) {
+            float step = (wi % 7u == 0u) ? 0.25f : 0.016f;
+            aether_weather_update(&wa, step);
+            aether_weather_update(&wb, step);
+            assert(wa.type == wb.type && wa.random_state == wb.random_state);
+            assert(wa.snow_cover >= 0.0f && wa.snow_cover <= 1.0f);
+            assert(wa.intensity >= 0.0f && wa.intensity <= 1.0f);
+            assert(wa.wind >= 0.0f && wa.wind <= 1.0f);
+            assert(wa.temperature_c >= -20.0f && wa.temperature_c <= 40.0f);
+            assert(wa.remaining_seconds >= 0.0f);
+            assert(wa.transition_seconds >= 0.0f);
+        }
+        aether_weather_set_climate(&wa, AETHER_CLIMATE_TROPICAL);
+        assert(wa.climate == AETHER_CLIMATE_TROPICAL);
+        aether_weather_force(&wa, AETHER_WEATHER_SNOW);
+        assert(wa.type != AETHER_WEATHER_SNOW);
+        aether_weather_force(&wa, (AetherWeatherType)-1);
+        assert(wa.type != (AetherWeatherType)-1);
+        aether_weather_set_climate(&wa, (AetherClimate)-1);
+        assert(wa.climate == AETHER_CLIMATE_TROPICAL);
+        aether_weather_update(&wa, -1.0f);
+        aether_weather_update(&wa, 11.0f);
+        aether_weather_update(&wa, 0.0f / effect_zero);
+        assert(wa.snow_cover >= 0.0f && wa.snow_cover <= 1.0f);
+        assert(aether_weather_is_precipitating(0) == 0);
+        aether_weather_init(&wa, 7u, AETHER_CLIMATE_TROPICAL);
+        aether_weather_init(&wb, 7u, AETHER_CLIMATE_TROPICAL);
+        for (wi = 0u; wi < 5000u; ++wi) {
+            aether_weather_update(&wa, 0.02f);
+            aether_weather_update(&wb, 0.02f);
+            assert(wa.type == wb.type && wa.random_state == wb.random_state);
+            assert(wa.snow_cover == 0.0f);
+        }
+    }
+    aether_vehicle_damage_init(&vehicle_damage);
+    assert(vehicle_damage.health == 100.0f);
+    assert(aether_vehicle_can_drive(&vehicle_damage));
+    assert(aether_vehicle_damage_apply(&vehicle_damage, 30.0f));
+    assert(vehicle_damage.health == 70.0f && vehicle_damage.state == AETHER_VEHICLE_DAMAGED);
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 20.0f)); /* impact cooldown */
+    for (int vd = 0; vd < 8; ++vd) (void)aether_vehicle_damage_update(&vehicle_damage, 0.1f);
+    assert(aether_vehicle_damage_apply(&vehicle_damage, 200.0f));
+    assert(vehicle_damage.health == 0.0f && vehicle_damage.state == AETHER_VEHICLE_DISABLED);
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    for (int vd = 0; vd < 9; ++vd) assert(!aether_vehicle_damage_update(&vehicle_damage, 1.0f));
+    assert(aether_vehicle_damage_update(&vehicle_damage, 1.0f));
+    assert(vehicle_damage.state == AETHER_VEHICLE_EXPLODED);
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    aether_vehicle_damage_reset(&vehicle_damage);
+    assert(vehicle_damage.state == AETHER_VEHICLE_INTACT && aether_vehicle_can_drive(&vehicle_damage));
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, -1.0f));
+    assert(!aether_vehicle_damage_apply(0, 10.0f));
+    /* Reject non-finite damage and corrupt vehicle state without mutation. */
+    aether_vehicle_damage_reset(&vehicle_damage);
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 1.0f / effect_zero));
+    assert(vehicle_damage.health == 100.0f && vehicle_damage.state == AETHER_VEHICLE_INTACT);
+    vehicle_damage.health = 0.0f / effect_zero;
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 10.0f));
+    assert(vehicle_damage.health != vehicle_damage.health);
+    vehicle_damage.health = 100.0f;
+    vehicle_damage.state = (u8)255u;
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 10.0f));
+    assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
+    aether_vehicle_damage_reset(&vehicle_damage);
+    assert(!aether_vehicle_damage_update(0, 0.1f));
+    /* Contradictory state/health pairs must never be drivable or mutate. */
+    aether_vehicle_damage_reset(&vehicle_damage);
+    vehicle_damage.health = 0.0f;
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 10.0f));
+    assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
+    vehicle_damage.state = AETHER_VEHICLE_DAMAGED;
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
+    vehicle_damage.state = AETHER_VEHICLE_DISABLED;
+    vehicle_damage.health = 10.0f;
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 1.0f));
+    assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
+    vehicle_damage.state = AETHER_VEHICLE_EXPLODED;
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    aether_vehicle_damage_reset(&vehicle_damage);
+    aether_effects_init(&effects);
+    assert(aether_effects_active_count(&effects) == 0u);
+    aether_effects_burst(&effects, 0.0f, 1.0f, 0.0f);
+    assert(aether_effects_active_count(&effects) == 10u);
+    /* Half-pool update scheduling carries exact elapsed time across frames. */
+    {
+        const AetherEffect *first;
+        const AetherEffect *second;
+        u32 si;
+        aether_effects_init(&stagger_effects);
+        for (si = 0u; si < 17u; ++si)
+            assert(aether_effects_spawn(&stagger_effects, AETHER_EFFECT_DEBRIS,
+                (float)si, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.5f));
+        first = aether_effects_get(&stagger_effects, 0u);
+        second = aether_effects_get(&stagger_effects, 16u);
+        assert(first != 0 && second != 0);
+        aether_effects_update(&stagger_effects, 0.05f);
+        assert(first->age == 0.05f);
+        assert(second->age == 0.0f && second->pending_dt == 0.05f);
+        aether_effects_update(&stagger_effects, 0.05f);
+        assert(second->age == 0.1f && second->pending_dt == 0.0f);
+        assert(first->age == 0.05f && first->pending_dt == 0.05f);
+        aether_effects_update(&stagger_effects, 0.05f);
+        assert(first->age > 0.149f && first->age < 0.151f);
+    }
+    for (effect_i = 0u; effect_i < 200u; ++effect_i)
+        (void)aether_effects_spawn(&effects, AETHER_EFFECT_DEBRIS,
+            (float)effect_i * 3.0f, 1.0f, 20.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.5f);
+    assert(aether_effects_active_count(&effects) <= AETHER_EFFECT_CAPACITY);
+    assert(effects.dropped_visuals + effects.merged_visuals > 0u);
+    aether_effects_update(&effects, 5.0f);
+    assert(aether_effects_active_count(&effects) <= AETHER_EFFECT_CAPACITY);
+    aether_effects_update(&effects, -1.0f);
+    aether_effects_update(&effects, 0.0f / effect_zero);
+    assert(aether_effects_get(&effects, AETHER_EFFECT_CAPACITY) == 0);
+    aether_effects_init(&effects);
+    assert(aether_effects_active_count(&effects) == 0u);
+    /* Overflow telemetry must saturate rather than wrap after extreme uptime. */
+    aether_effects_init(&saturated_effects);
+    saturated_effects.dropped_visuals = 0xFFFFFFFFu;
+    for (effect_i = 0u; effect_i < AETHER_EFFECT_CAPACITY; ++effect_i)
+        assert(aether_effects_spawn(&saturated_effects, AETHER_EFFECT_DEBRIS,
+            (float)effect_i * 10.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.5f));
+    assert(!aether_effects_spawn(&saturated_effects, AETHER_EFFECT_DEBRIS,
+        1000.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.5f));
+    assert(saturated_effects.dropped_visuals == 0xFFFFFFFFu);
+    aether_effects_init(&saturated_effects);
+    saturated_effects.merged_visuals = 0xFFFFFFFFu;
+    for (effect_i = 0u; effect_i < AETHER_EFFECT_CAPACITY; ++effect_i)
+        assert(aether_effects_spawn(&saturated_effects, AETHER_EFFECT_SMOKE,
+            0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.5f));
+    assert(aether_effects_spawn(&saturated_effects, AETHER_EFFECT_SMOKE,
+        0.5f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.5f));
+    assert(saturated_effects.merged_visuals == 0xFFFFFFFFu);
+    aether_relationship_init(&relationships);
+    aether_relationship_init(&npc_relationships);
+    aether_npc_register_all(&npc_relationships);
+    aether_npc_world_init();
+    assert(aether_npc_nearest(-10.0f, -10.0f) == 0u);
+    {
+        const AetherNpcProfile *before = aether_npc_profile(0u);
+        float start_x = before->x, start_z = before->z;
+        volatile float npc_zero_dt = 0.0f;
+        aether_npc_world_update(0.1f, 0.0f);
+        assert(aether_npc_profile(0u)->x != start_x || aether_npc_profile(0u)->z != start_z);
+        assert(aether_npc_profile(0u)->x >= -AETHER_NPC_QUERY_LIMIT &&
+               aether_npc_profile(0u)->x <= AETHER_NPC_QUERY_LIMIT);
+        assert(aether_npc_profile(0u)->z >= -AETHER_NPC_QUERY_LIMIT &&
+               aether_npc_profile(0u)->z <= AETHER_NPC_QUERY_LIMIT);
+        {
+            float phase_x = aether_npc_profile(0u)->x;
+            float phase_z = aether_npc_profile(0u)->z;
+            int si;
+            for (si = 0; si < 100; ++si) aether_npc_world_update(0.1f, 150.0f);
+            assert(aether_npc_profile(0u)->x != phase_x || aether_npc_profile(0u)->z != phase_z);
+            for (si = 0; si < 100; ++si) aether_npc_world_update(0.1f, 250.0f);
+            assert(aether_npc_profile(0u)->x >= -AETHER_NPC_QUERY_LIMIT && aether_npc_profile(0u)->x <= AETHER_NPC_QUERY_LIMIT);
+            assert(aether_npc_profile(0u)->z >= -AETHER_NPC_QUERY_LIMIT && aether_npc_profile(0u)->z <= AETHER_NPC_QUERY_LIMIT);
+        }
+
+        start_x = aether_npc_profile(0u)->x;
+        start_z = aether_npc_profile(0u)->z;
+        aether_npc_world_update(-0.1f, 0.0f);
+        aether_npc_world_update(npc_zero_dt / npc_zero_dt, 0.0f);
+        aether_npc_world_update(2.0f, 0.0f);
+        assert(aether_npc_profile(0u)->x == start_x &&
+               aether_npc_profile(0u)->z == start_z);
+    }
+    assert(aether_npc_nearest(0.0f, 0.0f) == AETHER_NPC_NONE);
+    /* Invalid world coordinates must never select an arbitrary NPC. */
+    {
+        volatile float npc_zero = 0.0f;
+        float npc_nan = npc_zero / npc_zero;
+        float npc_inf = 1.0f / npc_zero;
+        assert(aether_npc_nearest(npc_nan, -10.0f) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(-10.0f, npc_nan) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(npc_inf, 0.0f) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(0.0f, -npc_inf) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(1000.0f, 0.0f) == AETHER_NPC_NONE);
+        assert(aether_npc_nearest(0.0f, -1000.0f) == AETHER_NPC_NONE);
+    }
+    /* NPC billboard scale rejects invalid depth and clamps near-camera size. */
+    assert(aether_npc_render_scale(20.0f, 10.0f) == 28.5f);
+    assert(aether_npc_render_scale(10.0f, 5.0f) == 32.0f);
+    assert(aether_npc_render_scale(300.0f, 0.0f) == 0.0f);
+    assert(aether_npc_render_scale(1.0f, 1.0f) == 0.0f);
+    assert(aether_npc_render_scale(0.0f/0.0f, 0.0f) == 0.0f);
+    assert(aether_npc_render_scale(1.0f/0.0f, 0.0f) == 0.0f);
+    assert(aether_npc_render_scale(10.0f, -5000.0f) == 0.0f);
+    assert(aether_npc_profile(0u) != 0);
+    assert(aether_npc_profile(AETHER_NPC_COUNT) == 0);
+    assert(!aether_npc_apply_action(&npc_relationships, AETHER_NPC_COUNT,
+                                    AETHER_NPC_ACTION_KIND, &npc_wallet));
+    assert(!aether_npc_apply_action(&npc_relationships, 0u,
+                                    (AetherNpcAction)99, &npc_wallet));
+    assert(aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_KIND, &npc_wallet));
+    for (int ni = 0; ni < 10; ++ni)
+        assert(aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_KIND, &npc_wallet));
+    assert(npc_relationships.people[0].affinity >= 40u);
+    assert(aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_DATE, &npc_wallet));
+    assert(npc_wallet == 750u && npc_relationships.dates_completed == 1u);
+    assert(!aether_npc_apply_action(&npc_relationships, 0u, AETHER_NPC_ACTION_CONSENT, &npc_wallet));
+    assert(!aether_relationship_register(&relationships, 0u, 17u));
+    assert(aether_relationship_register(&relationships, 0u, 21u));
+    assert(aether_relationship_dialogue(&relationships, 0u, AETHER_DIALOGUE_KIND));
+    assert(!aether_relationship_dialogue(&relationships, 0u, AETHER_DIALOGUE_FLIRT));
+    for (int ri = 0; ri < 9; ++ri)
+        assert(aether_relationship_dialogue(&relationships, 0u, AETHER_DIALOGUE_KIND));
+    assert(relationships.people[0].affinity >= 40u);
+    assert(aether_relationship_date(&relationships, 0u, &relationship_wallet, AETHER_DATE_GREAT));
+    assert(relationship_wallet == 1050u && relationships.dates_completed == 1u);
+    while (relationships.people[0].affinity < 80u)
+        assert(aether_relationship_date(&relationships, 0u, &relationship_wallet, AETHER_DATE_GREAT));
+    assert(relationships.people[0].stage >= AETHER_RELATIONSHIP_DATING);
+    assert(!aether_relationship_fade_to_black_allowed(&relationships, 0u));
+    assert(aether_relationship_set_consent(&relationships, 0u, 1));
+    assert(aether_relationship_fade_to_black_allowed(&relationships, 0u));
+    assert(aether_relationship_set_consent(&relationships, 0u, 0));
+    assert(!aether_relationship_fade_to_black_allowed(&relationships, 0u));
+    aether_appearance_default(&appearance);
+    assert(aether_appearance_valid(&appearance));
+    assert(aether_salon_price(AETHER_SALON_HAIRCUT) == 180u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_HAIRCUT, 7u, 0u));
+    assert(appearance.hair_style == 7u && salon_wallet == 1820u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_DYE, 4u, 0u));
+    assert(appearance.hair_color == 4u && salon_wallet == 1560u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_FACE, 3u, 2u));
+    assert(appearance.face_shape == 3u && appearance.face_detail == 2u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 4u, 0u));
+    assert(appearance.body_build == 4u && salon_wallet == 640u);
+    assert(aether_salon_price(AETHER_SALON_SKIN) == 350u);
+    assert(aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_SKIN, 5u, 0u));
+    assert(appearance.skin_tone == 5u && salon_wallet == 290u);
+    aether_appearance_save_preset(&appearance, presets, 1u);
+    aether_appearance_default(&appearance);
+    assert(aether_appearance_load_preset(&appearance, presets, 1u));
+    assert(appearance.hair_style == 7u && appearance.body_build == 4u);
+    assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_HAIRCUT, 99u, 0u));
+    salon_wallet = 0u;
+    assert(!aether_salon_apply(&appearance, &salon_wallet, AETHER_SALON_BODY, 2u, 0u));
+    assert(appearance.body_build == 4u && salon_wallet == 0u);
+    assert(!aether_appearance_set_hair_color(&appearance, 99u));
+    aether_coop_camera_init(&camera, (AetherCoopCameraMode)99);
+    assert(camera.mode == AETHER_COOP_CAMERA_AUTO);
+    assert(camera.layout == AETHER_COOP_LAYOUT_SHARED);
+    aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
+    assert(aether_coop_camera_update(&camera, 0, 0, 10, 0) == AETHER_COOP_LAYOUT_SHARED);
+    assert(aether_coop_camera_update(&camera, 0, 0, 18, 0) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    assert(aether_coop_camera_update(&camera, 0, 0, 15, 0) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    assert(aether_coop_camera_update(&camera, 0, 0, 13, 0) == AETHER_COOP_LAYOUT_SHARED);
+    aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_SPLIT);
+    assert(aether_coop_camera_update(&camera, 0, 0, 1, 1) == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_SHARED);
+    assert(aether_coop_camera_update(&camera, 0, 0, 100, 100) == AETHER_COOP_LAYOUT_SHARED);
+    {
+        volatile float camera_zero = 0.0f;
+        float camera_nan = camera_zero / camera_zero;
+        aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_SHARED);
+        assert(aether_coop_camera_update(&camera, camera_nan, 0, 10000, -10000) ==
+               AETHER_COOP_LAYOUT_SHARED);
+        aether_coop_camera_set_mode(&camera, AETHER_COOP_CAMERA_AUTO);
+        /* NaN becomes zero; the two finite far-away coordinates still trigger AUTO split. */
+        assert(aether_coop_camera_update(&camera, camera_nan, 0, 10000, -10000) ==
+               AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    }
+    /* Direct camera API also bounds infinities and repairs corrupt policy state. */
+    {
+        volatile float zero = 0.0f;
+        float infinity = 1.0f / zero;
+        aether_coop_camera_init(&camera, AETHER_COOP_CAMERA_AUTO);
+        assert(aether_coop_camera_update(&camera, infinity, 0.0f,
+                                         -infinity, 0.0f) ==
+               AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+        camera.split_distance = -1.0f;
+        camera.merge_distance = 999.0f;
+        camera.layout = (AetherCoopCameraLayout)99;
+        assert(aether_coop_camera_update(&camera, 0.0f, 0.0f,
+                                         1.0f, 1.0f) ==
+               AETHER_COOP_LAYOUT_SHARED);
+        assert(camera.split_distance == 18.0f);
+        assert(camera.merge_distance == 9.0f);
+        assert(camera.layout == AETHER_COOP_LAYOUT_SHARED);
+        /* Custom split thresholds must always retain a smaller merge threshold. */
+        camera.split_distance = 10.0f;
+        camera.merge_distance = 20.0f;
+        camera.layout = AETHER_COOP_LAYOUT_SPLIT_VERTICAL;
+        assert(aether_coop_camera_update(&camera, 0.0f, 0.0f,
+                                         6.0f, 0.0f) ==
+               AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+        assert(camera.merge_distance == 5.0f);
+        assert(aether_coop_camera_update(&camera, 0.0f, 0.0f,
+                                         4.0f, 0.0f) ==
+               AETHER_COOP_LAYOUT_SHARED);
+        camera.mode = (AetherCoopCameraMode)99;
+        assert(aether_coop_camera_update(&camera, 0.0f, 0.0f,
+                                         20.0f, 0.0f) ==
+               AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+        assert(camera.mode == AETHER_COOP_CAMERA_AUTO);
+    }
+
+    aether_coop_session_init(&coop);
+    assert(coop.player2.attack_timer == 0.0f);
+    assert(!coop.player2.jumping && !coop.player2.parkour);
+    assert(coop.player2.parkour_target_y == 0.0f);
+    /* Corrupted Player 2 state must be normalized before camera/combat math. */
+    {
+        volatile float zero = 0.0f;
+        float invalid = zero / zero;
+        float infinity = 1.0f / zero;
+        aether_world_init(&w);
+        coop.player2.position.x = invalid;
+        coop.player2.position.y = invalid;
+        coop.player2.position.z = infinity;
+        coop.player2.velocity.y = infinity;
+        coop.player2.health = infinity;
+        coop.player2.biomass = invalid;
+        coop.player2.attack_timer = invalid;
+        coop.player2.yaw = invalid;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0, 1.0f / 60.0f);
+        assert(coop.player2.position.x == 0.0f);
+        assert(coop.player2.position.y == 0.0f);
+        assert(coop.player2.position.z == 42.0f);
+        assert(coop.player2.velocity.y == 42.0f);
+        assert(coop.player2.health == 100.0f);
+        assert(coop.player2.biomass == 0.0f);
+        assert(coop.player2.attack_timer == 0.0f);
+        assert(coop.player2.yaw == 0.0f);
+        assert(w.camera.target.x == 0.0f && w.camera.target.z == 21.0f);
+        /* NaN health is treated as downed instead of leaking through comparisons. */
+        coop.player2.health = invalid;
+        coop.respawn_timer = 0.0f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0, 1.0f / 60.0f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer > 2.9f && coop.respawn_timer <= 3.0f);
+
+        /* An infinite timer must not trap Player 2 in an endless downed state. */
+        aether_coop_session_init(&coop);
+        aether_world_init(&w);
+        coop.respawn_timer = infinity;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer > 2.9f && coop.respawn_timer <= 3.0f);
+
+        /* Negative timers are normalized without downing a healthy player. */
+        aether_coop_session_init(&coop);
+        aether_world_init(&w);
+        coop.respawn_timer = -5.0f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
+        assert(coop.player2.health == 100.0f);
+        assert(coop.respawn_timer == 0.0f);
+    }
+    aether_coop_session_init(&coop);
+    /* Co-op simulation clamps stalled/invalid frame deltas safely. */
+    aether_world_init(&w);
+    aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                               AETHER_BTN_RIGHT, 10.0f);
+    assert(coop.player2.position.x <= 3.001f);
+    assert(coop.player2.position.x >= 2.999f);
+    /* Non-finite Player 1 coordinates must not poison the shared camera. */
+    {
+        volatile float zero = 0.0f;
+        float invalid_coordinate = zero / zero;
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        aether_coop_session_update(&coop, &w, invalid_coordinate,
+                                   invalid_coordinate, 0, 1.0f / 60.0f);
+        assert(w.camera.target.x == 1.25f);
+        assert(w.camera.target.z == 0.0f);
+        assert(w.camera.position.x == w.camera.target.x);
+        assert(w.camera.position.z > w.camera.target.z + 11.0f);
+        assert(w.camera.position.z < w.camera.target.z + 13.0f);
+        assert(coop.separation < 10.0f);
+    }
+    {
+        float before = coop.player2.position.x;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_RIGHT, -1.0f);
+        assert(coop.player2.position.x == before);
+    }
+    {
+        /* SHARED policy must never split, even at maximum player separation. */
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        coop.player2.position.x = 42.0f;
+        aether_coop_session_update(&coop, &w, -42.0f, 0.0f, 0u, 1.0f / 60.0f);
+        assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+        assert(coop.out_of_range == 1u);
+        assert(w.camera.position.x == 0.0f);
+        assert(w.camera.position.z == 21.0f);
+    }
+    {
+        /* Player 2 attacks are edge-triggered and award a shared campaign kill. */
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        for (int ei = 0; ei < AETHER_ENEMY_COUNT; ++ei) w.enemies[ei].active = 0;
+        w.enemies[0].active = 1u;
+        w.enemies[0].health = 50.0f;
+        w.enemies[0].position.x = coop.player2.position.x;
+        w.enemies[0].position.z = coop.player2.position.z;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_CROSS, 1.0f / 60.0f);
+        assert(w.enemies[0].active && w.enemies[0].health == 15.0f);
+        assert(w.total_kills == 0u);
+        /* Holding the attack button does not repeat a one-shot attack. */
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_CROSS, 1.0f / 60.0f);
+        assert(w.enemies[0].health == 15.0f);
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_CROSS, 1.0f / 60.0f);
+        assert(!w.enemies[0].active && w.total_kills == 1u);
+    }
+    /* Player 2 is downed at zero health, cannot act, and respawns beside Player 1. */
+    {
+        float downed_x;
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        for (int ei = 0; ei < AETHER_ENEMY_COUNT; ++ei)
+            w.enemies[ei].active = 0u;
+        w.enemies[0].active = 1u;
+        w.enemies[0].archetype = 1u;
+        w.enemies[0].health = 100.0f;
+        w.enemies[0].attack_cooldown = 0.0f;
+        /* Keep the enemy inside melee range but outside the zero-distance aggro guard. */
+        w.enemies[0].position.x = coop.player2.position.x + 0.75f;
+        w.enemies[0].position.z = coop.player2.position.z;
+        coop.player2.health = 3.0f;
+        coop.player2.sprinting = 1u;
+        coop.player2.jumping = 1u;
+        coop.player2.parkour = 1u;
+        coop.player2.climbing = 1u;
+        coop.player2.gliding = 1u;
+        coop.player2.wall_running = 1u;
+        coop.player2.position.y = 2.0f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+        assert(!coop.player2.sprinting && !coop.player2.jumping &&
+               !coop.player2.parkour && !coop.player2.climbing &&
+               !coop.player2.gliding && !coop.player2.wall_running);
+        assert(coop.player2.position.y == 0.0f);
+        assert(coop.respawn_timer == 3.0f);
+        downed_x = coop.player2.position.x;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_RIGHT | AETHER_BTN_CROSS,
+                                   0.1f);
+        assert(coop.player2.position.x == downed_x);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer > 0.0f);
+        for (int ri = 0; ri < 31; ++ri)
+            aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 0.1f);
+        assert(coop.respawn_timer == 0.0f);
+        assert(coop.player2.health == 100.0f);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+        assert(coop.player2.biomass == 50.0f);
+        assert(coop.player2.position.x == 2.5f);
+        assert(coop.player2.position.z == 0.0f);
+        assert(coop.player2.attack_timer == 0.0f);
+        assert(!coop.player2.attacking && !coop.player2.apex_mode);
+    }
+    /* Respawn countdown clamps negative and oversized frame deltas. */
+    {
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        coop.player2.health = 0.0f;
+        coop.respawn_timer = 1.0f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, -0.5f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer == 1.0f);
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 10.0f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer > 0.89f && coop.respawn_timer < 0.91f);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    }
+    /* Restore the independent co-op fixture for the later movement/combat tests. */
+    aether_world_init(&w);
+    aether_coop_session_init(&coop);
+    /* Co-op input sanitizes NaN time and player coordinates before camera math. */
+    {
+        volatile float zero = 0.0f;
+        float invalid_dt = zero / zero;
+        float unchanged_x = coop.player2.position.x;
+        aether_coop_session_update(&coop, &w, invalid_dt, 999.0f,
+                                   AETHER_BTN_RIGHT, invalid_dt);
+        assert(coop.player2.position.x == unchanged_x);
+        assert(coop.player2.position.z == 0.0f);
+        assert(w.camera.target.x == unchanged_x * 0.5f);
+        assert(w.camera.target.z == 21.0f); /* P1 Z clamps to 42; midpoint with P2 Z=0 */
+        /* A long frame is capped; P2 remains inside the world boundary. */
+        coop.player2.position.x = 41.9f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_RIGHT, 10.0f);
+        assert(coop.player2.position.x == AETHER_WORLD_LIMIT);
+        assert(w.camera.position.x <= AETHER_WORLD_LIMIT);
+        assert(w.camera.position.x >= -AETHER_WORLD_LIMIT);
+    }
+    aether_world_init(&w);
+    aether_coop_session_init(&coop);
+    /* World entry points tolerate null; invalid/negative time cannot advance simulation. */
+    aether_world_init(0);
+    aether_world_update(0, 1.0f / 60.0f, 0u);
+    aether_world_init(&w);
+    {
+        u32 frame_before = w.frame;
+        volatile float zero = 0.0f;
+        float invalid_dt = zero / zero;
+        aether_world_update(&w, invalid_dt, AETHER_BTN_RIGHT);
+        assert(w.frame == frame_before);
+        assert(w.player.position.x == 0.0f);
+        aether_world_update(&w, -1.0f, AETHER_BTN_RIGHT);
+        assert(w.frame == frame_before);
+        assert(w.player.position.x == 0.0f);
+        aether_world_update(&w, 10.0f, AETHER_BTN_RIGHT);
+        assert(w.frame > frame_before);
+        assert(w.player.position.x < 2.0f); /* 10s stall is capped to 250ms */
+    }
+    aether_world_init(&w);
+    aether_world_init(&pulse_world);
+    aether_world_init(&skill_world);
+    skill_world.player.health = 50.0f;
+    for (int si = 0; si < AETHER_ENEMY_COUNT; ++si) skill_world.enemies[si].active = 0;
+    skill_world.skill_mask = (1u << 7) | (1u << 8);
+    aether_world_update(&skill_world, 1.0f, AETHER_BTN_RIGHT | AETHER_BTN_R1);
+    assert(skill_world.player.health > 50.0f);
+    assert(skill_world.player.velocity.x > 9.9f);
+    aether_world_init(&skill_world);
+    skill_world.skill_mask = (1u << 20);
+    skill_world.enemies[0].position.x = 2.0f;
+    skill_world.enemies[0].health = 100.0f;
+    (void)aether_world_neural_pulse(&skill_world);
+    assert(skill_world.player.biomass > 75.0f);
+    pulse_world.enemies[0].position.x = 2.0f;
+    pulse_world.enemies[0].health = 100.0f;
+    assert(aether_world_neural_pulse(&pulse_world) > 0);
+    assert(pulse_world.enemies[0].active == 0 && pulse_world.total_kills > 0);
+    assert(pulse_world.player.biomass == 75.0f);
+    assert(aether_world_neural_pulse(&pulse_world) == 0);
+    pulse_world.neural_pulse_cooldown = 0.0f;
+    pulse_world.player.biomass = 20.0f;
+    assert(aether_world_neural_pulse(&pulse_world) == 0);
+    w.enemies[0].position.x = 3.5f; w.enemies[0].position.z = 0.0f;
+    w.enemies[0].health = 20.0f;
+    w.enemies[1].position.x = 2.6f; w.enemies[1].position.z = 0.0f;
+    aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                               AETHER_BTN_RIGHT, 1.0f/60.0f);
+    assert(coop.enabled && coop.player2.position.x > 2.5f);
+    assert(coop.player2.health < 100.0f); /* nearest enemy can hit P2 */
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    assert(w.camera.position.z <= 23.0f);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f,
+                               AETHER_BTN_CROSS, 1.0f);
+    assert(w.total_kills == 1 && !w.enemies[0].active);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f,
+                               0, 1.0f);
+    assert(coop.out_of_range);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    assert(w.camera.position.x >= -22.0f && w.camera.position.x <= 22.0f);
+
+    /* Session updates must preserve all three selectable camera policies. */
+    for (int ci = 0; ci < AETHER_ENEMY_COUNT; ++ci) w.enemies[ci].active = 0;
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_AUTO);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_AUTO);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    assert(coop.out_of_range == 0u); /* AUTO split already gives P2 a viewport. */
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_SHARED);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    assert(coop.out_of_range == 1u); /* Only shared framing needs the edge warning. */
+    aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_SPLIT);
+    aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
+    assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SPLIT);
+    assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    assert(coop.out_of_range == 0u);
+
+    aether_world_init(&w);
+    assert(AETHER_BUILDING_COUNT == 24);
+    assert(w.buildings[AETHER_BUILDING_COUNT-1].center.x == 26.0f);
+    assert(w.player.health == 100.0f && w.total_kills == 0 && w.wave == 1);
+    assert(w.enemies[0].active && w.enemies[AETHER_ENEMY_COUNT-1].active);
+    w.enemies[0].position.x = 1.0f;
+    w.enemies[0].position.z = 0.0f;
+    aether_world_update(&w, 1.0f/60.0f, AETHER_BTN_CROSS);
+    assert(w.enemies[0].health < 100.0f);
+    aether_world_update(&w, 1.0f/60.0f, 0);
+    aether_world_update(&w, 1.0f/60.0f, AETHER_BTN_CROSS);
+    aether_world_update(&w, 1.0f/60.0f, 0);
+    aether_world_update(&w, 1.0f/60.0f, AETHER_BTN_CROSS);
+    assert(w.total_kills >= 1);
+    w.player.position.x = AETHER_WORLD_LIMIT;
+    aether_world_update(&w, 1.0f/60.0f, AETHER_BTN_RIGHT);
+    assert(w.player.position.x <= AETHER_WORLD_LIMIT);
+
+    /* Every fifth combat wave ends with a three-phase sovereign boss. */
+    for (int bi = 0; bi < AETHER_ENEMY_COUNT; ++bi) w.enemies[bi].active = 0;
+    w.wave = 4;
+    w.wave_delay = 0.01f;
+    aether_world_update(&w, 0.02f, 0);
+    assert(w.wave == 5);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].active);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].is_boss);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].archetype == 3);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].max_health >= 1100.0f);
+    w.enemies[AETHER_ENEMY_COUNT-1].health = w.enemies[AETHER_ENEMY_COUNT-1].max_health * 0.60f;
+    w.player.position.x = w.enemies[AETHER_ENEMY_COUNT-1].position.x;
+    w.player.position.z = w.enemies[AETHER_ENEMY_COUNT-1].position.z;
+    aether_world_update(&w, 1.0f/60.0f, 0);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].phase == 2);
+    w.enemies[AETHER_ENEMY_COUNT-1].health = w.enemies[AETHER_ENEMY_COUNT-1].max_health * 0.25f;
+    aether_world_update(&w, 1.0f/60.0f, 0);
+    assert(w.enemies[AETHER_ENEMY_COUNT-1].phase == 3);
+
+    aether_world_init(&w);
+    for(int ji=0;ji<AETHER_ENEMY_COUNT;ji++)w.enemies[ji].active=0;
+    aether_world_update(&w,1.0f/60.0f,AETHER_BTN_CROSS);
+    assert(w.player.jumping&&w.player.velocity.y>0.0f);
+    aether_world_update(&w,1.0f/60.0f,0);
+    assert(w.player.position.y>0.0f);
+    aether_world_init(&w);
+    w.player.position.x=-12.0f;w.player.position.z=-18.0f;
+    aether_world_update(&w,1.0f/60.0f,(u16)(AETHER_BTN_R1|AETHER_BTN_R2));
+    assert(w.swinging&&w.swing_length>1.0f);
+    assert(w.swing_anchor.x>w.player.position.x+1.0f || w.swing_anchor.z>w.player.position.z+1.0f);
+    aether_world_update(&w,1.0f/60.0f,(u16)(AETHER_BTN_R1|AETHER_BTN_R2|AETHER_BTN_UP));
+    assert(w.swinging);
+    aether_world_update(&w,1.0f/60.0f,0);
+    assert(!w.swinging);
+
+    /* Structural damage is staged and removes collision after the fall. */
+    aether_world_init(&w);
+    assert(w.buildings[0].health==180.0f && w.buildings[0].collapse_stage==0u);
+    assert(aether_world_damage_building(&w,0u,60.0f));
+    assert(w.buildings[0].health==120.0f && w.buildings[0].collapse_stage==0u);
+    assert(aether_world_damage_building(&w,0u,120.0f));
+    assert(w.buildings[0].collapse_stage==1u && w.buildings[0].health==0.0f);
+    assert(!aether_world_damage_building(&w,0u,10.0f));
+    /* Long frame deltas are capped at 0.25s; advance enough bounded steps
+       to preserve the real 0.75s + 0.65s collapse timeline. */
+    for(int ci=0;ci<3;ci++) aether_world_update(&w,0.25f,0u);
+    assert(w.buildings[0].collapse_stage==2u);
+    for(int ci=0;ci<3;ci++) aether_world_update(&w,0.25f,0u);
+    assert(w.buildings[0].collapse_stage==3u);
+    assert(!aether_world_damage_building(&w,0u,10.0f));
+    assert(!aether_world_damage_building(&w,AETHER_BUILDING_COUNT,10.0f));
+    assert(!aether_world_damage_building(&w,0u,-1.0f));
+    aether_world_init(&w);
+    w.player.position.x=w.buildings[22].center.x;
+    w.player.position.z=w.buildings[22].center.z;
+    (void)aether_world_neural_pulse(&w);
+    assert(w.buildings[22].health<=90.0f || w.buildings[22].collapse_stage>0u);
+
+    /* Corrupt runtime coordinates/resources are normalized before physics. */
+    aether_world_init(&w);
+    w.player.position.x=0.0f/0.0f;
+    w.player.position.y=0.0f/0.0f;
+    w.player.position.z=1.0f/0.0f;
+    w.player.velocity.x=1.0f/0.0f;
+    w.player.velocity.y=0.0f/0.0f;
+    w.player.velocity.z=-1.0f/0.0f;
+    w.player.yaw=0.0f/0.0f;
+    w.player.health=0.0f/0.0f;
+    w.player.biomass=1.0f/0.0f;
+    aether_world_update(&w,0.0f,0u);
+    assert(w.player.position.x==0.0f && w.player.position.y==0.0f);
+    assert(w.player.position.z==AETHER_WORLD_LIMIT);
+    assert(w.player.velocity.x==32.0f && w.player.velocity.y==0.0f);
+    assert(w.player.velocity.z==-32.0f && w.player.yaw==0.0f);
+    assert(w.player.health==0.0f && w.player.biomass==100.0f);
+    assert(w.frame==1u);
+
+    /* Facade sprint starts a mantle; the climb reaches a rooftop. */
+    aether_world_init(&w);
+    w.player.position.x=-17.0f; w.player.position.z=-18.0f;
+    aether_world_update(&w,0.10f,(u16)(AETHER_BTN_R1|AETHER_BTN_RIGHT));
+    assert(w.player.parkour || w.player.climbing || w.player.position.y>0.0f);
+    for(int pi=0;pi<40;pi++)
+        aether_world_update(&w,1.0f/30.0f,(u16)(AETHER_BTN_R1|AETHER_BTN_RIGHT));
+    assert(w.player.position.y>=9.0f);
+
+    /* Roofs support landing, jumping, and walking off their edges. */
+    aether_world_init(&w);
+    w.player.position.x=-12.0f; w.player.position.z=-18.0f;
+    w.player.position.y=10.2f; w.player.velocity.y=-4.0f; w.player.jumping=1;
+    aether_world_update(&w,0.10f,0);
+    assert(w.player.position.y==10.0f && !w.player.jumping);
+    aether_world_update(&w,1.0f/60.0f,AETHER_BTN_CROSS);
+    assert(w.player.jumping && w.player.velocity.y>0.0f);
+    aether_world_update(&w,1.0f/60.0f,0);
+    assert(w.player.position.y>10.0f);
+
+    /* A non-parkour approach cannot pass through a building facade. */
+    aether_world_init(&w);
+    w.player.position.x=-17.0f; w.player.position.z=-18.0f;
+    aether_world_update(&w,0.10f,AETHER_BTN_RIGHT);
+    aether_world_update(&w,0.10f,AETHER_BTN_RIGHT);
+    assert(w.player.position.x<=-16.40f);
+
+    /* Public story APIs reject null callers and contain corrupt mission indices. */
+    aether_story_init(0);
+    aether_story_update(0, 0u, 0.0f, 0.0f);
+    assert(aether_story_current(0) == 0);
+    assert(aether_story_progress(0, 0.0f, 0.0f) == 0.0f);
+    aether_story_init(&story);
+    story.mission_index = 0xFFFFFFFFu;
+    assert(aether_story_current(&story) != 0);
+    assert(aether_story_progress(&story, 0.0f, 0.0f) == 0.0f);
+    aether_story_update(&story, 0u, 0.0f, 0.0f);
+    assert(story.campaign_complete);
+    assert(story.mission_index == AETHER_STORY_MISSION_COUNT - 1u);
+
+    /* Campaign runtime flags are canonicalized even on invalid-coordinate frames. */
+    aether_story_init(&story);
+    story.campaign_complete = 2u;
+    story.mission_start_kills = 99u;
+    aether_story_update(&story, 3u, 1.0f / effect_zero, 0.0f);
+    assert(story.campaign_complete == 1u);
+    assert(story.mission_start_kills == 3u);
+    assert(!story.mission_changed && !story.target_reached);
+
+    /* A reset kill counter cannot soft-lock the current mission quota. */
+    aether_story_init(&story);
+    story.mission_start_kills = 99u;
+    aether_story_update(&story, 0u, 0.0f, 0.0f);
+    assert(story.mission_start_kills == 0u);
+    assert(story.mission_index == 0u && !story.mission_changed);
+    {
+        const AetherStoryMission *mission = aether_story_current(&story);
+        aether_story_update(&story, mission->required_kills,
+                            mission->target_x, mission->target_z);
+        assert(story.mission_index == 1u && story.mission_changed);
+    }
+
+    /* NaN/infinite/out-of-range player coordinates cannot complete a mission
+       or poison the HUD progress calculation, even after the kill quota. */
+    aether_story_init(&story);
+    {
+        const AetherStoryMission *mission = aether_story_current(&story);
+        float nan_value = effect_zero / effect_zero;
+        float inf_value = 1.0f / effect_zero;
+        aether_story_update(&story, mission->required_kills, nan_value, mission->target_z);
+        assert(story.mission_index == 0u && !story.mission_changed);
+        assert(aether_story_progress(&story, nan_value, mission->target_z) == 0.0f);
+        aether_story_update(&story, mission->required_kills, inf_value, mission->target_z);
+        assert(story.mission_index == 0u && !story.mission_changed);
+        assert(aether_story_progress(&story, inf_value, mission->target_z) == 0.0f);
+        aether_story_update(&story, mission->required_kills, 1000001.0f, mission->target_z);
+        assert(story.mission_index == 0u && !story.mission_changed);
+        assert(aether_story_progress(&story, 1000001.0f, mission->target_z) == 0.0f);
+        aether_story_update(&story, mission->required_kills, mission->target_x, mission->target_z);
+        assert(story.mission_index == 1u && story.mission_changed);
+    }
+
+    aether_story_init(&story);
+    assert(aether_story_current(&story)->required_kills == 3);
+    aether_story_update(&story, 3, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
+    assert(story.mission_index == 1 && story.mission_changed);
+    /* Mission quotas are local, not ever-growing campaign-wide kill totals. */
+    aether_story_update(&story, 3, 0.0f, -4.0f);
+    assert(story.mission_index == 1 && !story.mission_changed);
+    aether_story_update(&story, 6, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
+    assert(story.mission_index == 2 && story.mission_changed);
+    /* Drive every authored milestone in order, including final completion. */
+    aether_story_init(&story);
+    for (u32 mission_i = 0u; mission_i < AETHER_STORY_MISSION_COUNT; ++mission_i) {
+        const AetherStoryMission *mission = aether_story_current(&story);
+        u32 completed_kills = story.mission_start_kills + mission->required_kills;
+        aether_story_update(&story, completed_kills, mission->target_x, mission->target_z);
+        if (mission_i + 1u < AETHER_STORY_MISSION_COUNT)
+            assert(story.mission_index == mission_i + 1u && story.mission_changed);
+    }
+    assert(story.campaign_complete);
+    assert(story.mission_index == AETHER_STORY_MISSION_COUNT - 1u);
+    assert(aether_story_progress(&story, 0.0f, 0.0f) == 1.0f);
+
+    aether_economy_init(&economy);
+    assert(aether_economy_upgrade_cost(0u, 0u) == 2500u);
+    assert(aether_economy_renovate(&economy, &economy_wallet, 0u));
+    assert(economy_wallet == 57500u && economy.level[0] == 1u);
+    assert(aether_economy_renovate(&economy, &economy_wallet, 0u));
+    assert(economy.level[0] == 2u);
+    aether_economy_advance_day(&economy);
+    assert(economy.daily_income == 420u && economy.bank_balance == 420u);
+    aether_economy_advance_day(&economy);
+    assert(economy.bank_balance == 840u);
+    assert(aether_economy_collect_bank(&economy, &economy_wallet) == 840u);
+    assert(economy_wallet == 53340u && economy.bank_balance == 0u);
+    {
+        AetherEconomy edge_economy;
+        u32 edge_wallet = 0xFFFFFFFAu;
+        aether_economy_init(&edge_economy);
+        edge_economy.bank_balance = 100u;
+        assert(aether_economy_collect_bank(&edge_economy, &edge_wallet) == 5u);
+        assert(edge_wallet == 0xFFFFFFFFu && edge_economy.bank_balance == 95u);
+        assert(aether_economy_collect_bank(&edge_economy, &edge_wallet) == 0u);
+        assert(edge_economy.bank_balance == 95u);
+        edge_economy.level[0] = 255u;
+        edge_economy.day = 0xFFFFFFFFu;
+        aether_economy_advance_day(&edge_economy);
+        assert(edge_economy.level[0] == 0u && edge_economy.daily_income == 0u);
+        assert(edge_economy.day == 0xFFFFFFFFu);
+    }
+    assert(aether_economy_property_rent(2u) == 180u);
+    assert(!aether_economy_renovate(&economy, &economy_wallet, 99u));
+    aether_commerce_init(&shop);
+    assert(shop.credits == 8000);
+    assert(aether_commerce_buy_clothing(&shop, 1));
+    assert(shop.credits == 6800 && aether_commerce_equip_clothing(&shop, 1));
+    assert(shop.vehicles_owned == 1u && shop.selected_vehicle == 0);
+    assert(shop.homes_owned == 1u && shop.current_home == 0);
+    assert(aether_commerce_select_vehicle(&shop, 0));
+    aether_commerce_update_rewards(&shop, 50);
+    assert(shop.credits == 12800);
+    assert(aether_commerce_buy_vehicle(&shop, 1));
+    assert(shop.selected_vehicle == 1);
+    assert(!aether_commerce_buy_vehicle(&shop, 8)); /* garage is full */
+    assert(aether_commerce_buy_home(&shop, 0)); /* starter home is owned */
+    assert(shop.current_home == 0 && shop.garage_capacity == 2);
+    aether_commerce_mission_reward(&shop, 40000);
+    assert(aether_commerce_buy_home(&shop, 1));
+    assert(shop.current_home == 1 && shop.garage_capacity == 4);
+    aether_commerce_mission_reward(&shop, 20000);
+    assert(aether_commerce_buy_vehicle(&shop, 8));
+    assert(shop.selected_vehicle == 8 && (shop.vehicles_owned & (1u << 8)));
+    assert(aether_commerce_vehicle(8)->type == AETHER_VEHICLE_CAR);
+    assert(aether_commerce_vehicle(16)->type == AETHER_VEHICLE_MOTORCYCLE);
+    assert(aether_commerce_home(7)->garage_slots == 8);
+    assert(aether_commerce_clothing(15)->price > 0);
+
+    /* Wallet arithmetic saturates instead of wrapping to zero. */
+    shop.credits = 0xFFFFFFF0u;
+    aether_commerce_mission_reward(&shop, 100u);
+    assert(shop.credits == 0xFFFFFFFFu);
+    shop.credits = 0xFFFFFFF0u;
+    shop.last_rewarded_kill = 0u;
+    aether_commerce_update_rewards(&shop, 0xFFFFFFFFu);
+    assert(shop.credits == 0xFFFFFFFFu);
+    aether_commerce_mission_reward(0, 100u);
+    aether_commerce_update_rewards(0, 10u);
+    assert(!aether_commerce_buy_clothing(0, 1u));
+    assert(!aether_commerce_equip_clothing(0, 1u));
+    assert(!aether_commerce_buy_vehicle(0, 1u));
+    assert(!aether_commerce_select_vehicle(0, 1u));
+    assert(!aether_commerce_buy_home(0, 1u));
+    assert(!aether_commerce_set_home(0, 1u));
+    aether_commerce_init(0);
+
+    /* Skill APIs must reject null state and saturate their u16 point balance. */
+    aether_skills_init(0);
+    aether_skills_update(0, 0xFFFFFFFFu);
+    assert(!aether_skills_unlock(0, 0u));
+    aether_skills_init(&skills);
+    assert(!aether_skills_unlock(&skills, 1u)); /* locked and insufficient kills */
+    aether_skills_update(&skills, 0xFFFFFFFFu);
+    assert(skills.skill_points == 0xFFFFu);
+    aether_skills_update(&skills, 30);
+    assert(aether_skills_unlock(&skills, 2));
+    assert(skills.unlocked_mask & (1u << 2));
+    aether_skills_update(&skills, 300u);
+    assert(aether_skills_get(23u) != 0);
+    assert(aether_skills_unlock(&skills, 23u));
+    assert(skills.unlocked_mask & (1u << 23));
+    assert(!aether_skills_unlock(&skills, 24u));
+
+    /* Province catalogue integrity: all 38 entries are addressable and stable. */
+    {
+        u32 province_i;
+        for (province_i = 0u; province_i < AETHER_ID_PROVINCE_COUNT; ++province_i) {
+            const AetherIndonesiaProvince *province =
+                aether_indonesia_province((u8)province_i);
+            assert(province != 0);
+            assert(province->id == province_i);
+            assert(province->region < AETHER_ID_REGION_COUNT);
+            assert(province->province != 0 && province->province[0] != '\0');
+            assert(province->capital != 0 && province->capital[0] != '\0');
+            assert(province->signature_location != 0 &&
+                   province->signature_location[0] != '\0');
+        }
+        assert(aether_indonesia_province(AETHER_ID_PROVINCE_COUNT) == 0);
+        assert(aether_indonesia_province(AETHER_ID_NO_PROVINCE) == 0);
+        assert(aether_indonesia_find(0) == 0);
+        assert(aether_indonesia_find("") == 0);
+        assert(aether_indonesia_region_name(AETHER_ID_REGION_COUNT) == 0);
+    }
+    aether_indonesia_init(&indonesia);
+    assert(aether_indonesia_province_count() == 38u);
+    assert(aether_indonesia_region_name(AETHER_ID_PAPUA) != 0);
+    assert(aether_indonesia_province(14u)->capital[0] == 'S');
+    assert(aether_indonesia_find("Jawa Timur")->id == 14u);
+    assert(aether_indonesia_enter(&indonesia, 14u));
+    assert(indonesia.zone_generation == 1u);
+    assert(aether_indonesia_enter(&indonesia, 14u));
+    assert(indonesia.zone_generation == 1u); /* same zone does not reload */
+    assert(aether_indonesia_enter(&indonesia, 32u));
+    assert(aether_indonesia_enter(&indonesia, 37u));
+    assert(aether_indonesia_is_discovered(&indonesia, 14u));
+    assert(aether_indonesia_is_discovered(&indonesia, 37u));
+    assert(aether_indonesia_discovered_count(&indonesia) == 3u);
+    assert(indonesia.zone_generation == 3u);
+    assert(!aether_indonesia_enter(&indonesia, 38u));
+    save_in.economy = economy;
+    /* Exercise every persisted business level and all economy counters. */
+    for (int ei = 0; ei < AETHER_CITY_ASSET_COUNT; ++ei)
+        save_in.economy.level[ei] = (u8)(ei % (AETHER_CITY_MAX_LEVEL + 1));
+    save_in.economy.bank_balance = 0x87654321u;
+    save_in.economy.daily_income = 0x12345678u;
+    save_in.economy.day = 0x10203040u;
+    save_in.indonesia = indonesia;
+    save_in.vehicle_health = 73u;
+    save_in.vehicle_state = 1u;
+    save_in.campaign_complete = 1u;
+    save_in.mission_kill_progress = 2u;
+
+    aether_regions_init(&regions);
+    aether_regions_update(&regions, 20);
+    assert(regions.current_region == 2 && regions.region_changed);
+    aether_regions_update(&regions, 0xFFFFFFFFu);
+    assert(regions.current_region == AETHER_REGION_COUNT - 1u);
+    assert(aether_region_get(AETHER_REGION_COUNT) == 0);
+    aether_regions_init(0);
+    aether_regions_update(0, 0xFFFFFFFFu);
+
+    aether_language_init(&language);
+    assert(aether_language_mission_title(0, &language)[0] != '\0');
+    aether_language_toggle(&language);
+    assert(language.current == AETHER_LANGUAGE_ENGLISH);
+    assert(aether_language_mission_briefing(49, &language)[0] != '\0');
+
+    save_in.mission_index = 12; save_in.total_kills = 37; save_in.credits = 54321;
+    save_in.avatar_active = 1u; save_in.avatar_costume = 3u;
+    save_in.skill_unlocked_mask = (1u | (1u << 2) | (1u << 23));
+    save_in.clothing_owned = 0x0085u; save_in.vehicles_owned = 0x00010021u;
+    save_in.homes_owned = 0x05u; save_in.equipped_clothing = 2;
+    save_in.selected_vehicle = 16; save_in.current_home = 2;
+    save_in.garage_capacity = 5; save_in.player_x = -3.5f;
+    save_in.player_y = 2.0f; save_in.player_z = 8.25f;
+    save_in.health = 87.5f; save_in.biomass = 61.0f;
+    aether_appearance_default(&save_in.appearance);
+    aether_relationship_init(&save_in.relationships);
+    assert(aether_relationship_register(&save_in.relationships, 0u, 22u));
+    save_in.relationships.people[0].affinity = 48u;
+    save_in.relationships.people[0].stage = AETHER_RELATIONSHIP_FRIEND;
+    save_in.relationships.public_reputation = 73u;
+    save_in.relationships.dates_completed = 2u;
+    save_in.appearance.hair_style = 7u;
+    save_in.appearance.skin_tone = 5u;
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    assert(aether_save_decode(save_image, sizeof(save_image), &save_out));
+    assert(save_out.mission_index == save_in.mission_index);
+    assert(save_out.total_kills == save_in.total_kills);
+    assert(save_out.credits == save_in.credits);
+    assert(save_out.vehicles_owned == save_in.vehicles_owned);
+    assert(save_out.player_x == save_in.player_x && save_out.health == save_in.health);
+    assert(save_out.appearance.hair_style == 7u && save_out.appearance.skin_tone == 5u);
+    assert(save_out.relationships.people[0].affinity == 48u);
+    assert(save_out.relationships.public_reputation == 73u && save_out.relationships.dates_completed == 2u);
+    assert(save_out.avatar_active == 1u && save_out.avatar_costume == 3u);
+    assert(save_out.skill_unlocked_mask == save_in.skill_unlocked_mask);
+    for (int ei = 0; ei < AETHER_CITY_ASSET_COUNT; ++ei)
+        assert(save_out.economy.level[ei] == save_in.economy.level[ei]);
+    assert(save_out.economy.bank_balance == save_in.economy.bank_balance);
+    assert(save_out.economy.daily_income == save_in.economy.daily_income);
+    assert(save_out.economy.day == save_in.economy.day);
+    assert(save_out.indonesia.current_province == save_in.indonesia.current_province);
+    assert(save_out.indonesia.discovered_mask_high == save_in.indonesia.discovered_mask_high);
+    assert(aether_indonesia_discovered_count(&save_out.indonesia) == 3u);
+    assert(save_out.vehicle_health == 73u && save_out.vehicle_state == 1u);
+    save_in.vehicle_health = 101u;
+    assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_in.vehicle_health = 0u; save_in.vehicle_state = 0u;
+    assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_in.vehicle_state = 2u;
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    assert(aether_save_decode(save_image, sizeof(save_image), &save_out));
+    assert(save_out.vehicle_health == 0u && save_out.vehicle_state == 2u);
+    save_in.vehicle_health = 73u; save_in.vehicle_state = 1u;
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    /* v5 saves predate vehicle state and migrate to a pristine vehicle. */
+    for (u32 vi = 0u; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
+    version3_image[4] = 5u; version3_image[5] = 0u;
+    version3_image[152] = 0u; version3_image[153] = 0u;
+    legacy_checksum = aether_save_checksum(version3_image, 156u);
+    version3_image[156] = (u8)(legacy_checksum & 0xFFu);
+    version3_image[157] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    version3_image[158] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    version3_image[159] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(aether_save_decode(version3_image, AETHER_SAVE_SIZE, &save_out));
+    assert(save_out.vehicle_health == 100u && save_out.vehicle_state == 0u);
+    assert(save_out.campaign_complete == 0u);
+    assert(save_out.mission_kill_progress == 0u);
+    /* Invalid input and undersized output must not partially overwrite a save image. */
+    {
+        AetherRelationship *person = &save_in.relationships.people[0];
+        u8 original = person->available;
+        for (u32 oi = 0u; oi < AETHER_SAVE_SIZE; ++oi) save_image[oi] = 0xA5u;
+        person->available = 2u;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        for (u32 oi = 0u; oi < AETHER_SAVE_SIZE; ++oi) assert(save_image[oi] == 0xA5u);
+        person->available = original;
+        for (u32 oi = 0u; oi < AETHER_SAVE_SIZE; ++oi) save_image[oi] = 0x5Au;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image) - 1u));
+        for (u32 oi = 0u; oi < AETHER_SAVE_SIZE; ++oi) assert(save_image[oi] == 0x5Au);
+    }
+    /* Encoder must enforce the same relationship invariants as the decoder. */
+    {
+        AetherRelationship *person = &save_in.relationships.people[0];
+        u8 original;
+        original = person->available; person->available = 2u;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        person->available = original;
+        original = person->consent_given; person->consent_given = 2u;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        person->consent_given = original;
+        original = person->affinity; person->affinity = 101u;
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        person->affinity = original;
+        original = person->stage; person->stage = (u8)(AETHER_RELATIONSHIP_PARTNER + 1u);
+        assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+        person->stage = original;
+    }
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    { u8 old_complete = save_in.campaign_complete; save_in.campaign_complete = 2u;
+      assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+      save_in.campaign_complete = old_complete; }
+    /* Failed decodes must leave the caller's previous save state untouched. */
+    {
+        u8 *save_out_bytes = (u8 *)&save_out;
+        for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
+            save_out_bytes[oi] = 0xC3u;
+        save_image[18] ^= 0x01u;
+        assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+        for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
+            assert(save_out_bytes[oi] == 0xC3u);
+        save_image[18] ^= 0x01u;
+        assert(!aether_save_decode(save_image, sizeof(save_image) - 1u, &save_out));
+        for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
+            assert(save_out_bytes[oi] == 0xC3u);
+        /* A valid checksum must not make semantically invalid state loadable. */
+        {
+            u8 saved_mission[4];
+            u32 checksum;
+            for (u32 bi = 0u; bi < 4u; ++bi) saved_mission[bi] = save_image[8u + bi];
+            save_image[8] = 50u; save_image[9] = 0u;
+            save_image[10] = 0u; save_image[11] = 0u;
+            checksum = aether_save_checksum(save_image, 156u);
+            save_image[156] = (u8)(checksum & 0xFFu);
+            save_image[157] = (u8)((checksum >> 8) & 0xFFu);
+            save_image[158] = (u8)((checksum >> 16) & 0xFFu);
+            save_image[159] = (u8)((checksum >> 24) & 0xFFu);
+            assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+            for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
+                assert(save_out_bytes[oi] == 0xC3u);
+            for (u32 bi = 0u; bi < 4u; ++bi) save_image[8u + bi] = saved_mission[bi];
+            checksum = aether_save_checksum(save_image, 156u);
+            save_image[156] = (u8)(checksum & 0xFFu);
+            save_image[157] = (u8)((checksum >> 8) & 0xFFu);
+            save_image[158] = (u8)((checksum >> 16) & 0xFFu);
+            save_image[159] = (u8)((checksum >> 24) & 0xFFu);
+        }
+    }
+    /* A checksum-valid image with an invalid relationship flag is rejected. */
+    save_image[61] = 2u;
+    legacy_checksum = aether_save_checksum(save_image, 156u);
+    save_image[156] = (u8)(legacy_checksum & 0xFFu);
+    save_image[157] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    save_image[158] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    save_image[159] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    /* Decoder must reject headers shorter than the fixed 8-byte prefix. */
+    assert(!aether_save_decode(legacy_image, 0u, &save_out));
+    assert(!aether_save_decode(legacy_image, 3u, &save_out));
+    assert(!aether_save_decode(legacy_image, 7u, &save_out));
+    /* v2 saves were 64 bytes; migration keeps campaign and appearance data. */
+    for (int li = 0; li < 60; ++li) legacy_image[li] = save_image[li];
+    legacy_image[4] = 2u; legacy_image[5] = 0u;
+    legacy_image[6] = 64u; legacy_image[7] = 0u;
+    legacy_checksum = aether_save_checksum(legacy_image, 60u);
+    legacy_image[60] = (u8)(legacy_checksum & 0xFFu);
+    legacy_image[61] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    legacy_image[62] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    legacy_image[63] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(aether_save_decode(legacy_image, sizeof(legacy_image), &save_out));
+    assert(save_out.mission_index == 12u && save_out.credits == 54321u);
+    assert(save_out.appearance.hair_style == 7u);
+    assert(save_out.relationships.people[0].available == 1u);
+    assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
+    assert(save_out.skill_unlocked_mask == 1u);
+    assert(save_out.campaign_complete == 0u);
+    assert(save_out.vehicle_health == 100u && save_out.vehicle_state == 0u);
+    assert(save_out.mission_kill_progress == 0u);
+    for (u32 vi = 0u; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
+    version3_image[4] = 3u; version3_image[5] = 0u;
+    version3_image[6] = 120u; version3_image[7] = 0u;
+    version3_image[58] = 0u; version3_image[59] = 0u;
+    legacy_checksum = aether_save_checksum(version3_image, 116u);
+    version3_image[116] = (u8)(legacy_checksum & 0xFFu);
+    version3_image[117] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    version3_image[118] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    version3_image[119] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(aether_save_decode(version3_image, 120u, &save_out));
+    assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
+    assert(save_out.skill_unlocked_mask == 1u);
+    assert(save_out.campaign_complete == 0u);
+    /* v5 keeps economy/world persistence but predates vehicle damage fields. */
+    for (u32 v5i = 0u; v5i < AETHER_SAVE_SIZE; ++v5i) version5_image[v5i] = save_image[v5i];
+    version5_image[4] = 5u; version5_image[5] = 0u;
+    version5_image[152] = 0u; version5_image[153] = 2u;
+    legacy_checksum = aether_save_checksum(version5_image, 156u);
+    version5_image[156] = (u8)(legacy_checksum & 0xFFu);
+    version5_image[157] = (u8)((legacy_checksum >> 8) & 0xFFu);
+    version5_image[158] = (u8)((legacy_checksum >> 16) & 0xFFu);
+    version5_image[159] = (u8)((legacy_checksum >> 24) & 0xFFu);
+    assert(aether_save_decode(version5_image, sizeof(version5_image), &save_out));
+    assert(save_out.economy.bank_balance == save_in.economy.bank_balance);
+    assert(save_out.indonesia.discovered_mask_low == save_in.indonesia.discovered_mask_low);
+    assert(save_out.vehicle_health == 100u && save_out.vehicle_state == 0u);
+    save_image[18] ^= 0x40u;
+    assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+    assert(!aether_save_decode(save_image, sizeof(save_image)-1u, &save_out));
+    save_in.mission_index = 50;
+    assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_in.mission_index = 12;
+    save_in.player_x = 0.0f / 0.0f;
+    assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_in.player_x = -3.5f;
+    assert(aether_save_encode(&save_in, save_image, sizeof(save_image)));
+    save_image[4] = 99u;
+    assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+
+    assert(aether_content_total() == AETHER_CONTENT_TOTAL);
+    assert(aether_content_total() >= 200u);
+    assert(aether_content_count(AETHER_CONTENT_CHARACTER) == 24u);
+    assert(aether_content_count(AETHER_CONTENT_COSTUME) == 40u);
+    assert(aether_content_count(AETHER_CONTENT_ACTIVITY) == 50u);
+    assert(aether_content_count(AETHER_CONTENT_ENEMY) == 30u);
+    assert(aether_content_count(AETHER_CONTENT_SKILL) == 24u);
+    assert(aether_content_count(AETHER_CONTENT_REWARD) == 32u);
+    assert(aether_content_count(AETHER_CONTENT_WORLD_EVENT) == 48u);
+    assert(aether_content_get(AETHER_CONTENT_WORLD_EVENT, 47u)->id == 47u);
+    assert(aether_content_get(AETHER_CONTENT_WORLD_EVENT, 48u) == 0);
+    assert(aether_content_get(AETHER_CONTENT_CHARACTER, 1u)->name[0] == 'A');
+    assert(aether_content_get(AETHER_CONTENT_COSTUME, 35u)->name[0] == 'A');
+    assert(aether_content_get(AETHER_CONTENT_ACTIVITY, 49u)->name[0] == 'E');
+    assert(aether_content_get(AETHER_CONTENT_REWARD, 31u)->id == 31u);
+    assert(aether_content_get(AETHER_CONTENT_REWARD, 32u) == 0);
+    assert(aether_content_count((AetherContentCategory)99) == 0u);
+    /* Fixed-slot traffic moves deterministically and exposes safe collision bounds. */
+    {
+        AetherTraffic traffic_a,traffic_b;
+        u32 ti;
+        aether_traffic_init(&traffic_a);
+        aether_traffic_init(&traffic_b);
+        assert(aether_traffic_collision(&traffic_a,-3.0f,-22.0f,1.0f));
+        assert(!aether_traffic_collision(&traffic_a,0.0f,0.0f,1.0f));
+        assert(!aether_traffic_collision(&traffic_a,0.0f/0.0f,0.0f,1.0f));
+        aether_traffic_update(&traffic_a,0.20f);
+        aether_traffic_update(&traffic_b,0.20f);
+        assert(traffic_a.frames==1u&&traffic_b.frames==1u);
+        for(ti=0;ti<AETHER_TRAFFIC_COUNT;ti++){
+            assert(traffic_a.cars[ti].x==traffic_b.cars[ti].x);
+            assert(traffic_a.cars[ti].z==traffic_b.cars[ti].z);
+            assert(traffic_a.cars[ti].active==1u);
+        }
+        aether_traffic_update(&traffic_a,10.0f);
+        assert(traffic_a.frames==2u);
+        assert(!aether_traffic_collision(&traffic_a,0.0f,0.0f,-1.0f));
+        {
+            AetherTraffic long_run;
+            u32 step, i, j;
+            aether_traffic_init(&long_run);
+            for(i=0u;i<AETHER_TRAFFIC_COUNT;i++)
+                for(j=i+1u;j<AETHER_TRAFFIC_COUNT;j++)
+                    if(long_run.cars[i].lane==long_run.cars[j].lane)
+                        assert(long_run.cars[i].direction==long_run.cars[j].direction);
+            for(step=0u;step<1000u;step++) aether_traffic_update(&long_run,0.25f);
+            assert(long_run.frames==1000u);
+            for(i=0u;i<AETHER_TRAFFIC_COUNT;i++) {
+                assert(long_run.cars[i].z>=-42.0f&&long_run.cars[i].z<=42.0f);
+                for(j=0u;j<AETHER_TRAFFIC_COUNT;j++) {
+                    float gap;
+                    if(i==j||long_run.cars[i].lane!=long_run.cars[j].lane)continue;
+                    gap=(long_run.cars[j].z-long_run.cars[i].z)*
+                        (float)long_run.cars[i].direction;
+                    while(gap<0.0f)gap+=84.0f;
+                    while(gap>=84.0f)gap-=84.0f;
+                    assert(gap>3.0f);
+                }
+            }
+            {
+                u32 before=long_run.frames;
+                aether_traffic_update(&long_run,-1.0f);
+                assert(long_run.frames==before);
+                aether_traffic_update(&long_run,0.0f/0.0f);
+                assert(long_run.frames==before);
+            }
+            {
+                AetherTraffic invalid_speed;
+                float original_z;
+                aether_traffic_init(&invalid_speed);
+                original_z=invalid_speed.cars[0].z;
+                invalid_speed.cars[0].speed=-1.0f;
+                aether_traffic_update(&invalid_speed,0.25f);
+                assert(invalid_speed.cars[0].z==original_z);
+                invalid_speed.cars[0].speed=0.0f/0.0f;
+                aether_traffic_update(&invalid_speed,0.25f);
+                assert(invalid_speed.cars[0].z==original_z);
+                /* Reject finite but physically absurd speeds before a single-wrap
+                   update can leave the bounded road interval. */
+                invalid_speed.cars[0].speed=4096.0f;
+                aether_traffic_update(&invalid_speed,0.25f);
+                assert(invalid_speed.cars[0].z==original_z);
+                assert(invalid_speed.cars[0].z>=-42.0f&&invalid_speed.cars[0].z<=42.0f);
+            }
+        }
+    }
+    /* Corrupt traffic routing metadata is quarantined before leader selection. */
+    {
+        AetherTraffic corrupt_routes;
+        aether_traffic_init(&corrupt_routes);
+        corrupt_routes.cars[0].z = 0.0f;
+        corrupt_routes.cars[0].speed = 4.0f;
+        corrupt_routes.cars[1].z = 5.0f;
+        corrupt_routes.cars[1].direction = 0;
+        corrupt_routes.cars[2].lane = 255u;
+        corrupt_routes.cars[3].active = 2u;
+        aether_traffic_update(&corrupt_routes, 0.25f);
+        assert(corrupt_routes.cars[0].z == 1.0f);
+        assert(corrupt_routes.cars[1].active == 0u);
+        assert(corrupt_routes.cars[2].active == 0u);
+        assert(corrupt_routes.cars[3].active == 0u);
+    }
+    /* Collision queries reject invalid active flags and routing metadata,
+       even when called before traffic_update has quarantined those cars. */
+    {
+        AetherTraffic corrupt_collision;
+        u32 ci;
+        aether_traffic_init(&corrupt_collision);
+        for(ci=0u;ci<AETHER_TRAFFIC_COUNT;ci++)
+            corrupt_collision.cars[ci].active=0u;
+        corrupt_collision.cars[0].active=2u;
+        corrupt_collision.cars[0].x=0.0f;
+        corrupt_collision.cars[0].z=0.0f;
+        corrupt_collision.cars[1].active=1u;
+        corrupt_collision.cars[1].lane=255u;
+        corrupt_collision.cars[1].x=0.0f;
+        corrupt_collision.cars[1].z=0.0f;
+        corrupt_collision.cars[2].active=1u;
+        corrupt_collision.cars[2].direction=0;
+        corrupt_collision.cars[2].x=0.0f;
+        corrupt_collision.cars[2].z=0.0f;
+        assert(!aether_traffic_collision(&corrupt_collision,0.0f,0.0f,1.0f));
+        corrupt_collision.cars[0].active=0u;
+        corrupt_collision.cars[1].active=0u;
+        corrupt_collision.cars[2].active=0u;
+        corrupt_collision.cars[3].active=1u;
+        corrupt_collision.cars[3].lane=0u;
+        corrupt_collision.cars[3].direction=1;
+        corrupt_collision.cars[3].x=0.0f;
+        corrupt_collision.cars[3].z=0.0f;
+        assert(aether_traffic_collision(&corrupt_collision,0.0f,0.0f,1.0f));
+    }
+    /* A fast follower must preserve the five-unit gap behind a stopped leader
+       in both lane directions, including the road's wraparound coordinates. */
+    {
+        AetherTraffic following;
+        u32 fi;
+        int pass;
+        for (pass = 0; pass < 2; ++pass) {
+            s8 direction = pass == 0 ? 1 : -1;
+            float gap;
+            aether_traffic_init(&following);
+            for (fi = 0u; fi < AETHER_TRAFFIC_COUNT; ++fi)
+                following.cars[fi].active = 0u;
+            following.cars[0].active = 1u;
+            following.cars[0].lane = 0u;
+            following.cars[0].direction = direction;
+            following.cars[0].z = 0.0f;
+            following.cars[0].speed = 0.0f;
+            following.cars[1].active = 1u;
+            following.cars[1].lane = 0u;
+            following.cars[1].direction = direction;
+            following.cars[1].z = direction > 0 ? -8.0f : 8.0f;
+            following.cars[1].speed = 12.0f;
+            aether_traffic_update(&following, 0.25f);
+            gap = (following.cars[0].z - following.cars[1].z) *
+                  (float)direction;
+            while (gap < 0.0f) gap += 84.0f;
+            while (gap >= 84.0f) gap -= 84.0f;
+            assert(gap >= 4.999f);
+            assert(gap <= 5.001f);
+        }
+    }
+    /* Renderer building LOD culls distant geometry without changing simulation state. */
+    {
+        AetherWorld lod_world;
+        u8 lod_id=0u;
+        float bx,bz;
+        aether_world_init(&lod_world);
+        bx=lod_world.buildings[lod_id].center.x;
+        bz=lod_world.buildings[lod_id].center.z;
+        assert(aether_world_building_lod(&lod_world,lod_id,bx,bz)==AETHER_WORLD_LOD_HIGH);
+        assert(aether_world_building_lod(&lod_world,lod_id,bx+25.0f,bz)==AETHER_WORLD_LOD_MEDIUM);
+        assert(aether_world_building_lod(&lod_world,lod_id,bx+35.0f,bz)==AETHER_WORLD_LOD_LOW);
+        assert(aether_world_building_lod(&lod_world,lod_id,bx+50.0f,bz)==AETHER_WORLD_LOD_CULLED);
+        assert(aether_world_building_lod(&lod_world,AETHER_BUILDING_COUNT,bx,bz)==AETHER_WORLD_LOD_CULLED);
+        assert(aether_world_building_lod(&lod_world,lod_id,0.0f/0.0f,bz)==AETHER_WORLD_LOD_CULLED);
+        assert(aether_world_building_lod(&lod_world,lod_id,1000.0f,bz)==AETHER_WORLD_LOD_CULLED);
+        assert(lod_world.buildings[lod_id].health==180.0f);
+    }
+    /* Vehicle/building collision uses expanded AABBs and releases rubble after collapse. */
+    {
+        AetherWorld collision_world;
+        u32 ci;
+        aether_world_init(&collision_world);
+        assert(aether_world_vehicle_collision(&collision_world,
+            collision_world.buildings[0].center.x,
+            collision_world.buildings[0].center.z,1.1f));
+        assert(!aether_world_vehicle_collision(&collision_world,0.0f,0.0f,1.1f));
+        assert(!aether_world_vehicle_collision(&collision_world,0.0f/0.0f,0.0f,1.1f));
+        assert(!aether_world_vehicle_collision(&collision_world,0.0f,0.0f,-1.0f));
+        for(ci=0u;ci<AETHER_BUILDING_COUNT;ci++) collision_world.buildings[ci].collapse_stage=2u;
+        assert(!aether_world_vehicle_collision(&collision_world,
+            collision_world.buildings[0].center.x,
+            collision_world.buildings[0].center.z,1.1f));
+    }
+    /* Vehicle repair is atomic, costs credits, and restores disabled/exploded cars. */
+    {
+        AetherVehicleDamage repair_vehicle;
+        u32 wallet=500u;
+        aether_vehicle_damage_init(&repair_vehicle);
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,250u));
+        assert(wallet==500u && repair_vehicle.state==AETHER_VEHICLE_INTACT);
+        assert(aether_vehicle_damage_apply(&repair_vehicle,40.0f));
+        assert(repair_vehicle.state==AETHER_VEHICLE_DAMAGED);
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,0u));
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,600u));
+        assert(wallet==500u && repair_vehicle.health==60.0f);
+        assert(aether_vehicle_repair(&repair_vehicle,&wallet,250u));
+        assert(wallet==250u && repair_vehicle.health==100.0f);
+        assert(repair_vehicle.state==AETHER_VEHICLE_INTACT && aether_vehicle_can_drive(&repair_vehicle));
+        assert(aether_vehicle_damage_apply(&repair_vehicle,120.0f));
+        assert(repair_vehicle.state==AETHER_VEHICLE_DISABLED);
+        assert(aether_vehicle_repair(&repair_vehicle,&wallet,250u));
+        assert(wallet==0u && repair_vehicle.state==AETHER_VEHICLE_INTACT);
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,1u));
+        assert(wallet==0u);
+        assert(!aether_vehicle_repair(&repair_vehicle,0,1u));
+        repair_vehicle.state=AETHER_VEHICLE_DAMAGED;
+        repair_vehicle.health=0.0f/0.0f;
+        wallet=250u;
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,250u));
+        assert(wallet==250u);
+        assert(repair_vehicle.health!=repair_vehicle.health);
+
+    }
+    /* Screen-space frustum guard keeps off-viewport effects out of the GS packet. */
+    assert(aether_effects_screen_visible(0.0f,0.0f,640.0f,448.0f,8.0f));
+    assert(aether_effects_screen_visible(-8.0f,456.0f,640.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(-8.1f,100.0f,640.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(649.0f,100.0f,640.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(100.0f,457.0f,640.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(100.0f,100.0f,0.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(0.0f/0.0f,100.0f,640.0f,448.0f,8.0f));
+    /* Corrupt active effect state is culled before it can poison simulation/render data. */
+    {
+        AetherEffects corrupt;
+        aether_effects_init(&corrupt);
+        assert(aether_effects_spawn(&corrupt,AETHER_EFFECT_DEBRIS,0,1,0,0,1,0,1,1));
+        corrupt.items[0].x=0.0f/0.0f;
+        aether_effects_update(&corrupt,0.016f);
+        assert(aether_effects_active_count(&corrupt)==0u);
+        assert(corrupt.dropped_visuals==1u);
+        assert(aether_effects_spawn(&corrupt,AETHER_EFFECT_SMOKE,0,1,0,0,1,0,1,1));
+        corrupt.items[1].type=255u;
+        aether_effects_update(&corrupt,0.016f);
+        /* Slot 1 belongs to the other half of the staggered update pool. */
+        assert(aether_effects_active_count(&corrupt)==1u);
+        aether_effects_update(&corrupt,0.016f);
+        assert(aether_effects_active_count(&corrupt)==0u);
+        assert(corrupt.dropped_visuals==2u);
+    }
+    /* Effects pool remains bounded and rejects invalid or extreme input. */
+    {
+        AetherEffects fx;
+        u32 fi;
+        aether_effects_init(&fx);
+        assert(!aether_effects_spawn(&fx,(AetherEffectType)-1,0,0,0,0,0,0,1,1));
+        assert(!aether_effects_spawn(&fx,AETHER_EFFECT_FLASH,5000,0,0,0,0,0,1,1));
+        for(fi=0;fi<AETHER_EFFECT_CAPACITY;fi++)
+            assert(aether_effects_spawn(&fx,AETHER_EFFECT_DEBRIS,(float)fi,0,0,0,1,0,1,1));
+        assert(aether_effects_active_count(&fx)==AETHER_EFFECT_CAPACITY);
+        assert(aether_effects_spawn(&fx,AETHER_EFFECT_DEBRIS,0.5f,0,0,0,1,0,1,1));
+        assert(aether_effects_active_count(&fx)==AETHER_EFFECT_CAPACITY);
+        assert(fx.merged_visuals==1u);
+        assert(!aether_effects_spawn(&fx,AETHER_EFFECT_FLASH,1000,0,0,0,0,0,1,1));
+        assert(fx.dropped_visuals==1u);
+        {
+            const AetherEffect *sample = aether_effects_get(&fx, 0u);
+            assert(sample != 0 && sample->active);
+            assert(aether_effects_lod(sample, sample->x, sample->y, sample->z) == AETHER_EFFECT_LOD_FULL);
+            assert(aether_effects_lod(sample, sample->x + 15.0f, sample->y, sample->z) == AETHER_EFFECT_LOD_CULLED);
+            assert(aether_effects_lod(sample, sample->x + 28.0f, sample->y, sample->z) == AETHER_EFFECT_LOD_CULLED);
+            assert(aether_effects_lod(sample, sample->x + 31.0f, sample->y, sample->z) == AETHER_EFFECT_LOD_CULLED);
+            assert(aether_effects_lod(sample, 5000.0f, 0.0f, 0.0f) == AETHER_EFFECT_LOD_CULLED);
+        }
+        aether_effects_update(&fx,0.05f);
+        assert(aether_effects_active_count(&fx)<=AETHER_EFFECT_CAPACITY);
+        aether_effects_update(&fx,1000.0f);
+        assert(aether_effects_active_count(&fx)<=AETHER_EFFECT_CAPACITY);
+    }
+
+    /* Combined deterministic stress: all prototype buildings collapse while
+       repeated visual bursts compete for the fixed 32-slot effects pool. */
+    {
+        AetherWorld world_a, world_b;
+        AetherEffects fx_a, fx_b;
+        u32 bi, burst;
+        aether_world_init(&world_a);
+        aether_world_init(&world_b);
+        aether_effects_init(&fx_a);
+        aether_effects_init(&fx_b);
+        for (bi=0u; bi<AETHER_BUILDING_COUNT; ++bi) {
+            assert(aether_world_damage_building(&world_a,(u8)bi,180.0f));
+            assert(aether_world_damage_building(&world_b,(u8)bi,180.0f));
+            assert(world_a.buildings[bi].collapse_stage==1u);
+            assert(world_b.buildings[bi].collapse_stage==1u);
+        }
+        for (burst=0u; burst<24u; ++burst) {
+            float x=(float)(burst%6u)*2.0f;
+            float z=(float)(burst/6u)*2.0f;
+            aether_effects_burst(&fx_a,x,1.0f,z);
+            aether_effects_burst(&fx_b,x,1.0f,z);
+        }
+        assert(aether_effects_active_count(&fx_a)<=AETHER_EFFECT_CAPACITY);
+        assert(aether_effects_active_count(&fx_b)==aether_effects_active_count(&fx_a));
+        assert(fx_a.merged_visuals>0u && fx_a.dropped_visuals>0u);
+        assert(fx_a.merged_visuals==fx_b.merged_visuals);
+        assert(fx_a.dropped_visuals==fx_b.dropped_visuals);
+        for (bi=0u; bi<AETHER_EFFECT_CAPACITY; ++bi) {
+            const AetherEffect *a=aether_effects_get(&fx_a,bi);
+            const AetherEffect *b=aether_effects_get(&fx_b,bi);
+            assert(a && b && a->active==b->active && a->type==b->type);
+            assert(a->x==b->x && a->y==b->y && a->z==b->z);
+            assert(a->age==b->age && a->lifetime==b->lifetime && a->size==b->size);
+        }
+        for (burst=0u; burst<6u; ++burst) {
+            aether_world_update(&world_a,0.25f,0u);
+            aether_world_update(&world_b,0.25f,0u);
+        }
+        for (bi=0u; bi<AETHER_BUILDING_COUNT; ++bi) {
+            assert(world_a.buildings[bi].collapse_stage==3u);
+            assert(world_b.buildings[bi].collapse_stage==3u);
+            assert(world_a.buildings[bi].collapse_stage==world_b.buildings[bi].collapse_stage);
+        }
+        assert(world_a.frame==world_b.frame);
+        aether_effects_update(&fx_a,0.10f);
+        aether_effects_update(&fx_b,0.10f);
+        assert(aether_effects_active_count(&fx_a)==aether_effects_active_count(&fx_b));
+    }
+    puts("PASS: gameplay, effect LOD, 24-building collapse and deterministic burst stress");
+    return 0;
+}
+""")
+    sources = [
+        "src/world.c", "src/story.c", "src/commerce.c",
+        "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c", "src/effects.c", "src/vehicle_damage.c", "src/traffic.c", "src/weather.c"
+    ]
+    subprocess.run([
+        "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
+        "-I", str(td), "-I", str(root / "src"),
+        *[str(root / source) for source in sources],
+        str(td / "test.c"), "-o", str(td / "test")
+    ], check=True)
+    subprocess.run([str(td / "test")], check=True)
+
+# Keep the effect hot-path allocation-free: effects use fixed storage only.
+effects_source = (root / "src/effects.c").read_text(encoding="utf-8")
+for allocator in ("malloc(", "calloc(", "realloc(", "free("):
+    assert allocator not in effects_source, f"unexpected heap allocator in effects.c: {allocator}"
+--- tests/mc_save_host.py
+#!/usr/bin/env python3
+"""Host-side recovery tests for PS2 memory-card save slot selection."""
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with tempfile.TemporaryDirectory(prefix="aether-mc-save-test-") as tmp:
+    td = Path(tmp)
+    (td / "tamtypes.h").write_text("""
+#ifndef TEST_TAMTYPES_H
+#define TEST_TAMTYPES_H
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+#endif
+""")
+    (td / "kernel.h").write_text("#ifndef TEST_KERNEL_H\n#define TEST_KERNEL_H\n#endif\n")
+    (td / "sifrpc.h").write_text("""
+#ifndef TEST_SIFRPC_H
+#define TEST_SIFRPC_H
+int SifLoadModule(const char *, int, const char *);
+int mcInit(int);
+int mcSync(int, int, int *);
+#endif
+""")
+    (td / "loadfile.h").write_text("#ifndef TEST_LOADFILE_H\n#define TEST_LOADFILE_H\n#endif\n")
+    (td / "libmc.h").write_text("""
+#ifndef TEST_LIBMC_H
+#define TEST_LIBMC_H
+#define MC_WAIT 1
+#define MC_TYPE_NONE 0
+#define MC_TYPE_PS2 2
+#define MC_TYPE_MC 1
+#define MC_FORMATTED 1
+int mcGetInfo(int, int, int *, int *, int *);
+int mcOpen(int, int, const char *, int);
+int mcRead(int, void *, int);
+int mcClose(int);
+int mcWrite(int, const void *, int);
+int mcFlush(int);
+int mcDelete(int, int, const char *);
+int mcRename(int, int, const char *, const char *);
+#endif
+""")
+    (td / "test.c").write_text(r"""
+#include <stdio.h>
+#include <string.h>
+#include "libmc.h"
+#include "mc_save.h"
+
+typedef struct { int present; unsigned int size; u8 bytes[160]; } FakeFile;
+static FakeFile files[3];
+static const char *paths[3] = {"/AETHER.SAV", "/AETHER.BAK", "/AETHER.TMP"};
+static int pending_result;
+static int pending_valid;
+static int read_count[3];
+static int fake_free_clusters = 8;
+static int write_count;
+static int active_fd = -1;
+
+static void complete(int value) { pending_result = value; pending_valid = 1; }
+int SifLoadModule(const char *name, int argc, const char *args) {
+    (void)name; (void)argc; (void)args; return 0;
+}
+int mcInit(int type) { (void)type; return 0; }
+int mcSync(int mode, int unused, int *result) {
+    (void)mode; (void)unused;
+    if (!pending_valid) return 0;
+    *result = pending_result;
+    pending_valid = 0;
+    return 1;
+}
+int mcGetInfo(int port, int slot, int *type, int *free_clusters, int *formatted) {
+    (void)slot;
+    *type = port == 0 ? MC_TYPE_PS2 : MC_TYPE_NONE;
+    *free_clusters = fake_free_clusters; *formatted = MC_FORMATTED;
+    complete(0); return 0;
+}
+int mcOpen(int port, int slot, const char *path, int flags) {
+    int i; (void)port; (void)slot;
+    for (i=0;i<3;i++) if (!strcmp(path, paths[i]) && files[i].present) {
+        active_fd = i; complete(i + 10); return 0;
+    }
+    /* Permit creation of the temporary slot in the writer-path test. */
+    if (!strcmp(path, paths[2]) && (flags & 0x0200)) {
+        active_fd = 12; complete(12); return 0;
+    }
+    return -1;
+}
+int mcRead(int fd, void *out, int size) {
+    int i = fd - 10;
+    unsigned int n;
+    if (i < 0 || i >= 3 || !files[i].present) return -1;
+    n = files[i].size < (unsigned int)size ? files[i].size : (unsigned int)size;
+    memcpy(out, files[i].bytes, n);
+    read_count[i]++;
+    complete((int)n); return 0;
+}
+int mcClose(int fd) { (void)fd; active_fd = -1; complete(0); return 0; }
+int mcWrite(int fd, const void *data, int size) {
+    if (fd != 12 || !data || size != 160) return -1;
+    write_count++;
+    memcpy(files[2].bytes, data, (unsigned int)size);
+    files[2].size = (unsigned int)size;
+    files[2].present = 1;
+    complete(size);
+    return 0;
+}
+int mcFlush(int fd) { (void)fd; complete(0); return 0; }
+int mcDelete(int port, int slot, const char *path) {
+    int i; (void)port;(void)slot;
+    for (i=0;i<3;i++) if (!strcmp(path, paths[i])) {
+        files[i].present = 0; complete(0); return 0;
+    }
+    return -1;
+}
+int mcRename(int port, int slot, const char *from, const char *to) {
+    int i,j; (void)port;(void)slot;
+    for (i=0;i<3;i++) if (!strcmp(from, paths[i])) break;
+    for (j=0;j<3;j++) if (!strcmp(to, paths[j])) break;
+    if (i>=3 || j>=3 || !files[i].present) return -1;
+    files[j] = files[i];
+    files[i].present = 0;
+    complete(0);
+    return 0;
+}
+int aether_save_encode(const AetherSaveData *data, u8 *out, u32 size) {
+    if (!data || !out || size < AETHER_SAVE_SIZE) return 0;
+    memset(out, 0, size);
+    out[0] = 0xA5u;
+    out[1] = (u8)data->credits;
+    return 1;
+}
+int aether_save_decode(const u8 *image, u32 size, AetherSaveData *out) {
+    if (!image || !out || (size != 64u && size != 120u && size != 160u) ||
+        image[0] != 0xA5u) return 0;
+    out->credits = image[1];
+    return 1;
+}
+static void set_file(int slot, int valid, u8 value) {
+    unsigned int i;
+    files[slot].present = 1;
+    files[slot].size = 160u;
+    for (i=0;i<160u;i++) files[slot].bytes[i] = 0u;
+    files[slot].bytes[0] = valid ? 0xA5u : 0x00u;
+    files[slot].bytes[1] = value;
+    read_count[slot] = 0;
+}
+int main(void) {
+    AetherSaveData out;
+    memset(files, 0, sizeof(files));
+    if (!aether_mc_save_init()) return 1;
+
+    /* Prefer the primary; do not read older backup/temp files unnecessarily. */
+    set_file(0, 1, 11u); set_file(1, 1, 22u); set_file(2, 1, 33u);
+    if (!aether_mc_save_read(&out) || out.credits != 11u ||
+        read_count[0] != 1 || read_count[1] != 0 || read_count[2] != 0) return 2;
+
+    /* A corrupt primary must fall back to the last valid backup. */
+    set_file(0, 0, 0u); set_file(1, 1, 22u); set_file(2, 1, 33u);
+    if (!aether_mc_save_read(&out) || out.credits != 22u ||
+        read_count[0] != 1 || read_count[1] != 1 || read_count[2] != 0) return 3;
+
+    /* If power failed during rename and backup is absent/corrupt, recover
+       the fully written temporary image after validating its checksum. */
+    set_file(0, 0, 0u); set_file(1, 0, 0u); set_file(2, 1, 33u);
+    if (!aether_mc_save_read(&out) || out.credits != 33u ||
+        read_count[0] != 1 || read_count[1] != 1 || read_count[2] != 1) return 4;
+
+    /* A truncated/corrupt temporary image must never be accepted. */
+    set_file(0, 0, 0u); set_file(1, 0, 0u); set_file(2, 0, 0u);
+    {
+        int recovered = aether_mc_save_read(&out);
+        if (recovered || read_count[0] != 1 ||
+            read_count[1] != 1 || read_count[2] != 1) {
+            fprintf(stderr, "corrupt temp case: recovered=%d reads=%d,%d,%d credits=%u\\n",
+                    recovered, read_count[0], read_count[1], read_count[2],
+                    (unsigned int)out.credits);
+            return 5;
+        }
+    }
+
+    /* Missing all three copies must report no recoverable save. */
+    files[0].present = 0; files[1].present = 0; files[2].present = 0;
+    read_count[0] = read_count[1] = read_count[2] = 0;
+    if (aether_mc_save_read(&out) || read_count[0] != 0 ||
+        read_count[1] != 0 || read_count[2] != 0) return 6;
+
+    /* A full card must remain readable even though writes need free space. */
+    set_file(0, 1, 44u); set_file(1, 0, 0u); set_file(2, 0, 0u);
+    fake_free_clusters = 0;
+    if (!aether_mc_save_read(&out) || out.credits != 44u ||
+        read_count[0] != 1 || read_count[1] != 0 || read_count[2] != 0)
+        return 7;
+    /* A full card must reject writes before opening or modifying any save. */
+    if (aether_mc_save_write(&out) || write_count != 0) return 8;
+    /* With space available, the write path may proceed to the storage API. */
+    fake_free_clusters = 1;
+    if (!aether_mc_save_write(&out) || write_count != 1) return 9;
+    /* A successful staged write replaces primary and removes stale copies. */
+    if (!files[0].present || files[0].bytes[0] != 0xA5u ||
+        files[0].bytes[1] != 44u || files[1].present || files[2].present)
+        return 10;
+
+    puts("PASS: memory-card recovery, full-card read/write guards, and staged save rotation");
+    return 0;
+}
+""")
+    exe = td / "mc-save-test"
+    subprocess.run([
+        "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
+        "-I", str(td), "-I", str(ROOT / "src"),
+        str(ROOT / "src/mc_save.c"), str(td / "test.c"), "-o", str(exe)
+    ], check=True)
+    subprocess.run([str(exe)], check=True)
+print("PASS: PS2 memory-card recovery host harness")
+--- tests/run_gameplay_ubsan.py
+#!/usr/bin/env python3
+"""Run the complete host gameplay regression suite with UndefinedBehaviorSanitizer."""
+from pathlib import Path
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+REAL_CC = shutil.which("cc")
+if not REAL_CC:
+    raise SystemExit("C compiler 'cc' is required for the UBSan gameplay suite")
+
+with tempfile.TemporaryDirectory(prefix="aether-ubsan-") as temp_dir:
+    temp = Path(temp_dir)
+    wrapper = temp / "cc"
+    wrapper.write_text(
+        "#!/bin/sh\nexec "
+        + shlex.quote(REAL_CC)
+        + " -fsanitize=undefined -fno-sanitize-recover=all "
+          "-fno-omit-frame-pointer \"$@\"\n",
+        encoding="utf-8",
+    )
+    wrapper.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = str(temp) + os.pathsep + env.get("PATH", "")
+    env["UBSAN_OPTIONS"] = "halt_on_error=1:print_stacktrace=1"
+    subprocess.run(
+        [sys.executable, str(ROOT / "tests" / "gameplay_logic.py")],
+        cwd=ROOT,
+        env=env,
+        check=True,
+    )
+
+print("PASS: full host gameplay regression suite under UndefinedBehaviorSanitizer")
+=== PROJECT PRIORITIES ===
+--- docs/48H_FEATURE_COMPLETE_PLAN.md
+# AETHER Prototype 1 — 48-Hour Feature-Complete Prototype Plan
+
+## Goal and honest scope
+
+Target: produce a stable, end-to-end **bounded prototype** in a 48-hour focused production window. This is not a promise to finish a commercial-scale open world, all 228,125 register rows, network multiplayer, or physical-console certification in two days.
+
+Release definition: the prototype boots, starts a new game, lets the player complete a representative gameplay loop and campaign slice, saves/loads safely where supported, returns to a clear ending/result, and has reproducible host tests plus a verified PS2 ELF. Any feature not meeting its acceptance criteria is explicitly marked deferred or blocked.
+
+## Scope lock — P0 (must work)
+
+1. Boot/platform: stable NTSC/PAL startup, controller input, safe reset/failure handling.
+2. Player loop: Xian movement, sprint, jump, mantle/wall-run, Bio-Dash, swing, damage/death/recovery.
+3. Combat loop: target selection, melee/tendril attacks, enemy damage/death, absorption, boss encounter and rewards.
+4. Playable content: one bounded representative city arena/route, one complete mission chain with start/objectives/failure/retry/completion, clear ending.
+5. Progression: skills/market purchase and unlock loop with valid state transitions.
+6. Persistence: save/load round-trip, version migration and corrupt/truncated save rejection; memory-card runtime claims remain unverified until emulator/hardware tests.
+7. UI/audio: readable HUD, mission feedback, pause/retry/complete states; audio may be deferred if no integrated assets.
+8. QA/build: host regression, UBSan, PS2 cross-compile and ELF verification; PCSX2 smoke test if available.
+
+## P1 — only after P0 is stable
+
+- More mission variants and enemy archetypes.
+- Vehicle handling/damage polish and property interaction.
+- Weather presentation and additional city districts.
+- Player-two co-op prototype and shared-screen HUD.
+- Extra cosmetics, activities and optional content.
+
+## Explicitly out of the 48-hour completion claim
+
+- Full seamless Indonesia-scale open world, all city interiors and detailed landmarks.
+- 50 bespoke fully scripted missions, cinematics, voice acting and branching narrative.
+- Final production-quality character/vehicle/NPC models and animation.
+- Full civilian/traffic simulation and systemic destruction.
+- Network multiplayer, matchmaking, online PvP and online services.
+- Full PCSX2 matrix and physical PS2 Fat/Slim certification unless actual devices and test time are available.
+
+## 48-hour execution sequence
+
+### Hours 0–2: baseline and scope freeze
+- Record exact main-branch commit, clean build result, current test results and known defects.
+- Build a feature matrix from actual source and tests; map each P0 requirement to code owner, dependencies, acceptance test and evidence.
+- Stop adding catalogue entries and speculative scope.
+
+### Hours 2–10: stabilize the vertical slice
+- Fix boot, input, player movement and camera blockers.
+- Ensure one complete combat encounter can start, resolve and reward correctly.
+- Add missing integration tests around real call paths, not only isolated API tests.
+
+### Hours 10–20: playable mission loop
+- Connect mission start, objective progression, enemy/boss encounter, failure/retry and completion.
+- Ensure HUD state tracks actual mission state.
+- Keep the level bounded and optimize for PS2 memory/GS constraints.
+
+### Hours 20–28: progression and persistence
+- Connect market/skills to runtime effects and save state.
+- Exercise save round-trip, migration, corruption and interruption paths.
+- Do not claim physical memory-card compatibility from host codec tests.
+
+### Hours 28–36: integration and defect burn-down
+- Merge only coherent, reviewed changes.
+- Run host regression and UBSan after each integration batch.
+- Fix P0/P1 defects before polish; freeze new features.
+
+### Hours 36–44: platform and runtime verification
+- Cross-compile and verify ELF.
+- Run PCSX2 smoke tests if available; record emulator version, video mode, controller, boot, mission loop and save behavior.
+- If PCSX2/hardware is unavailable, mark runtime validation BLOCKED, not PASS.
+
+### Hours 44–48: release candidate
+- Run full regression/build from a clean checkout.
+- Produce build artifact, changelog, known-issues list and evidence report.
+- Release only if all P0 gates pass; otherwise label it a prototype build with explicit blockers.
+
+## Parallel work lanes
+
+Parallelize only independent work:
+- Lane A: platform/build/save.
+- Lane B: player traversal and camera.
+- Lane C: combat/enemy/boss.
+- Lane D: mission/HUD/progression.
+- Lane E: QA, test fixtures and performance measurements.
+
+Use the 600 roster entries as role classifications only. They are not 600 executing agents. Every change still needs a real implementer, review, integration and evidence.
+
+## Acceptance gates
+
+A P0 feature is VERIFIED only when:
+- It is implemented and integrated in the target branch.
+- Its normal, invalid-input and boundary behavior are tested where applicable.
+- Relevant host regression and UBSan pass.
+- PS2 target compiles and ELF verification passes.
+- Runtime-only claims have PCSX2 or physical-console evidence.
+
+## Reporting rules
+
+Report counts separately: REGISTERED, TODO, IN_PROGRESS, BLOCKED, VERIFIED. Never infer implementation completion from register size, role-slot count, a successful compile, or a passing unrelated test. Do not publish a whole-project percentage until each feature has an agreed weight and evidence-backed status.
+
+## Immediate next action
+
+Create a source-backed P0 feature matrix, then implement the highest-impact missing integration path. Do not spend the 48-hour window expanding the 228,125-item register.
+--- docs/WORK_REGISTER_228125.md
+# AETHER Prototype 1 — 228,125 Engineering Work Register
+
+The 1,250 legacy entries are retained. The generated expansion contains 226,875 additional distinct engineering tasks, for exactly 228,125 registered items.
+
+## Exact decomposition
+
+Each of the 25 workstreams receives:
+- 5 named focus areas;
+- 3 engineering layers: data contract, public API, runtime behavior;
+- 5 deliverable classes: specification, implementation, automated test, integration fixture, measurement record;
+- 11 lifecycle phases: requirements, architecture, implementation, integration, positive test, negative test, boundary test, performance test, resource test, compatibility test, documentation;
+- 11 verification scenarios: nominal, minimum, maximum, zero, invalid enum, missing input, corrupt state, repeat/reset, resource pressure, interruption/recovery, regression.
+
+Each workstream therefore expands to 5 × 3 × 5 × 11 × 11 = 9,075 distinct tasks. Across 25 workstreams: 226,875 generated tasks. Together with the existing 1,250 entries: 228,125.
+
+## Task identity and measurability
+
+Every generated record has its own AETX ID and unique six-part decomposition key: workstream, focus area, engineering layer, deliverable, lifecycle phase, and verification scenario. Every record includes a title, acceptance rule, numeric acceptance metric, verification method, status, and evidence field. Scenario metrics include minimum/maximum boundary cases, zero partial mutations, 100% enum coverage, at least three corruption fixtures, 100 reset cycles with zero leaks, at least 100 performance samples with zero budget overruns, 100% operation-boundary fault injection, and 100% relevant regression-test pass rate.
+
+Performance tasks require at least 100 measured samples and a p95 budget comparison. Resource tasks require measured peak usage against a declared cap. Compatibility tasks require host regression and PS2 cross-compile evidence.
+
+## Honest status policy
+
+All generated items start as TODO. Registration does not implement a task or prove it passed. DONE requires integration, passing acceptance checks, and reproducible evidence. Physical PS2 tasks remain blocked until real-console evidence exists.
+
+## Regenerate and audit
+
+    python3 tools/generate_work_register.py
+    python3 tools/audit_expanded_register.py
+
+CI publishes the complete compressed JSONL register, manifest, and summary as the aether-228125-engineering-register artifact. The 1,250-entry Markdown backlog remains the legacy human-readable index.
+--- docs/RELEASE_READINESS_AUDIT_2026-12-22.md
+# AETHER Prototype 1 — Release Readiness Audit
+
+Audit date: 2026-12-22 (WIB)
+Branch: `main`
+Audited commit: `992edc04e242c23998aa251e8bdb1a1b92f6ae20`
+
+## Verified in CI
+
+The GitHub Actions run for the audited commit completed successfully:
+
+- Workflow: **AETHER PS2 Auto Build**
+- Run: `51021632743`
+- Job: `ps2-build`
+- Host gameplay regression tests: passed
+- Cross-model compatibility source guards: passed
+- EE cross-compilation: passed
+- ELF verification: passed
+- Artifact upload: passed
+
+The produced `aether.elf` was downloaded from the run artifact and independently identified as a 32-bit little-endian MIPS executable (N32, MIPS-III, statically linked). The artifact ZIP SHA-256 reported by GitHub is:
+
+`8132de29fd06d04c7c46cf8bb03cead99789bad20742b5afba64a399f6710aec`
+
+This verifies that CI produced a validly structured MIPS ELF. It does **not** establish that the game boots, renders correctly, is playable end-to-end, or meets performance targets on PCSX2 or physical PS2 hardware.
+
+## Current project state and known gaps
+
+The README describes a compact GS test scene and a substantial set of gameplay logic prototypes. The following remain explicitly incomplete and must not be represented as finished:
+
+1. **Playable campaign:** 50 milestone records exist, but bespoke mission scripting, cutscenes, branching dialogue, rescue/escort sequences, and complete story locations are not implemented.
+2. **Production presentation:** Xian/enemy meshes remain placeholders; the renderer is a software-projected GS test scene, not a production open-world 3D renderer. Character animation, final assets, and complete environment art remain outstanding.
+3. **World scale:** the 38-province Indonesia pack is metadata and zone-state scaffolding. Detailed city geometry, road networks, interiors, landmark models, and inter-island transport are outstanding.
+4. **Vehicles and properties:** current interactions are prototypes; final vehicle physics/meshes, detailed interiors, and persistent ownership data are outstanding.
+5. **Progress persistence:** the v6 fixed-size save image persists renovation levels, bank balance, daily income, economy day, owned homes, wallet credits, and Indonesia discovery state. The memory-card integration writes/loads these fields; emulator and physical-card runtime validation are still outstanding.
+6. **Multiplayer:** local split-screen, network co-op/PvP, matchmaking, and server functionality are planned, not implemented. Shared-camera behavior needs dedicated runtime validation.
+7. **Real-hardware validation:** NTSC/PAL cadence targets are not measured sustained frame rates. PCSX2 and physical PS2 boot, controller, memory-card, thermal/stability, and performance tests remain outstanding.
+8. **Release packaging:** the current CI artifact is an ELF plus its header report, not a complete user-ready disc image or installer.
+
+## Required release gates
+
+- [x] CI host regression tests pass on audited commit.
+- [x] PS2 EE cross-compilation succeeds.
+- [x] ELF structure verification succeeds.
+- [x] Build artifact is uploaded and retrievable.
+- [ ] Boot and smoke-test the ELF in PCSX2; record emulator version, settings, video mode, and results.
+- [ ] Boot on representative PS2 Fat and Slim hardware; record adapter, controller, memory-card, and video-output results.
+- [ ] Profile memory, frame time, GS/VRAM use, and worst-case enemy/weather scenes.
+- [ ] Complete campaign mission scripting and validate all 50 milestones in sequence.
+- [ ] Complete save/load coverage for campaign, skills, avatar/costume, economy, and world discovery; retain legacy-save migration tests.
+- [ ] Implement and test the selected local multiplayer camera policy without forced split-screen in shared-camera mode.
+- [ ] Complete production art, animation, audio, UI, and accessibility/localization QA.
+- [ ] Produce and verify the final distribution package and document installation/boot instructions.
+
+## Next engineering priorities
+
+1. Add an automated emulator smoke-test lane if a licensed/available PCSX2 runner can be provisioned; otherwise maintain a reproducible manual test record.
+2. Add deterministic end-to-end campaign progression tests, including mission transitions, save/load boundaries, and invalid-state recovery.
+3. Continue save hardening with explicit v5 migration coverage, truncated-header boundary tests, checksum/corruption tests, and emulator memory-card round-trip validation.
+4. Turn province metadata into a streaming-zone contract with explicit memory budgets and unload/reload tests before authoring detailed assets.
+5. Establish frame-time and memory budgets for baseline single-player before adding heavier local co-op rendering.
+6. Keep every feature labelled as implemented, prototype, planned, or hardware-verified; never infer runtime readiness from a successful compiler job.
+
+## Audit conclusion
+
+**Build pipeline: verified passing. Prototype: not release-complete.** The next milestone is emulator/hardware smoke testing plus deterministic end-to-end gameplay and save-state validation. No claim of zero bugs or complete production readiness is made by this audit.
+
+
+## Follow-up verification (2026-12-22)
+
+The save implementation was rechecked after the original audit. `src/save.h` defines version 6 with a 160-byte image. `src/save.c` encodes/decodes economy levels, bank balance, daily income, day, active/discovered Indonesia zone state, vehicle health/state, avatar, skills, and relationships. `src/main.c` copies economy and Indonesia state into and out of the memory-card save structure. The README was corrected to match this implementation.
+
+A truncated-header guard was added before reading the magic/version prefix. Regression coverage now includes zero-, three-, and seven-byte headers; v5 migration defaults (v5 retains economy/world state but predates vehicle damage fields); and campaign-completion/current-mission progress round trips. A deterministic host test also advances all 50 mission milestones to campaign completion. The latest workflow run for commit `555d82165547004778967c328e5f34df6fe43ac1` was still in progress at the time of this addendum; its result must be checked before treating these newest tests as CI-verified.
+
+
+## Follow-up verification (2026-12-23)
+
+The latest inspected main head is commit 632604535f8d1f06b50fe93676692ab5271c6399 (2026-12-22 15:07:19 UTC). GitHub Actions run #309 (51091162577) completed with conclusion success. All seven substantive workflow steps passed: PS2DEV toolchain installation, cross-model compatibility source guards, host gameplay regression tests, EE compilation, MIPS ELF header verification, and artifact upload (including checkout/setup steps). The workflow produced the non-expired aether-ps2-elf artifact (artifact ID 17561760119, ZIP size 535,725 bytes, SHA-256 3f4b14b719aff57ef468af08cdba12ed211b86902710dd6ce641d0f66b4f3d2b).
+
+This closes the earlier uncertainty about whether the post-save-hardening CI run passed: the latest inspected pipeline did pass. It verifies host tests, cross-compilation, ELF structure checks, and artifact packaging only. It does not close PCSX2/physical-PS2 boot validation, real-hardware frame-time/memory profiling, full campaign content, production 3D art/animation, complete vehicle/property presentation, full weather effects/persistence, or multiplayer runtime validation. The project remains a prototype and is not release-complete.
+
+
+## Follow-up verification (2026-12-23, build #310)
+
+Documentation-only audit update commit `2609a6574cf8afc320e79c461118d3236780924d` triggered GitHub Actions run #310 (`51121030046`). The run completed with conclusion `success`; all workflow steps passed, including PS2DEV toolchain installation, cross-model source guards, host gameplay regression tests, EE cross-compilation, MIPS ELF verification, and artifact upload. This confirms the audited source tree still passes the configured CI pipeline after the documentation update.
+
+Additional source inspection confirms that weather state logic, bounded visual-effects allocation/merging, vehicle damage state transitions, and selectable co-op camera policy (AUTO, forced shared, forced split) have host regression coverage. In forced shared mode the camera policy remains shared at large player distances; this is a logic-level guarantee only. It does not verify a complete in-game multiplayer experience, camera composition/rendering, or runtime behavior on PCSX2/physical PS2.
+
+Outstanding release gates remain unchanged: emulator and hardware boot/playability tests, frame-time and memory profiling, production 3D art/animation/audio/UI, complete campaign scripting and world assets, full vehicle/property presentation, and final distribution packaging. Build #310 is a CI pass, not a declaration that the game is complete or bug-free.
+
+
+## 2026-12-23 — Engineering backlog and verification update
+
+- Added `docs/MASTER_WORK_BACKLOG_1000.md`: 1,250 individually numbered engineering work items (AET-0001 through AET-1250) across 25 workstreams. These are work tasks, not game catalog entries. All start as TODO; no task is implied complete by its presence in the backlog.
+- README now links to the master backlog.
+- Build #315 completed successfully (7/7 workflow steps): compatibility guards, host gameplay regression tests, PS2 ELF compilation and verification, and artifact upload all passed for commit `d6aef2a3cd64240fd2d53496af0658ac80907979`.
+- Build #316 was queued for backlog commit `69ffd661858eb74f468b4d01d7d1c0f5f32b02a7`; its outcome must be checked separately. The README update creates another commit and may trigger another run.
+- A successful CI build is not proof of complete game content, emulator playability, real PS2 hardware compatibility, performance targets, or zero defects. Those remain release gates and must be closed with runtime evidence.
+
+- Backlog expanded from 1,000 to 1,250 items with 250 additional subsystem-specific tasks; README count updated. All remain TODO until implementation and evidence exist.
+- Campaign-region weather integration added: climate changes now follow the five campaign regions; Meridian Complex uses alpine climate so snowfall is eligible there. Added unit coverage for region mapping, invalid region handling, and compatibility source guard. Builds #319–#324 passed their respective commits; #325 validates the weather documentation update and must be checked before declaring the latest commit green.
+
+
+## Follow-up verification (2026-12-23 WIB — build #329)
+
+The current main head is commit `29a17a6f7dceb8d984dad3e4c1e39c89589d92a9` (message: “Test all campaign region weather climate transitions”). GitHub Actions run #329 (`51123645868`) completed with conclusion `success`. The single `ps2-build` job completed all seven substantive steps successfully: PS2DEV toolchain installation, cross-model compatibility source guards, host gameplay regression tests, EE compilation and ELF verification, and artifact upload.
+
+The run produced the non-expired `aether-ps2-elf` artifact (artifact ID `17574322088`, ZIP size 536,511 bytes, SHA-256 `f1909794897f312df5c38c2d763d2ec828e529d15d56972d9b96bf27c5314cf2`, expiration 2027-01-05 UTC). The run's recorded job steps all report `success`.
+
+This is evidence of passing configured CI checks and successful packaging only. It is not evidence of 228,125 completed engineering tasks, complete bespoke campaign missions, production 3D assets, complete Indonesian province geometry, finished vehicle/NPC animation, multiplayer runtime, PCSX2 boot, physical PS2 compatibility, sustained frame rate, or zero defects. Those remain open engineering and release gates. The existing 1,250-item backlog is a task register, not a completed-work count.
+
+
+## Follow-up verification (2026-12-23 WIB — evidence-based task count)
+
+A fresh parse of `docs/MASTER_WORK_BACKLOG_1000.md` on the current main branch found exactly **1,250 unique IDs**, AET-0001 through AET-1250. The registry contains 25 primary workstreams with 40 entries each (1,000) plus 25 specialist follow-up groups with 10 entries each (250). All 1,250 entries currently carry `Status: TODO`; the register therefore records **0 DONE**, **0 IN PROGRESS**, and **0 BLOCKED**. This is a verified count of the register's labels, not a claim that no code exists: source modules and tests exist, but those generic tasks have not been individually mapped to implementation evidence and acceptance criteria. The backlog's opening total was incorrectly labelled 1,000 and has been corrected to 1,250.
+
+The user's requested planning target of **228,125 engineering tasks** is not currently represented by the repository register. The arithmetic difference from the existing 1,250 registered tasks is 226,875, but these must not be generated as duplicate or meaningless checklist rows. A defensible expansion requires decomposing concrete features into non-overlapping deliverables with acceptance criteria, dependencies, and evidence. Until that decomposition exists, 228,125 is a requested target, not an audited project-task total or completed-work count.
+
+The two camera-hardening workflows #332 and #333 failed at a newly added AUTO-camera assertion. Their logs show that NaN is normalized to zero while the other two finite coordinates (10,000 and -10,000) are clamped to the camera bounds; the resulting separation correctly triggers AUTO split. The assertion incorrectly expected shared layout. The test expectation was corrected in commit `68699d551a7035a286645cf5464a7dff8ce5e53f`; workflow #334 (`51126270476`) was triggered and must pass all configured steps before this fix is counted as CI-verified. The prior #332/#333 failures remain part of the defect history and are not erased by the correction.
+
+At this audit point, no exact percentage of completed engineering tasks can be stated: the registry has no evidence-backed DONE entries, and the codebase has not yet been mapped task-by-task. CI success on earlier commits verifies only the configured host tests, compatibility guards, PS2 cross-compilation, ELF checks, and artifact upload; it does not verify PCSX2/physical-console playability or release completeness.
+
+
+## Follow-up verification (2026-12-23 WIB — camera hardening and backlog CI)
+
+The co-op camera API now sanitizes NaN/infinite/out-of-range coordinates, repairs invalid mode/layout/distance state, and preserves the hysteresis invariant when callers configure a custom split threshold: the merge threshold is normalized below the split threshold. Regression tests cover NaN and infinity inputs, corrupted policy state, invalid mode, and custom split/merge thresholds. The final combined revision is verified by workflow #343 (`51127022977`), commit `09a68493384e1c3c2065551a329effc9e940f557`, conclusion `success`. Its configured steps passed: toolchain installation, compatibility source guards, backlog integrity audit, host gameplay regression tests, EE cross-compilation, ELF header verification, and artifact upload.
+
+The new CI backlog audit reported exactly: `1250 entries (declared 1250)`; `TODO=1250, IN PROGRESS=0, BLOCKED=0, DONE=0`; `Backlog integrity: PASS`. This validates the register's count and ID sequence, not the completion of those tasks. The earlier attempts #337–#342 exposed test-expectation and audit-parser defects; those failures remain in the workflow history. The corrected revision passed in #343. The run produced artifact `aether-ps2-elf` (artifact ID `17574798652`, 536,807 bytes, expires 2027-01-05 17:46:27 UTC).
+
+The latest CI pass confirms the configured host regression suite and a valid 32-bit little-endian MIPS ELF were produced. It still does not establish PCSX2 boot/playability, physical PS2 compatibility, sustained frame rate, complete production content, or zero bugs. The repository's 1,250 registered tasks remain unverified as completed; the separate 228,125-task planning target still needs a non-duplicative, evidence-backed decomposition before it can be treated as an actual task register.
+--- docs/PS2_COMPATIBILITY_MATRIX.md
+# AETHER PlayStation 2 compatibility plan
+
+## Goal
+
+Build one conservative PS2 ELF for the broadest practical range of retail PlayStation 2 Fat and Slim systems. Avoid model-specific optimizations unless runtime detection proves they are safe and useful.
+
+## Compatibility policy
+
+- Target retail PS2 Emotion Engine / Graphics Synthesizer architecture, using the PS2SDK EE toolchain and standard SDK interfaces.
+- Prefer standard kernel, SIF, pad, DMA, GIF, and GS interfaces over undocumented hardware behavior.
+- Do not assume a particular SCPH model, region, BIOS revision, expansion bay, network adapter, hard disk, or modchip.
+- Detect NTSC/PAL from the console ROM region using PS2SDK. This is a video-region choice, not a reliable physical cable or television detector.
+- Start in conservative interlaced output. Do not force 480p/576p, VGA, or other optional modes without an explicit user choice and tested fallback.
+- Keep memory and packet usage within baseline PS2 limits. Do not assume extra RAM, faster GPU, or hardware features on later revisions.
+- Controller initialization must tolerate a disconnected or unsupported pad without crashing the game; retry/timeout behavior should be tested.
+- Treat modchips, homebrew launchers, HDD/SD/USB devices, network adapters, and third-party HDMI converters as optional environments, not guaranteed platform features.
+
+## Target matrix
+
+| Family / environment | Policy | Validation status |
+|---|---|---|
+| PS2 Fat retail SCPH-1xxxx / 3xxxx / 5xxxx families | Primary compatibility target | Not yet hardware-tested |
+| PS2 Slim retail SCPH-7xxxx / 9xxxx families | Primary compatibility target | Not yet hardware-tested |
+| NTSC consoles | Automatic NTSC region path | CI build passed; physical output untested |
+| PAL consoles | Automatic PAL region path | CI build passed; physical output untested |
+| Composite / S-Video / RGB / Component | Conservative standard interlaced mode; actual display support varies | Cable-by-cable testing required |
+| HDMI converters | Treat as third-party display adapters; compatibility varies by converter | Not yet tested |
+| Modchip / homebrew launcher | Best-effort only; launch environment may vary | Not yet tested |
+| Emulators | Secondary compatibility target, not a substitute for hardware | Must be tested separately |
+
+## Required test coverage before claiming broad support
+
+1. Boot the same ELF on at least one Fat and one Slim unit.
+2. Include both NTSC and PAL ROM-region consoles.
+3. Test cold boot, reset, controller absent at boot, controller reconnect, and ordinary gameplay input.
+4. Verify interlaced output on the intended analog cable paths and representative HDMI converters.
+5. Run a sustained gameplay soak test and inspect hangs, GS/DMA packet overflow, corrupted graphics, and memory exhaustion.
+6. Record exact SCPH model, ROM/BIOS version, region, cable, display/converter, boot method, and test result.
+7. Re-run all affected tests whenever video initialization, pad code, memory layout, or low-level rendering changes.
+
+## Current implementation
+
+- src/video.c/.h detects the ROM region and initializes the standard SDK interlaced output path.
+- The game uses 1/60-second simulation cadence for NTSC and 1/50-second cadence for PAL.
+- src/input.c uses standard PS2SDK SIO2/PAD modules and pad APIs.\n- Host-side regression tests exercise the region selector, combat, campaign milestone progression, commerce, skill unlocks, region mapping, and localization; these tests are not a substitute for physical-console validation.
+- The current build is a single EE executable, not a per-SCPH collection of binaries.
+
+## Honest support statement
+
+The source is designed for broad compatibility with retail PS2 Fat and Slim hardware. CI confirms that the ELF compiles and passes the repository's verification step. It does not prove operation on every console revision, BIOS, cable, TV, converter, modchip, or emulator. Do not advertise "all PS2 versions tested" until the matrix above has been exercised on real hardware.
