@@ -51,4 +51,5 @@ void aether_world_init(AetherWorld *world);
 void aether_world_update(AetherWorld *world, float delta_time, u16 buttons);
 int aether_world_neural_pulse(AetherWorld *world);
 int aether_world_damage_building(AetherWorld *world, u8 building_id, float damage);
+int aether_world_vehicle_collision(const AetherWorld *world,float x,float z,float radius);
 #endif
