@@ -1055,6 +1055,23 @@ int main(void) {
             }
         }
     }
+    /* Renderer building LOD culls distant geometry without changing simulation state. */
+    {
+        AetherWorld lod_world;
+        u8 lod_id=0u;
+        float bx,bz;
+        aether_world_init(&lod_world);
+        bx=lod_world.buildings[lod_id].center.x;
+        bz=lod_world.buildings[lod_id].center.z;
+        assert(aether_world_building_lod(&lod_world,lod_id,bx,bz)==AETHER_WORLD_LOD_HIGH);
+        assert(aether_world_building_lod(&lod_world,lod_id,bx+25.0f,bz)==AETHER_WORLD_LOD_MEDIUM);
+        assert(aether_world_building_lod(&lod_world,lod_id,bx+35.0f,bz)==AETHER_WORLD_LOD_LOW);
+        assert(aether_world_building_lod(&lod_world,lod_id,bx+50.0f,bz)==AETHER_WORLD_LOD_CULLED);
+        assert(aether_world_building_lod(&lod_world,AETHER_BUILDING_COUNT,bx,bz)==AETHER_WORLD_LOD_CULLED);
+        assert(aether_world_building_lod(&lod_world,lod_id,0.0f/0.0f,bz)==AETHER_WORLD_LOD_CULLED);
+        assert(aether_world_building_lod(&lod_world,lod_id,1000.0f,bz)==AETHER_WORLD_LOD_CULLED);
+        assert(lod_world.buildings[lod_id].health==180.0f);
+    }
     /* Vehicle/building collision uses expanded AABBs and releases rubble after collapse. */
     {
         AetherWorld collision_world;
