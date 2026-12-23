@@ -71,8 +71,9 @@ int mcSync(int mode, int unused, int *result) {
     return 1;
 }
 int mcGetInfo(int port, int slot, int *type, int *free_clusters, int *formatted) {
-    (void)port; (void)slot;
-    *type = MC_TYPE_PS2; *free_clusters = 8; *formatted = MC_FORMATTED;
+    (void)slot;
+    *type = port == 0 ? MC_TYPE_PS2 : MC_TYPE_NONE;
+    *free_clusters = 8; *formatted = MC_FORMATTED;
     complete(0); return 0;
 }
 int mcOpen(int port, int slot, const char *path, int flags) {
