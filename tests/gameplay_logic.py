@@ -877,6 +877,28 @@ int main(void) {
     assert(story.campaign_complete);
     assert(story.mission_index == AETHER_STORY_MISSION_COUNT - 1u);
 
+    /* Campaign runtime flags are canonicalized even on invalid-coordinate frames. */
+    aether_story_init(&story);
+    story.campaign_complete = 2u;
+    story.mission_start_kills = 99u;
+    aether_story_update(&story, 3u, 1.0f / effect_zero, 0.0f);
+    assert(story.campaign_complete == 1u);
+    assert(story.mission_start_kills == 3u);
+    assert(!story.mission_changed && !story.target_reached);
+
+    /* A reset kill counter cannot soft-lock the current mission quota. */
+    aether_story_init(&story);
+    story.mission_start_kills = 99u;
+    aether_story_update(&story, 0u, 0.0f, 0.0f);
+    assert(story.mission_start_kills == 0u);
+    assert(story.mission_index == 0u && !story.mission_changed);
+    {
+        const AetherStoryMission *mission = aether_story_current(&story);
+        aether_story_update(&story, mission->required_kills,
+                            mission->target_x, mission->target_z);
+        assert(story.mission_index == 1u && story.mission_changed);
+    }
+
     /* NaN/infinite/out-of-range player coordinates cannot complete a mission
        or poison the HUD progress calculation, even after the kill quota. */
     aether_story_init(&story);
