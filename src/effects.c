@@ -18,7 +18,9 @@ void aether_effects_burst(AetherEffects *e,float x,float y,float z){
  (void)aether_effects_spawn(e,AETHER_EFFECT_SMOKE,x,y+0.2f,z,0,0.8f,0,1.8f,1.2f);
 }
 void aether_effects_update(AetherEffects *e,float dt){u32 i;if(!e)return;if(!(dt>=0.0f))dt=0.0f;if(dt>0.1f)dt=0.1f;
- for(i=0;i<AETHER_EFFECT_CAPACITY;i++){AetherEffect *p=&e->items[i];if(!p->active)continue;p->age+=dt;if(p->age>=p->lifetime){p->active=0;continue;}p->x+=p->vx*dt;p->y+=p->vy*dt;p->z+=p->vz*dt;
+ for(i=0;i<AETHER_EFFECT_CAPACITY;i++){AetherEffect *p=&e->items[i];if(!p->active)continue;
+ if(p->type>(u8)AETHER_EFFECT_DEBRIS||!finite_bounded(p->x,4096.0f)||!finite_bounded(p->y,4096.0f)||!finite_bounded(p->z,4096.0f)||!finite_bounded(p->vx,256.0f)||!finite_bounded(p->vy,256.0f)||!finite_bounded(p->vz,256.0f)||!finite_bounded(p->age,AETHER_EFFECT_LIFETIME_MAX)||!finite_bounded(p->lifetime,AETHER_EFFECT_LIFETIME_MAX)||!finite_bounded(p->size,4.0f)||p->age<0.0f||p->lifetime<=0.0f||p->size<=0.0f){p->active=0;if(e->dropped_visuals<0xFFFFFFFFu)e->dropped_visuals++;continue;}
+ p->age+=dt;if(p->age>=p->lifetime){p->active=0;continue;}p->x+=p->vx*dt;p->y+=p->vy*dt;p->z+=p->vz*dt;
  if(p->type==AETHER_EFFECT_DEBRIS){p->vy-=9.8f*dt;if(p->y<0){p->y=0;p->vy=0;p->vx*=0.55f;p->vz*=0.55f;}}
  else if(p->type==AETHER_EFFECT_SMOKE)p->size=clampf(p->size+0.22f*dt,0.25f,4.0f);}}
 u32 aether_effects_active_count(const AetherEffects *e){u32 i,n=0;if(!e)return 0;for(i=0;i<AETHER_EFFECT_CAPACITY;i++)if(e->items[i].active)n++;return n;}
