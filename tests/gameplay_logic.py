@@ -991,6 +991,22 @@ int main(void) {
     assert(aether_content_get(AETHER_CONTENT_REWARD, 31u)->id == 31u);
     assert(aether_content_get(AETHER_CONTENT_REWARD, 32u) == 0);
     assert(aether_content_count((AetherContentCategory)99) == 0u);
+    /* Vehicle/building collision uses expanded AABBs and releases rubble after collapse. */
+    {
+        AetherWorld collision_world;
+        u32 ci;
+        aether_world_init(&collision_world);
+        assert(aether_world_vehicle_collision(&collision_world,
+            collision_world.buildings[0].center.x,
+            collision_world.buildings[0].center.z,1.1f));
+        assert(!aether_world_vehicle_collision(&collision_world,0.0f,0.0f,1.1f));
+        assert(!aether_world_vehicle_collision(&collision_world,0.0f/0.0f,0.0f,1.1f));
+        assert(!aether_world_vehicle_collision(&collision_world,0.0f,0.0f,-1.0f));
+        for(ci=0u;ci<AETHER_BUILDING_COUNT;ci++) collision_world.buildings[ci].collapse_stage=2u;
+        assert(!aether_world_vehicle_collision(&collision_world,
+            collision_world.buildings[0].center.x,
+            collision_world.buildings[0].center.z,1.1f));
+    }
     /* Vehicle repair is atomic, costs credits, and restores disabled/exploded cars. */
     {
         AetherVehicleDamage repair_vehicle;
