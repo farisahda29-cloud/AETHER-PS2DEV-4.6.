@@ -512,6 +512,8 @@ static void draw_city_3d(qword_t **q)
     /* Buildings are authored as box meshes with perspective and depth cues. */
     for (i=0;i<AETHER_BUILDING_COUNT;i++) {
         const AetherBuilding *b=&g_world.buildings[i];
+        AetherWorldLod lod=aether_world_building_lod(&g_world,(u8)i,
+            g_world.player.position.x,g_world.player.position.z);
         float x0=b->center.x-b->half_extent.x, x1=b->center.x+b->half_extent.x;
         float z0=b->center.z-b->half_extent.z, z1=b->center.z+b->half_extent.z;
         float y0=0.0f, y1=b->center.y+b->half_extent.y;
@@ -526,6 +528,7 @@ static void draw_city_3d(qword_t **q)
         AetherScreenPoint ff=project_city_vertex(x1,y1,z0);
         AetherScreenPoint h=project_city_vertex(x0,y1,z0);
         u32 near_col=0xFF394957, side_col=0xFF202D39, roof_col=0xFF65717A;
+        if (lod==AETHER_WORLD_LOD_CULLED) continue;
         if (b->collapse_stage==1u) { near_col=0xFF76513D; side_col=0xFF49352D; }
         if (b->collapse_stage>=2u) { near_col=0xFF514B46; side_col=0xFF393633; roof_col=0xFF665D55; }
         int row,col;
@@ -534,9 +537,9 @@ static void draw_city_3d(qword_t **q)
         emit_city_quad(q,bb,e,ff,c,side_col);
         emit_city_quad(q,d,c,ff,h,roof_col);
         /* Repeating windows are omitted on damaged/collapsed structures. */
-        for(row=1;row<5 && b->collapse_stage==0u;row++) {
+        for(row=1;row<(lod==AETHER_WORLD_LOD_HIGH?5:3) && b->collapse_stage==0u;row++) {
             float wy=(float)row*(y1/5.5f);
-            for(col=0;col<2;col++) {
+            for(col=0;col<(lod==AETHER_WORLD_LOD_HIGH?2:1);col++) {
                 float wx=x0+(x1-x0)*(0.28f+(float)col*0.42f);
                 AetherScreenPoint w0=project_city_vertex(wx,wy,z1+0.012f);
                 AetherScreenPoint w1=project_city_vertex(wx+0.45f,wy,z1+0.012f);

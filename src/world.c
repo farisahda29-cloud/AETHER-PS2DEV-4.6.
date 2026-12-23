@@ -564,3 +564,20 @@ int aether_world_vehicle_collision(const AetherWorld *w,float x,float z,float ra
     }
     return 0;
 }
+
+/* Renderer-only building LOD. Gameplay collision and damage never use this value. */
+AetherWorldLod aether_world_building_lod(const AetherWorld *w,u8 id,float x,float z)
+{
+    float dx,dz,distance_sq;
+    if(!w||id>=AETHER_BUILDING_COUNT||!(x==x)||!(z==z)||
+       x>AETHER_WORLD_LIMIT||x< -AETHER_WORLD_LIMIT||
+       z>AETHER_WORLD_LIMIT||z< -AETHER_WORLD_LIMIT)
+        return AETHER_WORLD_LOD_CULLED;
+    dx=x-w->buildings[id].center.x;
+    dz=z-w->buildings[id].center.z;
+    distance_sq=dx*dx+dz*dz;
+    if(!(distance_sq>=0.0f)||distance_sq>2304.0f)return AETHER_WORLD_LOD_CULLED;
+    if(distance_sq>900.0f)return AETHER_WORLD_LOD_LOW;
+    if(distance_sq>400.0f)return AETHER_WORLD_LOD_MEDIUM;
+    return AETHER_WORLD_LOD_HIGH;
+}
