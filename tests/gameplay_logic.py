@@ -991,6 +991,29 @@ int main(void) {
     assert(aether_content_get(AETHER_CONTENT_REWARD, 31u)->id == 31u);
     assert(aether_content_get(AETHER_CONTENT_REWARD, 32u) == 0);
     assert(aether_content_count((AetherContentCategory)99) == 0u);
+    /* Vehicle repair is atomic, costs credits, and restores disabled/exploded cars. */
+    {
+        AetherVehicleDamage repair_vehicle;
+        u32 wallet=500u;
+        aether_vehicle_damage_init(&repair_vehicle);
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,250u));
+        assert(wallet==500u && repair_vehicle.state==AETHER_VEHICLE_INTACT);
+        assert(aether_vehicle_damage_apply(&repair_vehicle,40.0f));
+        assert(repair_vehicle.state==AETHER_VEHICLE_DAMAGED);
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,0u));
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,600u));
+        assert(wallet==500u && repair_vehicle.health==60.0f);
+        assert(aether_vehicle_repair(&repair_vehicle,&wallet,250u));
+        assert(wallet==250u && repair_vehicle.health==100.0f);
+        assert(repair_vehicle.state==AETHER_VEHICLE_INTACT && aether_vehicle_can_drive(&repair_vehicle));
+        assert(aether_vehicle_damage_apply(&repair_vehicle,120.0f));
+        assert(repair_vehicle.state==AETHER_VEHICLE_DISABLED);
+        assert(aether_vehicle_repair(&repair_vehicle,&wallet,250u));
+        assert(wallet==0u && repair_vehicle.state==AETHER_VEHICLE_INTACT);
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,1u));
+        assert(wallet==0u);
+        assert(!aether_vehicle_repair(&repair_vehicle,0,1u));
+    }
     /* Screen-space frustum guard keeps off-viewport effects out of the GS packet. */
     assert(aether_effects_screen_visible(0.0f,0.0f,640.0f,448.0f,8.0f));
     assert(aether_effects_screen_visible(-8.0f,456.0f,640.0f,448.0f,8.0f));
