@@ -1204,6 +1204,9 @@ int main(void) {
         assert(aether_effects_spawn(&corrupt,AETHER_EFFECT_SMOKE,0,1,0,0,1,0,1,1));
         corrupt.items[1].type=255u;
         aether_effects_update(&corrupt,0.016f);
+        /* Slot 1 belongs to the other half of the staggered update pool. */
+        assert(aether_effects_active_count(&corrupt)==1u);
+        aether_effects_update(&corrupt,0.016f);
         assert(aether_effects_active_count(&corrupt)==0u);
         assert(corrupt.dropped_visuals==2u);
     }
