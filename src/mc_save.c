@@ -131,6 +131,11 @@ int aether_mc_save_read(AetherSaveData *data)
             aether_save_decode(image, image_size, data)) return 1;
         if (read_slot(port, MC_SAVE_BACKUP, image, &image_size) &&
             aether_save_decode(image, image_size, data)) return 1;
+        /* A flushed temporary image may be the only intact copy after power
+           loss between the backup rotation and the final rename. The codec
+           checksum rejects partial or stale temporary files. */
+        if (read_slot(port, MC_SAVE_TEMP, image, &image_size) &&
+            aether_save_decode(image, image_size, data)) return 1;
     }
     return 0;
 }
