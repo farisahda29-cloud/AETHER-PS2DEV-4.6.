@@ -43,7 +43,7 @@ int aether_mc_save_init(void)
     if (SifLoadModule("rom0:MCSERV", 0, 0) < 0) return 0;
     if (mcInit(MC_TYPE_MC) < 0) return 0;
     s_mc_ready = 1;
-    return card_ready(0) || card_ready(1);
+    return card_ready(0, 0) || card_ready(1, 0);
 }
 
 static int mc_open(int port, const char *path, int flags)
