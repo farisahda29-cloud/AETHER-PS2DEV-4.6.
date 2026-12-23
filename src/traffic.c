@@ -98,7 +98,11 @@ int aether_traffic_collision(const AetherTraffic *t,float x,float z,float radius
     for(i=0;i<AETHER_TRAFFIC_COUNT;i++){
         const AetherTrafficCar *c=&t->cars[i];
         float dx,dz;
-        if(!c->active||!finite_value(c->x)||!finite_value(c->z))continue;
+        /* Collision queries may run before the next simulation update;
+           reject corrupt routing metadata here as well. */
+        if(c->active!=1u||c->lane>1u||
+           (c->direction!=-1&&c->direction!=1)||
+           !finite_value(c->x)||!finite_value(c->z))continue;
         dx=x-c->x;dz=z-c->z;
         if(dx<0.0f)dx=-dx;
         if(dz<0.0f)dz=-dz;
