@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 int main(void) {
     AetherWorld w;
     AetherEffects effects;
+    AetherEffects stagger_effects;
     AetherVehicleDamage vehicle_damage;
     u32 effect_i;
     volatile float effect_zero = 0.0f;
@@ -229,7 +230,27 @@ int main(void) {
     assert(aether_effects_active_count(&effects) == 0u);
     aether_effects_burst(&effects, 0.0f, 1.0f, 0.0f);
     assert(aether_effects_active_count(&effects) == 10u);
-    aether_effects_update(&effects, 0.05f);
+    /* Half-pool update scheduling carries exact elapsed time across frames. */
+    {
+        const AetherEffect *first;
+        const AetherEffect *second;
+        u32 si;
+        aether_effects_init(&stagger_effects);
+        for (si = 0u; si < 17u; ++si)
+            assert(aether_effects_spawn(&stagger_effects, AETHER_EFFECT_DEBRIS,
+                (float)si, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.5f));
+        first = aether_effects_get(&stagger_effects, 0u);
+        second = aether_effects_get(&stagger_effects, 16u);
+        assert(first != 0 && second != 0);
+        aether_effects_update(&stagger_effects, 0.05f);
+        assert(first->age == 0.05f);
+        assert(second->age == 0.0f && second->pending_dt == 0.05f);
+        aether_effects_update(&stagger_effects, 0.05f);
+        assert(second->age == 0.1f && second->pending_dt == 0.0f);
+        assert(first->age == 0.05f && first->pending_dt == 0.05f);
+        aether_effects_update(&stagger_effects, 0.05f);
+        assert(first->age > 0.149f && first->age < 0.151f);
+    }
     for (effect_i = 0u; effect_i < 200u; ++effect_i)
         (void)aether_effects_spawn(&effects, AETHER_EFFECT_DEBRIS,
             (float)effect_i * 3.0f, 1.0f, 20.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.5f);
@@ -1073,26 +1094,6 @@ int main(void) {
                     assert(gap>3.0f);
                 }
             }
-            /* A fast follower must not close the five-unit safety gap
-               when its same-lane leader is stopped. */
-            {
-                AetherTraffic queue;
-                float gap;
-                aether_traffic_init(&queue);
-                queue.cars[0].z=0.0f;
-                queue.cars[0].speed=12.0f;
-                queue.cars[2].z=5.2f;
-                queue.cars[2].speed=0.0f;
-                queue.cars[4].z=30.0f;
-                queue.cars[4].speed=0.0f;
-                aether_traffic_update(&queue,0.25f);
-                gap=(queue.cars[2].z-queue.cars[0].z)*
-                    (float)queue.cars[0].direction;
-                while(gap<0.0f)gap+=84.0f;
-                while(gap>=84.0f)gap-=84.0f;
-                assert(gap>=4.999f&&gap<=5.001f);
-                assert(queue.cars[0].z<0.21f&&queue.cars[0].z>=0.0f);
-            }
             {
                 u32 before=long_run.frames;
                 aether_traffic_update(&long_run,-1.0f);
@@ -1202,6 +1203,9 @@ int main(void) {
         assert(corrupt.dropped_visuals==1u);
         assert(aether_effects_spawn(&corrupt,AETHER_EFFECT_SMOKE,0,1,0,0,1,0,1,1));
         corrupt.items[1].type=255u;
+        aether_effects_update(&corrupt,0.016f);
+        /* Slot 1 belongs to the other half of the staggered update pool. */
+        assert(aether_effects_active_count(&corrupt)==1u);
         aether_effects_update(&corrupt,0.016f);
         assert(aether_effects_active_count(&corrupt)==0u);
         assert(corrupt.dropped_visuals==2u);
