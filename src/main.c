@@ -29,11 +29,13 @@
 #include "indonesia.h"
 #include "effects.h"
 #include "vehicle_damage.h"
+#include "traffic.h"
 #include "weather.h"
 
 static AetherWorld g_world;
 static AetherEffects g_effects;
 static AetherVehicleDamage g_vehicle_damage;
+static AetherTraffic g_traffic;
 static AetherWeather g_weather;
 static u8 g_vehicle_explosion_emitted;
 static u32 g_effect_kill_snapshot;
@@ -922,7 +924,8 @@ static void update_vehicle_driving(u16 buttons, float dt)
     if (next_x >  22.0f) next_x = 22.0f;
     if (next_z < -22.0f) next_z = -22.0f;
     if (next_z >  22.0f) next_z = 22.0f;
-    if (aether_world_vehicle_collision(&g_world,next_x,next_z,1.1f)) {
+    if (aether_world_vehicle_collision(&g_world,next_x,next_z,1.1f) ||
+        aether_traffic_collision(&g_traffic,next_x,next_z,1.1f)) {
         impact = 1;
         next_x = g_vehicle_x;
         next_z = g_vehicle_z;
@@ -1178,6 +1181,15 @@ static void render_scene(void)
     q = g_packet->data;
     q = draw_clear(q, 0, 0, 0, 640, 448, 8, 13, 21);
     draw_city_3d(&q);
+    for (i=0;i<(int)AETHER_TRAFFIC_COUNT;i++) {
+        const AetherTrafficCar *car=&g_traffic.cars[i];
+        AetherScreenPoint p;
+        if (!car->active) continue;
+        p=project_city_vertex(car->x,0.45f,car->z);
+        if (p.valid && aether_effects_screen_visible(p.x,p.y,640.0f,448.0f,12.0f))
+            q=fill_rect(q,p.x-5.0f,p.y-3.0f,p.x+5.0f,p.y+3.0f,
+                car->lane?65:105,car->lane?135:95,car->lane?185:115);
+    }
     for (i = 0; i < (int)AETHER_EFFECT_CAPACITY; ++i) {
         const AetherEffect *effect = aether_effects_get(&g_effects, (u32)i);
         AetherScreenPoint ep;
@@ -1353,6 +1365,7 @@ int main(int argc, char *argv[])
     (void)argv;
     aether_world_init(&g_world);
     aether_effects_init(&g_effects);
+    aether_traffic_init(&g_traffic);
     aether_vehicle_damage_init(&g_vehicle_damage);
     aether_weather_init(&g_weather, 0xA37E4u, AETHER_CLIMATE_TEMPERATE);
     g_vehicle_explosion_emitted = 0u;
@@ -1445,6 +1458,7 @@ int main(int argc, char *argv[])
                 g_vehicle_explosion_emitted = 1u;
             }
             aether_weather_update(&g_weather, g_video_delta);
+            aether_traffic_update(&g_traffic, g_video_delta);
             if (!g_home_interior && !g_vehicle_mode && !g_commerce.menu_open)
                 aether_npc_world_update(g_video_delta, g_economy_clock);
             npc_consumed = update_npc_interaction(buttons);
