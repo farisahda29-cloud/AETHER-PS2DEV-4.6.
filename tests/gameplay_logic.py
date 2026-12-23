@@ -249,7 +249,7 @@ int main(void) {
         assert(second->age == 0.1f && second->pending_dt == 0.0f);
         assert(first->age == 0.05f && first->pending_dt == 0.05f);
         aether_effects_update(&stagger_effects, 0.05f);
-        assert(first->age > 0.099f && first->age < 0.101f);
+        assert(first->age > 0.149f && first->age < 0.151f);
     }
     for (effect_i = 0u; effect_i < 200u; ++effect_i)
         (void)aether_effects_spawn(&effects, AETHER_EFFECT_DEBRIS,
