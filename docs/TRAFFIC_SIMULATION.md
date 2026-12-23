@@ -25,3 +25,8 @@ This is an ambient traffic prototype, not a complete traffic system. It does not
 - Each effect receives its complete accumulated simulation delta when serviced; no elapsed time is intentionally discarded during normal operation.
 - Visual physics work is therefore spread across two frames. Rendering remains available every frame, so effects in the other half retain their last simulated pose for one additional frame.
 - Host regression verifies accumulated delta-time accounting and alternating service. Hardware frame-time improvement still requires PCSX2 and physical-console measurement.
+
+
+## Effect validation cadence
+
+Invalid active effect records are checked when their half of the fixed pool is serviced. With alternating halves, malformed entries are deactivated no later than the next service of their slot (within two update calls). The host regression explicitly checks this bounded cleanup window.
