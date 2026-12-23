@@ -17,6 +17,21 @@ static float clamp_world(float value)
     return value;
 }
 
+static float clamp_stat(float value, float maximum)
+{
+    /* NaN and negative values become zero; positive infinity saturates. */
+    if (!(value >= 0.0f)) return 0.0f;
+    if (value > maximum) return maximum;
+    return value;
+}
+
+static float clamp_attack_timer(float value)
+{
+    if (!(value > 0.0f)) return 0.0f;
+    if (value > 0.22f) return 0.22f;
+    return value;
+}
+
 static void update_shared_camera(AetherCoopSession *session,
                                   AetherWorld *world,
                                   float player1_x, float player1_z)
