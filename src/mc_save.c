@@ -14,13 +14,15 @@
 #define MC_FIO_O_TRUNC  0x0400
 static int s_mc_ready;
 
+/* Reads remain available on a full card; only writes require free space. */
+
 static int mc_wait(int *result)
 {
     int state = mcSync(MC_WAIT, 0, result);
     return state == 1 ? *result : -1;
 }
 
-static int card_ready(int port)
+static int card_ready(int port, int require_space)
 {
     int type = MC_TYPE_NONE, free_clusters = 0, formatted = 0;
     int result = -99, tries;
@@ -31,12 +33,12 @@ static int card_ready(int port)
         if (result < -1) return 0;
     }
     return type == MC_TYPE_PS2 && formatted == MC_FORMATTED &&
-           free_clusters > 0;
+           (!require_space || free_clusters > 0);
 }
 
 int aether_mc_save_init(void)
 {
-    if (s_mc_ready) return card_ready(0) || card_ready(1);
+    if (s_mc_ready) return card_ready(0, 0) || card_ready(1, 0);
     if (SifLoadModule("rom0:MCMAN", 0, 0) < 0) return 0;
     if (SifLoadModule("rom0:MCSERV", 0, 0) < 0) return 0;
     if (mcInit(MC_TYPE_MC) < 0) return 0;
@@ -98,7 +100,7 @@ int aether_mc_save_write(const AetherSaveData *data)
     if (!s_mc_ready || !aether_save_encode(data, image, sizeof(image)))
         return 0;
     for (port = 0; port < 2; ++port)
-        if (card_ready(port) && write_slot(port, image)) return 1;
+        if (card_ready(port, 1) && write_slot(port, image)) return 1;
     return 0;
 }
 
@@ -125,7 +127,7 @@ int aether_mc_save_read(AetherSaveData *data)
     int port;
     if (!s_mc_ready || !data) return 0;
     for (port = 0; port < 2; ++port) {
-        if (!card_ready(port)) continue;
+        if (!card_ready(port, 0)) continue;
         /* A previous save may survive in .BAK if power was lost during swap. */
         if (read_slot(port, MC_SAVE_FILE, image, &image_size) &&
             aether_save_decode(image, image_size, data)) return 1;
