@@ -14,4 +14,5 @@ void aether_effects_update(AetherEffects *effects,float delta_time);
 u32 aether_effects_active_count(const AetherEffects *effects);
 const AetherEffect *aether_effects_get(const AetherEffects *effects,u32 index);
 AetherEffectLod aether_effects_lod(const AetherEffect *effect,float viewer_x,float viewer_y,float viewer_z);
+int aether_effects_screen_visible(float screen_x,float screen_y,float width,float height,float margin);
 #endif
