@@ -543,8 +543,19 @@ int main(void) {
         w.enemies[0].position.x = coop.player2.position.x;
         w.enemies[0].position.z = coop.player2.position.z;
         coop.player2.health = 3.0f;
+        coop.player2.sprinting = 1u;
+        coop.player2.jumping = 1u;
+        coop.player2.parkour = 1u;
+        coop.player2.climbing = 1u;
+        coop.player2.gliding = 1u;
+        coop.player2.wall_running = 1u;
+        coop.player2.position.y = 2.0f;
         aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
         assert(coop.player2.health == 0.0f);
+        assert(!coop.player2.sprinting && !coop.player2.jumping &&
+               !coop.player2.parkour && !coop.player2.climbing &&
+               !coop.player2.gliding && !coop.player2.wall_running);
+        assert(coop.player2.position.y == 0.0f);
         assert(coop.respawn_timer == 3.0f);
         downed_x = coop.player2.position.x;
         aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
