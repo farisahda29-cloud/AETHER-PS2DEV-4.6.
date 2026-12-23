@@ -544,3 +544,23 @@ int aether_world_damage_building(AetherWorld *w,u8 building_id,float damage)
     }
     return 1;
 }
+
+/* Vehicle-vs-building broadphase for the bounded prototype city.
+ * Collapsed structures stop blocking the vehicle; no dynamic allocation. */
+int aether_world_vehicle_collision(const AetherWorld *w,float x,float z,float radius)
+{
+    int i;
+    if(!w||!(x==x)||!(z==z)||!(radius>0.0f)||!(radius==radius)||
+       x>AETHER_WORLD_LIMIT||x< -AETHER_WORLD_LIMIT||
+       z>AETHER_WORLD_LIMIT||z< -AETHER_WORLD_LIMIT||radius>8.0f)return 0;
+    for(i=0;i<AETHER_BUILDING_COUNT;i++){
+        const AetherBuilding *b=&w->buildings[i];
+        float dx=x-b->center.x,dz=z-b->center.z;
+        float hx=b->half_extent.x+radius,hz=b->half_extent.z+radius;
+        if(b->collapse_stage>=2u)continue;
+        if(dx<0.0f)dx=-dx;
+        if(dz<0.0f)dz=-dz;
+        if(dx<=hx&&dz<=hz)return 1;
+    }
+    return 0;
+}
