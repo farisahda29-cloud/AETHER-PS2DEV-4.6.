@@ -919,9 +919,14 @@ static void update_vehicle_driving(u16 buttons, float dt)
     if (next_x < -22.0f || next_x > 22.0f ||
         next_z < -22.0f || next_z > 22.0f) impact = 1;
     if (next_x < -22.0f) next_x = -22.0f;
-    if (next_x >  22.0f) next_x =  22.0f;
+    if (next_x >  22.0f) next_x = 22.0f;
     if (next_z < -22.0f) next_z = -22.0f;
-    if (next_z >  22.0f) next_z =  22.0f;
+    if (next_z >  22.0f) next_z = 22.0f;
+    if (aether_world_vehicle_collision(&g_world,next_x,next_z,1.1f)) {
+        impact = 1;
+        next_x = g_vehicle_x;
+        next_z = g_vehicle_z;
+    }
     g_vehicle_x = next_x;
     g_vehicle_z = next_z;
     if (impact)
