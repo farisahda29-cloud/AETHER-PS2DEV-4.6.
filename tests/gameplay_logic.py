@@ -468,6 +468,38 @@ int main(void) {
     assert(coop.player2.attack_timer == 0.0f);
     assert(!coop.player2.jumping && !coop.player2.parkour);
     assert(coop.player2.parkour_target_y == 0.0f);
+    /* Corrupted Player 2 state must be normalized before camera/combat math. */
+    {
+        volatile float zero = 0.0f;
+        float invalid = zero / zero;
+        float infinity = 1.0f / zero;
+        aether_world_init(&w);
+        coop.player2.position.x = invalid;
+        coop.player2.position.y = invalid;
+        coop.player2.position.z = infinity;
+        coop.player2.velocity.y = infinity;
+        coop.player2.health = infinity;
+        coop.player2.biomass = invalid;
+        coop.player2.attack_timer = invalid;
+        coop.player2.yaw = invalid;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0, 1.0f / 60.0f);
+        assert(coop.player2.position.x == 0.0f);
+        assert(coop.player2.position.y == 0.0f);
+        assert(coop.player2.position.z == 42.0f);
+        assert(coop.player2.velocity.y == 42.0f);
+        assert(coop.player2.health == 100.0f);
+        assert(coop.player2.biomass == 0.0f);
+        assert(coop.player2.attack_timer == 0.0f);
+        assert(coop.player2.yaw == 0.0f);
+        assert(w.camera.target.x == 0.0f && w.camera.target.z == 21.0f);
+        /* NaN health is treated as downed instead of leaking through comparisons. */
+        coop.player2.health = invalid;
+        coop.respawn_timer = 0.0f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0, 1.0f / 60.0f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer > 2.9f && coop.respawn_timer <= 3.0f);
+    }
+    aether_coop_session_init(&coop);
     /* Co-op simulation clamps stalled/invalid frame deltas safely. */
     aether_world_init(&w);
     aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
