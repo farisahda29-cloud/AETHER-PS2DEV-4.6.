@@ -1112,6 +1112,28 @@ int main(void) {
         assert(!aether_save_decode(save_image, sizeof(save_image) - 1u, &save_out));
         for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
             assert(save_out_bytes[oi] == 0xC3u);
+        /* A valid checksum must not make semantically invalid state loadable. */
+        {
+            u8 saved_mission[4];
+            u32 checksum;
+            for (u32 bi = 0u; bi < 4u; ++bi) saved_mission[bi] = save_image[8u + bi];
+            save_image[8] = 50u; save_image[9] = 0u;
+            save_image[10] = 0u; save_image[11] = 0u;
+            checksum = aether_save_checksum(save_image, 156u);
+            save_image[156] = (u8)(checksum & 0xFFu);
+            save_image[157] = (u8)((checksum >> 8) & 0xFFu);
+            save_image[158] = (u8)((checksum >> 16) & 0xFFu);
+            save_image[159] = (u8)((checksum >> 24) & 0xFFu);
+            assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+            for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
+                assert(save_out_bytes[oi] == 0xC3u);
+            for (u32 bi = 0u; bi < 4u; ++bi) save_image[8u + bi] = saved_mission[bi];
+            checksum = aether_save_checksum(save_image, 156u);
+            save_image[156] = (u8)(checksum & 0xFFu);
+            save_image[157] = (u8)((checksum >> 8) & 0xFFu);
+            save_image[158] = (u8)((checksum >> 16) & 0xFFu);
+            save_image[159] = (u8)((checksum >> 24) & 0xFFu);
+        }
     }
     /* A checksum-valid image with an invalid relationship flag is rejected. */
     save_image[61] = 2u;
