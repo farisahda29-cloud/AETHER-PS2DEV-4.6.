@@ -8,6 +8,7 @@ typedef struct {
     AetherPlayer player2;
     AetherCoopCameraState camera_policy;
     float separation;
+    float respawn_timer;
     u8 enabled;
     u8 out_of_range;
     u16 previous_buttons;
