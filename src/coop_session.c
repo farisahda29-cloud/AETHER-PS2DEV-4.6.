@@ -127,6 +127,13 @@ void aether_coop_session_update(AetherCoopSession *session,
         session->player2.velocity.z = 0.0f;
         session->player2.attacking = 0u;
         session->player2.attack_timer = 0.0f;
+        session->player2.sprinting = 0u;
+        session->player2.jumping = 0u;
+        session->player2.parkour = 0u;
+        session->player2.climbing = 0u;
+        session->player2.gliding = 0u;
+        session->player2.wall_running = 0u;
+        session->player2.position.y = 0.0f;
         session->previous_buttons = buttons;
         update_shared_camera(session, world, player1_x, player1_z);
         return;
@@ -245,6 +252,13 @@ void aether_coop_session_update(AetherCoopSession *session,
                 session->player2.attacking = 0u;
                 session->player2.attack_timer = 0.0f;
                 session->player2.apex_mode = 0u;
+                session->player2.sprinting = 0u;
+                session->player2.jumping = 0u;
+                session->player2.parkour = 0u;
+                session->player2.climbing = 0u;
+                session->player2.gliding = 0u;
+                session->player2.wall_running = 0u;
+                session->player2.position.y = 0.0f;
                 session->player2.velocity.x = 0.0f;
                 session->player2.velocity.y = 0.0f;
                 session->player2.velocity.z = 0.0f;
