@@ -3,7 +3,7 @@
 ## Player-facing modes
 
 - **AUTO**: use one shared camera while the players are within the framing threshold; switch to vertical split at 18 world units and merge at 13 units (hysteresis).
-- **SHARED**: never split, regardless of player separation. The current local co-op session locks this policy, follows the midpoint, clamps zoom to its safe limit, and sets an out-of-range warning when the players cannot both be framed.
+- **SHARED**: never split, regardless of player separation. The current local co-op session locks this policy, follows the midpoint, clamps zoom to its safe limit, and sets an out-of-range warning when the players cannot both be framed. The warning is suppressed in AUTO after it switches to split and in forced SPLIT mode.
 - **SPLIT**: force the vertical split layout. The policy module supports this mode; a complete production split-screen renderer and independent HUD/viewport path remain future work.
 
 ## Implemented

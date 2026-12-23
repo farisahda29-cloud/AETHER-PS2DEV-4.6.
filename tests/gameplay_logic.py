@@ -578,14 +578,17 @@ int main(void) {
     aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
     assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_AUTO);
     assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    assert(coop.out_of_range == 0u); /* AUTO split already gives P2 a viewport. */
     aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_SHARED);
     aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
     assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SHARED);
     assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    assert(coop.out_of_range == 1u); /* Only shared framing needs the edge warning. */
     aether_coop_camera_set_mode(&coop.camera_policy, AETHER_COOP_CAMERA_SPLIT);
     aether_coop_session_update(&coop, &w, -22.0f, -22.0f, 0, 0.0f);
     assert(coop.camera_policy.mode == AETHER_COOP_CAMERA_SPLIT);
     assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SPLIT_VERTICAL);
+    assert(coop.out_of_range == 0u);
 
     aether_world_init(&w);
     assert(AETHER_BUILDING_COUNT == 24);
