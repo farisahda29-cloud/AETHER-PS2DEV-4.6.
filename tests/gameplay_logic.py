@@ -226,6 +226,23 @@ int main(void) {
     assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
     aether_vehicle_damage_reset(&vehicle_damage);
     assert(!aether_vehicle_damage_update(0, 0.1f));
+    /* Contradictory state/health pairs must never be drivable or mutate. */
+    aether_vehicle_damage_reset(&vehicle_damage);
+    vehicle_damage.health = 0.0f;
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 10.0f));
+    assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
+    vehicle_damage.state = AETHER_VEHICLE_DAMAGED;
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
+    vehicle_damage.state = AETHER_VEHICLE_DISABLED;
+    vehicle_damage.health = 10.0f;
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 1.0f));
+    assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
+    vehicle_damage.state = AETHER_VEHICLE_EXPLODED;
+    assert(!aether_vehicle_can_drive(&vehicle_damage));
+    aether_vehicle_damage_reset(&vehicle_damage);
     aether_effects_init(&effects);
     assert(aether_effects_active_count(&effects) == 0u);
     aether_effects_burst(&effects, 0.0f, 1.0f, 0.0f);
