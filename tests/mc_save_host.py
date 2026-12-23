@@ -56,6 +56,7 @@ static const char *paths[3] = {"/AETHER.SAV", "/AETHER.BAK", "/AETHER.TMP"};
 static int pending_result;
 static int pending_valid;
 static int read_count[3];
+static int fake_free_clusters = 8;
 static int active_fd = -1;
 
 static void complete(int value) { pending_result = value; pending_valid = 1; }
@@ -72,7 +73,7 @@ int mcSync(int mode, int unused, int *result) {
 }
 int mcGetInfo(int port, int slot, int *type, int *free_clusters, int *formatted) {
     (void)port; (void)slot;
-    *type = MC_TYPE_PS2; *free_clusters = 8; *formatted = MC_FORMATTED;
+    *type = MC_TYPE_PS2; *free_clusters = fake_free_clusters; *formatted = MC_FORMATTED;
     complete(0); return 0;
 }
 int mcOpen(int port, int slot, const char *path, int flags) {
@@ -137,7 +138,13 @@ int main(void) {
     if (!aether_mc_save_read(&out) || out.credits != 33u ||
         read_count[0] != 1 || read_count[1] != 1 || read_count[2] != 1) return 4;
 
-    puts("PASS: memory-card primary, backup, and interrupted-write temp recovery");
+    /* A full card must remain readable even though writes need free space. */
+    set_file(0, 1, 44u); set_file(1, 0, 0u); set_file(2, 0, 0u);
+    fake_free_clusters = 0;
+    if (!aether_mc_save_read(&out) || out.credits != 44u ||
+        read_count[0] != 1 || read_count[1] != 0 || read_count[2] != 0)
+        return 7;
+    puts("PASS: memory-card primary, backup, temp recovery, corrupt/missing fallback, and full-card reads");
     return 0;
 }
 """)
