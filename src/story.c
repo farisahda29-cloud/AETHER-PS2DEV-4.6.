@@ -80,6 +80,11 @@ void aether_story_update(AetherStory *story, u32 total_kills, float player_x, fl
     story->confirmed_kills = total_kills;
     story->mission_changed = 0;
     story->target_reached = 0;
+    /* Normalize corrupt persisted/runtime flags before any early return. */
+    if (story->campaign_complete > 1u) story->campaign_complete = 1u;
+    /* A kill-counter reset must not leave the current mission permanently locked. */
+    if (story->mission_start_kills > total_kills)
+        story->mission_start_kills = total_kills;
     if (story->campaign_complete) return;
     if (!story_coordinate_valid(player_x) || !story_coordinate_valid(player_z)) return;
     if (story->mission_index >= AETHER_STORY_MISSION_COUNT) {
