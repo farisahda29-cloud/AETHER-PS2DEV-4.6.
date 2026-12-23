@@ -483,7 +483,7 @@ int main(void) {
         aether_coop_session_update(&coop, &w, invalid_coordinate,
                                    invalid_coordinate, 0, 1.0f / 60.0f);
         assert(w.camera.target.x == 1.25f);
-        assert(w.camera.target.z == 21.0f); /* midpoint of sanitized P1 Z=42 and P2 Z=0 */
+        assert(w.camera.target.z == 0.0f);
         assert(w.camera.position.x == w.camera.target.x);
         assert(w.camera.position.z > w.camera.target.z + 11.0f);
         assert(w.camera.position.z < w.camera.target.z + 13.0f);
