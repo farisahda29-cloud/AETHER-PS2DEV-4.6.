@@ -553,6 +553,7 @@ int main(void) {
         coop.player2.position.y = 2.0f;
         aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
         assert(coop.player2.health == 0.0f);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
         assert(!coop.player2.sprinting && !coop.player2.jumping &&
                !coop.player2.parkour && !coop.player2.climbing &&
                !coop.player2.gliding && !coop.player2.wall_running);
@@ -569,6 +570,7 @@ int main(void) {
             aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 0.1f);
         assert(coop.respawn_timer == 0.0f);
         assert(coop.player2.health == 100.0f);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
         assert(coop.player2.biomass == 50.0f);
         assert(coop.player2.position.x == 2.5f);
         assert(coop.player2.position.z == 0.0f);
