@@ -84,6 +84,12 @@ jobs:
           set -euo pipefail
           python3 tests/gameplay_logic.py
 
+      - name: Run PS2 memory-card recovery host tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/mc_save_host.py
+
       - name: Run gameplay regression tests with UndefinedBehaviorSanitizer
         shell: bash
         run: |
