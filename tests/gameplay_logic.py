@@ -991,6 +991,14 @@ int main(void) {
     assert(aether_content_get(AETHER_CONTENT_REWARD, 31u)->id == 31u);
     assert(aether_content_get(AETHER_CONTENT_REWARD, 32u) == 0);
     assert(aether_content_count((AetherContentCategory)99) == 0u);
+    /* Screen-space frustum guard keeps off-viewport effects out of the GS packet. */
+    assert(aether_effects_screen_visible(0.0f,0.0f,640.0f,448.0f,8.0f));
+    assert(aether_effects_screen_visible(-8.0f,456.0f,640.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(-8.1f,100.0f,640.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(649.0f,100.0f,640.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(100.0f,457.0f,640.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(100.0f,100.0f,0.0f,448.0f,8.0f));
+    assert(!aether_effects_screen_visible(0.0f/0.0f,100.0f,640.0f,448.0f,8.0f));
     /* Effects pool remains bounded and rejects invalid or extreme input. */
     {
         AetherEffects fx;
