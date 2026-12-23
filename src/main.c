@@ -860,9 +860,16 @@ static int update_world_interaction(u16 buttons)
             g_world.player.position.y = 0.0f;
             consumed_r3 = 1;
         } else if (aether_near_vehicle() &&
-                   g_commerce.selected_vehicle != AETHER_NO_SELECTION &&
-                   aether_vehicle_can_drive(&g_vehicle_damage)) {
-            g_vehicle_mode = 1;
+                   g_commerce.selected_vehicle != AETHER_NO_SELECTION) {
+            if (g_vehicle_damage.state != AETHER_VEHICLE_INTACT) {
+                if (aether_vehicle_repair(&g_vehicle_damage,
+                        &g_commerce.credits, 250u)) {
+                    g_vehicle_explosion_emitted = 0u;
+                    save_campaign_to_card();
+                }
+            } else if (aether_vehicle_can_drive(&g_vehicle_damage)) {
+                g_vehicle_mode = 1;
+            }
             consumed_r3 = 1;
         } else if (aether_near_home() &&
                    g_commerce.current_home != AETHER_NO_SELECTION) {
