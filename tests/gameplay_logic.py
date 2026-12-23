@@ -591,6 +591,9 @@ int main(void) {
         assert(coop.respawn_timer > 0.89f && coop.respawn_timer < 0.91f);
         assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
     }
+    /* Restore the independent co-op fixture for the later movement/combat tests. */
+    aether_world_init(&w);
+    aether_coop_session_init(&coop);
     /* World entry points tolerate null; invalid/negative time cannot advance simulation. */
     aether_world_init(0);
     aether_world_update(0, 1.0f / 60.0f, 0u);
