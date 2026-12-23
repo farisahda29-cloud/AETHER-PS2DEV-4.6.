@@ -604,7 +604,7 @@ int main(void) {
         assert(coop.player2.position.x == unchanged_x);
         assert(coop.player2.position.z == 0.0f);
         assert(w.camera.target.x == unchanged_x * 0.5f);
-        assert(w.camera.target.z == 0.0f);
+        assert(w.camera.target.z == 21.0f); /* P1 Z clamps to 42; midpoint with P2 Z=0 */
         /* A long frame is capped; P2 remains inside the world boundary. */
         coop.player2.position.x = 41.9f;
         aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
