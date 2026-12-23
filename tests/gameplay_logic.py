@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 int main(void) {
     AetherWorld w;
     AetherEffects effects;
+    AetherEffects stagger_effects;
     AetherVehicleDamage vehicle_damage;
     u32 effect_i;
     volatile float effect_zero = 0.0f;
@@ -231,16 +232,23 @@ int main(void) {
     assert(aether_effects_active_count(&effects) == 10u);
     /* Half-pool update scheduling carries exact elapsed time across frames. */
     {
-        const AetherEffect *first = aether_effects_get(&effects, 0u);
-        const AetherEffect *second = aether_effects_get(&effects, 16u);
+        const AetherEffect *first;
+        const AetherEffect *second;
+        u32 si;
+        aether_effects_init(&stagger_effects);
+        for (si = 0u; si < 17u; ++si)
+            assert(aether_effects_spawn(&stagger_effects, AETHER_EFFECT_DEBRIS,
+                (float)si, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.5f));
+        first = aether_effects_get(&stagger_effects, 0u);
+        second = aether_effects_get(&stagger_effects, 16u);
         assert(first != 0 && second != 0);
-        aether_effects_update(&effects, 0.05f);
+        aether_effects_update(&stagger_effects, 0.05f);
         assert(first->age == 0.05f);
         assert(second->age == 0.0f && second->pending_dt == 0.05f);
-        aether_effects_update(&effects, 0.05f);
+        aether_effects_update(&stagger_effects, 0.05f);
         assert(second->age == 0.1f && second->pending_dt == 0.0f);
         assert(first->age == 0.05f && first->pending_dt == 0.05f);
-        aether_effects_update(&effects, 0.05f);
+        aether_effects_update(&stagger_effects, 0.05f);
         assert(first->age > 0.099f && first->age < 0.101f);
     }
     for (effect_i = 0u; effect_i < 200u; ++effect_i)
