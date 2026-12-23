@@ -540,7 +540,8 @@ int main(void) {
         w.enemies[0].archetype = 1u;
         w.enemies[0].health = 100.0f;
         w.enemies[0].attack_cooldown = 0.0f;
-        w.enemies[0].position.x = coop.player2.position.x;
+        /* Keep the enemy inside melee range but outside the zero-distance aggro guard. */
+        w.enemies[0].position.x = coop.player2.position.x + 0.75f;
         w.enemies[0].position.z = coop.player2.position.z;
         coop.player2.health = 3.0f;
         coop.player2.sprinting = 1u;
