@@ -79,9 +79,13 @@ int mcGetInfo(int port, int slot, int *type, int *free_clusters, int *formatted)
     complete(0); return 0;
 }
 int mcOpen(int port, int slot, const char *path, int flags) {
-    int i; (void)port; (void)slot; (void)flags;
+    int i; (void)port; (void)slot;
     for (i=0;i<3;i++) if (!strcmp(path, paths[i]) && files[i].present) {
         active_fd = i; complete(i + 10); return 0;
+    }
+    /* Permit creation of the temporary slot in the writer-path test. */
+    if (!strcmp(path, paths[2]) && (flags & 0x0200)) {
+        active_fd = 12; complete(12); return 0;
     }
     return -1;
 }
