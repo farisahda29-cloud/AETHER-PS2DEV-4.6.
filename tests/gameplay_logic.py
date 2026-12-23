@@ -577,6 +577,20 @@ int main(void) {
         assert(coop.player2.attack_timer == 0.0f);
         assert(!coop.player2.attacking && !coop.player2.apex_mode);
     }
+    /* Respawn countdown clamps negative and oversized frame deltas. */
+    {
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        coop.player2.health = 0.0f;
+        coop.respawn_timer = 1.0f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, -0.5f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer == 1.0f);
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 10.0f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer > 0.89f && coop.respawn_timer < 0.91f);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+    }
     /* World entry points tolerate null; invalid/negative time cannot advance simulation. */
     aether_world_init(0);
     aether_world_update(0, 1.0f / 60.0f, 0u);
