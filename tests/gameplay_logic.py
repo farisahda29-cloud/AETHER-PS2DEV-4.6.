@@ -220,7 +220,7 @@ int main(void) {
     assert(!aether_vehicle_damage_apply(&vehicle_damage, 10.0f));
     assert(vehicle_damage.health != vehicle_damage.health);
     vehicle_damage.health = 100.0f;
-    vehicle_damage.state = (AetherVehicleState)255;
+    vehicle_damage.state = (u8)255u;
     assert(!aether_vehicle_damage_apply(&vehicle_damage, 10.0f));
     assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
     aether_vehicle_damage_reset(&vehicle_damage);
