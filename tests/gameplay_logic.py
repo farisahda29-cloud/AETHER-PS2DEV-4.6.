@@ -1360,6 +1360,22 @@ int main(void) {
             }
         }
     }
+    /* Corrupt traffic routing metadata is quarantined before leader selection. */
+    {
+        AetherTraffic corrupt_routes;
+        aether_traffic_init(&corrupt_routes);
+        corrupt_routes.cars[0].z = 0.0f;
+        corrupt_routes.cars[0].speed = 4.0f;
+        corrupt_routes.cars[1].z = 5.0f;
+        corrupt_routes.cars[1].direction = 0;
+        corrupt_routes.cars[2].lane = 255u;
+        corrupt_routes.cars[3].active = 2u;
+        aether_traffic_update(&corrupt_routes, 0.25f);
+        assert(corrupt_routes.cars[0].z == 1.0f);
+        assert(corrupt_routes.cars[1].active == 0u);
+        assert(corrupt_routes.cars[2].active == 0u);
+        assert(corrupt_routes.cars[3].active == 0u);
+    }
     /* A fast follower must preserve the five-unit gap behind a stopped leader
        in both lane directions, including the road's wraparound coordinates. */
     {
