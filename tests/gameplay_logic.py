@@ -212,6 +212,18 @@ int main(void) {
     assert(vehicle_damage.state == AETHER_VEHICLE_INTACT && aether_vehicle_can_drive(&vehicle_damage));
     assert(!aether_vehicle_damage_apply(&vehicle_damage, -1.0f));
     assert(!aether_vehicle_damage_apply(0, 10.0f));
+    /* Reject non-finite damage and corrupt vehicle state without mutation. */
+    aether_vehicle_damage_reset(&vehicle_damage);
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 1.0f / effect_zero));
+    assert(vehicle_damage.health == 100.0f && vehicle_damage.state == AETHER_VEHICLE_INTACT);
+    vehicle_damage.health = 0.0f / effect_zero;
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 10.0f));
+    assert(vehicle_damage.health != vehicle_damage.health);
+    vehicle_damage.health = 100.0f;
+    vehicle_damage.state = (AetherVehicleState)255;
+    assert(!aether_vehicle_damage_apply(&vehicle_damage, 10.0f));
+    assert(!aether_vehicle_damage_update(&vehicle_damage, 0.1f));
+    aether_vehicle_damage_reset(&vehicle_damage);
     assert(!aether_vehicle_damage_update(0, 0.1f));
     aether_effects_init(&effects);
     assert(aether_effects_active_count(&effects) == 0u);
