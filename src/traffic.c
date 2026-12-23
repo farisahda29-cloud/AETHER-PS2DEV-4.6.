@@ -30,7 +30,7 @@ void aether_traffic_update(AetherTraffic *t,float dt)
     for(i=0;i<AETHER_TRAFFIC_COUNT;i++){
         const AetherTrafficCar *c=&t->cars[i];
         float nearest_gap=84.0f;
-        if(!c->active||!finite_value(old_z[i])||!finite_value(c->speed))continue;
+        if(!c->active||!finite_value(old_z[i])||!finite_value(c->speed)||c->speed<0.0f)continue;
         for(j=0;j<AETHER_TRAFFIC_COUNT;j++){
             const AetherTrafficCar *o=&t->cars[j];
             float gap;

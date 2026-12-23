@@ -9,7 +9,7 @@ all: $(EE_BIN)
 
 PS2SDK_INCLUDES = -Isrc -I$(PS2SDK)/ee/rpc/pad/include -I$(PS2SDK)/ee/rpc/memorycard/include -I$(PS2SDK)/ee/include -I$(PS2SDK)/ee/kernel/include -I$(PS2SDK)/ee/graph/include -I$(PS2SDK)/ee/draw/include -I$(PS2SDK)/ee/dma/include -I$(PS2SDK)/ee/packet/include -I$(PS2SDK)/ee/math/include -I$(PS2SDK)/ee/math3d/include -I$(PS2SDK)/ee/libcglue/include -I$(PS2SDK)/common/include
 
-src/main.o: src/main.c src/world.h src/story.h src/skills.h src/regions.h src/weather.h src/language.h src/commerce.h src/video.h src/input.h src/xian_model.h src/appearance.h src/npc_world.h
+src/main.o: src/main.c src/traffic.h src/world.h src/story.h src/skills.h src/regions.h src/weather.h src/language.h src/commerce.h src/video.h src/input.h src/xian_model.h src/appearance.h src/npc_world.h
 	$(EE_CC) -c $(EE_CFLAGS) $(PS2SDK_INCLUDES) $< -o $@
 
 src/world.o: src/world.c src/world.h

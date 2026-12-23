@@ -1041,6 +1041,18 @@ int main(void) {
                 aether_traffic_update(&long_run,0.0f/0.0f);
                 assert(long_run.frames==before);
             }
+            {
+                AetherTraffic invalid_speed;
+                float original_z;
+                aether_traffic_init(&invalid_speed);
+                original_z=invalid_speed.cars[0].z;
+                invalid_speed.cars[0].speed=-1.0f;
+                aether_traffic_update(&invalid_speed,0.25f);
+                assert(invalid_speed.cars[0].z==original_z);
+                invalid_speed.cars[0].speed=0.0f/0.0f;
+                aether_traffic_update(&invalid_speed,0.25f);
+                assert(invalid_speed.cars[0].z==original_z);
+            }
         }
     }
     /* Vehicle/building collision uses expanded AABBs and releases rubble after collapse. */
