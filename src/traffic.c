@@ -8,33 +8,46 @@ void aether_traffic_init(AetherTraffic *t)
         AetherTrafficCar *c=&t->cars[i];
         c->lane=(u8)(i&1u);
         c->x=c->lane?3.0f:-3.0f;
-        c->direction=(i<3u)?1:-1;
-        c->z=(float)(i%3u)*22.0f-22.0f;
-        c->speed=3.0f+(float)(i%3u)*0.7f;
+        /* One direction per road lane prevents head-on traffic. */
+        c->direction=c->lane?-1:1;
+        c->z=(float)(i/2u)*22.0f-22.0f;
+        c->speed=3.0f+(float)(i/2u)*0.7f;
         c->active=1u;
     }
     t->frames=0u;
 }
 void aether_traffic_update(AetherTraffic *t,float dt)
 {
+    float old_z[AETHER_TRAFFIC_COUNT];
+    float next_z[AETHER_TRAFFIC_COUNT];
     u32 i,j;
     if(!t||!(dt>=0.0f))return;
     if(dt>0.25f)dt=0.25f;
     for(i=0;i<AETHER_TRAFFIC_COUNT;i++){
-        AetherTrafficCar *c=&t->cars[i];
-        int blocked=0;
-        if(!c->active||!finite_value(c->z)||!finite_value(c->speed))continue;
+        old_z[i]=t->cars[i].z;
+        next_z[i]=old_z[i];
+    }
+    for(i=0;i<AETHER_TRAFFIC_COUNT;i++){
+        const AetherTrafficCar *c=&t->cars[i];
+        float nearest_gap=84.0f;
+        if(!c->active||!finite_value(old_z[i])||!finite_value(c->speed))continue;
         for(j=0;j<AETHER_TRAFFIC_COUNT;j++){
             const AetherTrafficCar *o=&t->cars[j];
             float gap;
-            if(i==j||!o->active||o->lane!=c->lane||o->direction!=c->direction)continue;
-            gap=(o->z-c->z)*(float)c->direction;
-            if(gap>0.0f&&gap<5.0f){blocked=1;break;}
+            if(i==j||!o->active||o->lane!=c->lane||o->direction!=c->direction||
+               !finite_value(old_z[j]))continue;
+            gap=(old_z[j]-old_z[i])*(float)c->direction;
+            while(gap<0.0f)gap+=84.0f;
+            while(gap>=84.0f)gap-=84.0f;
+            if(gap>0.001f&&gap<nearest_gap)nearest_gap=gap;
         }
-        if(!blocked)c->z+=(float)c->direction*c->speed*dt;
-        if(c->z>42.0f)c->z=-42.0f;
-        if(c->z< -42.0f)c->z=42.0f;
+        if(nearest_gap>=5.0f)
+            next_z[i]=old_z[i]+(float)c->direction*c->speed*dt;
+        if(next_z[i]>42.0f)next_z[i]-=84.0f;
+        if(next_z[i]< -42.0f)next_z[i]+=84.0f;
     }
+    for(i=0;i<AETHER_TRAFFIC_COUNT;i++)
+        if(t->cars[i].active&&finite_value(next_z[i]))t->cars[i].z=next_z[i];
     t->frames++;
 }
 int aether_traffic_collision(const AetherTraffic *t,float x,float z,float radius)
@@ -45,7 +58,7 @@ int aether_traffic_collision(const AetherTraffic *t,float x,float z,float radius
     for(i=0;i<AETHER_TRAFFIC_COUNT;i++){
         const AetherTrafficCar *c=&t->cars[i];
         float dx,dz;
-        if(!c->active)continue;
+        if(!c->active||!finite_value(c->x)||!finite_value(c->z))continue;
         dx=x-c->x;dz=z-c->z;
         if(dx<0.0f)dx=-dx;
         if(dz<0.0f)dz=-dz;
