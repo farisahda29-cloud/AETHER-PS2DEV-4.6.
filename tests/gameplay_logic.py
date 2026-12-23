@@ -976,6 +976,12 @@ int main(void) {
     assert(indonesia.zone_generation == 3u);
     assert(!aether_indonesia_enter(&indonesia, 38u));
     save_in.economy = economy;
+    /* Exercise every persisted business level and all economy counters. */
+    for (int ei = 0; ei < AETHER_CITY_ASSET_COUNT; ++ei)
+        save_in.economy.level[ei] = (u8)(ei % (AETHER_CITY_MAX_LEVEL + 1));
+    save_in.economy.bank_balance = 0x87654321u;
+    save_in.economy.daily_income = 0x12345678u;
+    save_in.economy.day = 0x10203040u;
     save_in.indonesia = indonesia;
     save_in.vehicle_health = 73u;
     save_in.vehicle_state = 1u;
@@ -1027,8 +1033,11 @@ int main(void) {
     assert(save_out.relationships.public_reputation == 73u && save_out.relationships.dates_completed == 2u);
     assert(save_out.avatar_active == 1u && save_out.avatar_costume == 3u);
     assert(save_out.skill_unlocked_mask == save_in.skill_unlocked_mask);
-    assert(save_out.economy.level[0] == save_in.economy.level[0]);
+    for (int ei = 0; ei < AETHER_CITY_ASSET_COUNT; ++ei)
+        assert(save_out.economy.level[ei] == save_in.economy.level[ei]);
     assert(save_out.economy.bank_balance == save_in.economy.bank_balance);
+    assert(save_out.economy.daily_income == save_in.economy.daily_income);
+    assert(save_out.economy.day == save_in.economy.day);
     assert(save_out.indonesia.current_province == save_in.indonesia.current_province);
     assert(save_out.indonesia.discovered_mask_high == save_in.indonesia.discovered_mask_high);
     assert(aether_indonesia_discovered_count(&save_out.indonesia) == 3u);
