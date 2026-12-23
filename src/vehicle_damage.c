@@ -5,6 +5,14 @@
 #define AETHER_VEHICLE_HIT_COOLDOWN 0.75f
 #define AETHER_VEHICLE_MAX_DELTA 0.1f
 
+/* State and health form one invariant; reject contradictory runtime data. */
+static int vehicle_state_health_valid(const AetherVehicleDamage *v)
+{
+    if (!vehicle_state_health_valid(v)) return 0;
+    if (v->state <= AETHER_VEHICLE_DAMAGED) return v->health > 0.0f;
+    return v->health == 0.0f;
+}
+
 void aether_vehicle_damage_init(AetherVehicleDamage *v)
 {
     if (!v) return;
@@ -17,8 +25,7 @@ void aether_vehicle_damage_init(AetherVehicleDamage *v)
 int aether_vehicle_damage_apply(AetherVehicleDamage *v, float damage)
 {
     if (!v || !(damage > 0.0f) || !(damage <= 100000.0f) ||
-        v->state > AETHER_VEHICLE_EXPLODED ||
-        !(v->health >= 0.0f) || v->health > AETHER_VEHICLE_MAX_HEALTH ||
+        !vehicle_state_health_valid(v) ||
         !(v->hit_cooldown >= 0.0f) || v->hit_cooldown > 10.0f ||
         v->state >= AETHER_VEHICLE_DISABLED ||
         v->hit_cooldown > 0.0f) return 0;
@@ -63,7 +70,7 @@ int aether_vehicle_damage_update(AetherVehicleDamage *v, float dt)
 
 int aether_vehicle_can_drive(const AetherVehicleDamage *v)
 {
-    return v && v->state < AETHER_VEHICLE_DISABLED;
+    return vehicle_state_health_valid(v) && v->state < AETHER_VEHICLE_DISABLED;
 }
 
 void aether_vehicle_damage_reset(AetherVehicleDamage *v)
@@ -74,8 +81,7 @@ void aether_vehicle_damage_reset(AetherVehicleDamage *v)
 /* Repair is atomic: reject invalid state or insufficient funds before mutation. */
 int aether_vehicle_repair(AetherVehicleDamage *v,u32 *credits,u32 cost)
 {
-    if(!v||!credits||cost==0u||v->state>AETHER_VEHICLE_EXPLODED||
-       !(v->health>=0.0f)||v->health>AETHER_VEHICLE_MAX_HEALTH||
+    if(!v||!credits||cost==0u||!vehicle_state_health_valid(v)||
        v->state==AETHER_VEHICLE_INTACT||*credits<cost)return 0;
     *credits-=cost;
     aether_vehicle_damage_reset(v);
