@@ -605,6 +605,25 @@ int main(void) {
     (void)aether_world_neural_pulse(&w);
     assert(w.buildings[22].health<=90.0f || w.buildings[22].collapse_stage>0u);
 
+    /* Corrupt runtime coordinates/resources are normalized before physics. */
+    aether_world_init(&w);
+    w.player.position.x=0.0f/0.0f;
+    w.player.position.y=0.0f/0.0f;
+    w.player.position.z=1.0f/0.0f;
+    w.player.velocity.x=1.0f/0.0f;
+    w.player.velocity.y=0.0f/0.0f;
+    w.player.velocity.z=-1.0f/0.0f;
+    w.player.yaw=0.0f/0.0f;
+    w.player.health=0.0f/0.0f;
+    w.player.biomass=1.0f/0.0f;
+    aether_world_update(&w,0.0f,0u);
+    assert(w.player.position.x==0.0f && w.player.position.y==0.0f);
+    assert(w.player.position.z==AETHER_WORLD_LIMIT);
+    assert(w.player.velocity.x==32.0f && w.player.velocity.y==0.0f);
+    assert(w.player.velocity.z==-32.0f && w.player.yaw==0.0f);
+    assert(w.player.health==0.0f && w.player.biomass==100.0f);
+    assert(w.frame==1u);
+
     /* Facade sprint starts a mantle; the climb reaches a rooftop. */
     aether_world_init(&w);
     w.player.position.x=-17.0f; w.player.position.z=-18.0f;

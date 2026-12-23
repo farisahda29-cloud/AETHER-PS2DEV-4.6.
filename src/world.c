@@ -109,6 +109,14 @@ void aether_world_init(AetherWorld *w)
     w->frame=0;
     w->previous_buttons=0;
 }
+static float aether_world_clamp_state(float value,float minimum,float maximum,float fallback)
+{
+    if (!(value==value)) return fallback;
+    if (value<minimum) return minimum;
+    if (value>maximum) return maximum;
+    return value;
+}
+
 void aether_world_update(AetherWorld *w,float dt,u16 buttons)
 {
     float speed;
@@ -118,6 +126,16 @@ void aether_world_update(AetherWorld *w,float dt,u16 buttons)
     /* Invalid deltas are rejected without mutating input edges or frame state. */
     if (dt != dt || dt < 0.0f) return;
     if (dt > 0.25f) dt = 0.25f;
+    /* Repair corrupt runtime state before it can enter physics or camera math. */
+    w->player.position.x=aether_world_clamp_state(w->player.position.x,-AETHER_WORLD_LIMIT,AETHER_WORLD_LIMIT,0.0f);
+    w->player.position.y=aether_world_clamp_state(w->player.position.y,0.0f,128.0f,0.0f);
+    w->player.position.z=aether_world_clamp_state(w->player.position.z,-AETHER_WORLD_LIMIT,AETHER_WORLD_LIMIT,0.0f);
+    w->player.velocity.x=aether_world_clamp_state(w->player.velocity.x,-32.0f,32.0f,0.0f);
+    w->player.velocity.y=aether_world_clamp_state(w->player.velocity.y,-32.0f,32.0f,0.0f);
+    w->player.velocity.z=aether_world_clamp_state(w->player.velocity.z,-32.0f,32.0f,0.0f);
+    w->player.yaw=aether_world_clamp_state(w->player.yaw,-6.2831853f,6.2831853f,0.0f);
+    w->player.health=aether_world_clamp_state(w->player.health,0.0f,100.0f,0.0f);
+    w->player.biomass=aether_world_clamp_state(w->player.biomass,0.0f,100.0f,0.0f);
     u16 pressed = (u16)(buttons & (u16)(~w->previous_buttons));
     /* Staged structural collapse; fixed 24-building update, no allocation. */
     for (i=0; i<AETHER_BUILDING_COUNT; ++i) {
