@@ -1029,6 +1029,13 @@ int main(void) {
         assert(!aether_vehicle_repair(&repair_vehicle,&wallet,1u));
         assert(wallet==0u);
         assert(!aether_vehicle_repair(&repair_vehicle,0,1u));
+        repair_vehicle.state=AETHER_VEHICLE_DAMAGED;
+        repair_vehicle.health=0.0f/0.0f;
+        wallet=250u;
+        assert(!aether_vehicle_repair(&repair_vehicle,&wallet,250u));
+        assert(wallet==250u);
+        assert(repair_vehicle.health!=repair_vehicle.health);
+
     }
     /* Screen-space frustum guard keeps off-viewport effects out of the GS packet. */
     assert(aether_effects_screen_visible(0.0f,0.0f,640.0f,448.0f,8.0f));
