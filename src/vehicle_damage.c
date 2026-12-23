@@ -8,7 +8,9 @@
 /* State and health form one invariant; reject contradictory runtime data. */
 static int vehicle_state_health_valid(const AetherVehicleDamage *v)
 {
-    if (!vehicle_state_health_valid(v)) return 0;
+    if (!v || v->state > AETHER_VEHICLE_EXPLODED ||
+        !(v->health >= 0.0f) || v->health > AETHER_VEHICLE_MAX_HEALTH)
+        return 0;
     if (v->state <= AETHER_VEHICLE_DAMAGED) return v->health > 0.0f;
     return v->health == 0.0f;
 }
@@ -44,9 +46,7 @@ int aether_vehicle_damage_apply(AetherVehicleDamage *v, float damage)
 /* Fixed-step-safe timer update; never advances more than 100 ms per call. */
 int aether_vehicle_damage_update(AetherVehicleDamage *v, float dt)
 {
-    if (!v || v->state > AETHER_VEHICLE_EXPLODED ||
-        !(v->health >= 0.0f) || v->health > AETHER_VEHICLE_MAX_HEALTH)
-        return 0;
+    if (!vehicle_state_health_valid(v)) return 0;
     if (!(dt >= 0.0f)) dt = 0.0f;
     if (dt > AETHER_VEHICLE_MAX_DELTA) dt = AETHER_VEHICLE_MAX_DELTA;
     if (!(v->hit_cooldown >= 0.0f) || v->hit_cooldown > 10.0f)
