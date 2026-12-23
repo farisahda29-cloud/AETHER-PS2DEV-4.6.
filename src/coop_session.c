@@ -193,7 +193,10 @@ void aether_coop_session_update(AetherCoopSession *session,
                                     player1_x, player1_z,
                                     session->player2.position.x,
                                     session->player2.position.z);
-    session->out_of_range = session->separation > 18.0f ? 1 : 0;
+    /* Only SHARED framing can lose a partner off-screen; AUTO/SPLIT have separate layouts. */
+    session->out_of_range =
+        (session->camera_policy.layout == AETHER_COOP_LAYOUT_SHARED &&
+         session->separation > 18.0f) ? 1 : 0;
 
     mid_x = (player1_x + session->player2.position.x) * 0.5f;
     mid_z = (player1_z + session->player2.position.z) * 0.5f;
