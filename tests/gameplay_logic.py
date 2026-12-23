@@ -1153,6 +1153,21 @@ int main(void) {
     assert(!aether_effects_screen_visible(100.0f,457.0f,640.0f,448.0f,8.0f));
     assert(!aether_effects_screen_visible(100.0f,100.0f,0.0f,448.0f,8.0f));
     assert(!aether_effects_screen_visible(0.0f/0.0f,100.0f,640.0f,448.0f,8.0f));
+    /* Corrupt active effect state is culled before it can poison simulation/render data. */
+    {
+        AetherEffects corrupt;
+        aether_effects_init(&corrupt);
+        assert(aether_effects_spawn(&corrupt,AETHER_EFFECT_DEBRIS,0,1,0,0,1,0,1,1));
+        corrupt.items[0].x=0.0f/0.0f;
+        aether_effects_update(&corrupt,0.016f);
+        assert(aether_effects_active_count(&corrupt)==0u);
+        assert(corrupt.dropped_visuals==1u);
+        assert(aether_effects_spawn(&corrupt,AETHER_EFFECT_SMOKE,0,1,0,0,1,0,1,1));
+        corrupt.items[1].type=255u;
+        aether_effects_update(&corrupt,0.016f);
+        assert(aether_effects_active_count(&corrupt)==0u);
+        assert(corrupt.dropped_visuals==2u);
+    }
     /* Effects pool remains bounded and rejects invalid or extreme input. */
     {
         AetherEffects fx;
