@@ -1099,6 +1099,20 @@ int main(void) {
     { u8 old_complete = save_in.campaign_complete; save_in.campaign_complete = 2u;
       assert(!aether_save_encode(&save_in, save_image, sizeof(save_image)));
       save_in.campaign_complete = old_complete; }
+    /* Failed decodes must leave the caller's previous save state untouched. */
+    {
+        u8 *save_out_bytes = (u8 *)&save_out;
+        for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
+            save_out_bytes[oi] = 0xC3u;
+        save_image[18] ^= 0x01u;
+        assert(!aether_save_decode(save_image, sizeof(save_image), &save_out));
+        for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
+            assert(save_out_bytes[oi] == 0xC3u);
+        save_image[18] ^= 0x01u;
+        assert(!aether_save_decode(save_image, sizeof(save_image) - 1u, &save_out));
+        for (u32 oi = 0u; oi < (u32)sizeof(save_out); ++oi)
+            assert(save_out_bytes[oi] == 0xC3u);
+    }
     /* A checksum-valid image with an invalid relationship flag is rejected. */
     save_image[61] = 2u;
     legacy_checksum = aether_save_checksum(save_image, 156u);
