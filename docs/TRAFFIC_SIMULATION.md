@@ -18,4 +18,4 @@ Host regression covers deterministic duplicate simulations, lane direction consi
 
 This is an ambient traffic prototype, not a complete traffic system. It does not yet implement junction routing, traffic lights, lane changes, pedestrian interactions, road graph navigation, police/emergency response, or a production vehicle physics/collision solver. The six cars are local prototype entities and do not establish full-city traffic density or performance.
 
-- Regression includes a fast-follower/stopped-leader case that verifies the post-update gap remains at least five units.
+- Regression constructs a stopped leader and a 12-unit/s follower from an 8-unit starting gap, then verifies the post-update gap is exactly five units (within float tolerance) in both travel directions.
