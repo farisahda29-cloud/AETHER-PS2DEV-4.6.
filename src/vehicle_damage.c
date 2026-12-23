@@ -16,7 +16,10 @@ void aether_vehicle_damage_init(AetherVehicleDamage *v)
 
 int aether_vehicle_damage_apply(AetherVehicleDamage *v, float damage)
 {
-    if (!v || !(damage > 0.0f) ||
+    if (!v || !(damage > 0.0f) || !(damage <= 100000.0f) ||
+        v->state > AETHER_VEHICLE_EXPLODED ||
+        !(v->health >= 0.0f) || v->health > AETHER_VEHICLE_MAX_HEALTH ||
+        !(v->hit_cooldown >= 0.0f) || v->hit_cooldown > 10.0f ||
         v->state >= AETHER_VEHICLE_DISABLED ||
         v->hit_cooldown > 0.0f) return 0;
     v->health -= damage;
@@ -34,9 +37,15 @@ int aether_vehicle_damage_apply(AetherVehicleDamage *v, float damage)
 /* Fixed-step-safe timer update; never advances more than 100 ms per call. */
 int aether_vehicle_damage_update(AetherVehicleDamage *v, float dt)
 {
-    if (!v) return 0;
+    if (!v || v->state > AETHER_VEHICLE_EXPLODED ||
+        !(v->health >= 0.0f) || v->health > AETHER_VEHICLE_MAX_HEALTH)
+        return 0;
     if (!(dt >= 0.0f)) dt = 0.0f;
     if (dt > AETHER_VEHICLE_MAX_DELTA) dt = AETHER_VEHICLE_MAX_DELTA;
+    if (!(v->hit_cooldown >= 0.0f) || v->hit_cooldown > 10.0f)
+        v->hit_cooldown = 0.0f;
+    if (!(v->explosion_timer >= 0.0f) || v->explosion_timer > 10.0f)
+        v->explosion_timer = 0.0f;
     if (v->hit_cooldown > 0.0f) {
         v->hit_cooldown -= dt;
         if (v->hit_cooldown < 0.0f) v->hit_cooldown = 0.0f;
