@@ -705,6 +705,26 @@ int main(void) {
     assert(story.campaign_complete);
     assert(story.mission_index == AETHER_STORY_MISSION_COUNT - 1u);
 
+    /* NaN/infinite/out-of-range player coordinates cannot complete a mission
+       or poison the HUD progress calculation, even after the kill quota. */
+    aether_story_init(&story);
+    {
+        const AetherStoryMission *mission = aether_story_current(&story);
+        float nan_value = effect_zero / effect_zero;
+        float inf_value = 1.0f / effect_zero;
+        aether_story_update(&story, mission->required_kills, nan_value, mission->target_z);
+        assert(story.mission_index == 0u && !story.mission_changed);
+        assert(aether_story_progress(&story, nan_value, mission->target_z) == 0.0f);
+        aether_story_update(&story, mission->required_kills, inf_value, mission->target_z);
+        assert(story.mission_index == 0u && !story.mission_changed);
+        assert(aether_story_progress(&story, inf_value, mission->target_z) == 0.0f);
+        aether_story_update(&story, mission->required_kills, 1000001.0f, mission->target_z);
+        assert(story.mission_index == 0u && !story.mission_changed);
+        assert(aether_story_progress(&story, 1000001.0f, mission->target_z) == 0.0f);
+        aether_story_update(&story, mission->required_kills, mission->target_x, mission->target_z);
+        assert(story.mission_index == 1u && story.mission_changed);
+    }
+
     aether_story_init(&story);
     assert(aether_story_current(&story)->required_kills == 3);
     aether_story_update(&story, 3, aether_story_current(&story)->target_x, aether_story_current(&story)->target_z);
