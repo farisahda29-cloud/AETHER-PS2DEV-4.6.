@@ -1152,7 +1152,7 @@ int main(void) {
     sources = [
         "src/world.c", "src/story.c", "src/commerce.c",
         "src/skills.c", "src/regions.c", "src/language.c", "src/save.c",
-        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c", "src/effects.c", "src/vehicle_damage.c", "src/weather.c"
+        "src/coop_camera.c", "src/coop_session.c", "src/appearance.c", "src/relationship.c", "src/npc_world.c", "src/content_catalog.c", "src/economy.c", "src/indonesia.c", "src/effects.c", "src/vehicle_damage.c", "src/traffic.c", "src/weather.c"
     ]
     subprocess.run([
         "cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
