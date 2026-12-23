@@ -1091,6 +1091,12 @@ int main(void) {
                 invalid_speed.cars[0].speed=0.0f/0.0f;
                 aether_traffic_update(&invalid_speed,0.25f);
                 assert(invalid_speed.cars[0].z==original_z);
+                /* Reject finite but physically absurd speeds before a single-wrap
+                   update can leave the bounded road interval. */
+                invalid_speed.cars[0].speed=4096.0f;
+                aether_traffic_update(&invalid_speed,0.25f);
+                assert(invalid_speed.cars[0].z==original_z);
+                assert(invalid_speed.cars[0].z>=-42.0f&&invalid_speed.cars[0].z<=42.0f);
             }
         }
     }
