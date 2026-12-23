@@ -61,3 +61,14 @@ void aether_vehicle_damage_reset(AetherVehicleDamage *v)
 {
     aether_vehicle_damage_init(v);
 }
+
+/* Repair is atomic: reject invalid state or insufficient funds before mutation. */
+int aether_vehicle_repair(AetherVehicleDamage *v,u32 *credits,u32 cost)
+{
+    if(!v||!credits||cost==0u||v->state>AETHER_VEHICLE_EXPLODED||
+       v->health<0.0f||v->health>AETHER_VEHICLE_MAX_HEALTH||
+       v->state==AETHER_VEHICLE_INTACT||*credits<cost)return 0;
+    *credits-=cost;
+    aether_vehicle_damage_reset(v);
+    return 1;
+}
