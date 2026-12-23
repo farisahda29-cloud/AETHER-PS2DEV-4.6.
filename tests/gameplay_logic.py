@@ -229,7 +229,20 @@ int main(void) {
     assert(aether_effects_active_count(&effects) == 0u);
     aether_effects_burst(&effects, 0.0f, 1.0f, 0.0f);
     assert(aether_effects_active_count(&effects) == 10u);
-    aether_effects_update(&effects, 0.05f);
+    /* Half-pool update scheduling carries exact elapsed time across frames. */
+    {
+        const AetherEffect *first = aether_effects_get(&effects, 0u);
+        const AetherEffect *second = aether_effects_get(&effects, 16u);
+        assert(first != 0 && second != 0);
+        aether_effects_update(&effects, 0.05f);
+        assert(first->age == 0.05f);
+        assert(second->age == 0.0f && second->pending_dt == 0.05f);
+        aether_effects_update(&effects, 0.05f);
+        assert(second->age == 0.1f && second->pending_dt == 0.0f);
+        assert(first->age == 0.05f && first->pending_dt == 0.05f);
+        aether_effects_update(&effects, 0.05f);
+        assert(first->age > 0.099f && first->age < 0.101f);
+    }
     for (effect_i = 0u; effect_i < 200u; ++effect_i)
         (void)aether_effects_spawn(&effects, AETHER_EFFECT_DEBRIS,
             (float)effect_i * 3.0f, 1.0f, 20.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.5f);
