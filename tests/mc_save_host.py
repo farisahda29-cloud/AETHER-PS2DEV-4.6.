@@ -71,8 +71,9 @@ int mcSync(int mode, int unused, int *result) {
     return 1;
 }
 int mcGetInfo(int port, int slot, int *type, int *free_clusters, int *formatted) {
-    (void)port; (void)slot;
-    *type = MC_TYPE_PS2; *free_clusters = 8; *formatted = MC_FORMATTED;
+    (void)slot;
+    *type = port == 0 ? MC_TYPE_PS2 : MC_TYPE_NONE;
+    *free_clusters = 8; *formatted = MC_FORMATTED;
     complete(0); return 0;
 }
 int mcOpen(int port, int slot, const char *path, int flags) {
@@ -137,7 +138,26 @@ int main(void) {
     if (!aether_mc_save_read(&out) || out.credits != 33u ||
         read_count[0] != 1 || read_count[1] != 1 || read_count[2] != 1) return 4;
 
-    puts("PASS: memory-card primary, backup, and interrupted-write temp recovery");
+    /* A truncated/corrupt temporary image must never be accepted. */
+    set_file(0, 0, 0u); set_file(1, 0, 0u); set_file(2, 0, 0u);
+    {
+        int recovered = aether_mc_save_read(&out);
+        if (recovered || read_count[0] != 1 ||
+            read_count[1] != 1 || read_count[2] != 1) {
+            fprintf(stderr, "corrupt temp case: recovered=%d reads=%d,%d,%d credits=%u\\n",
+                    recovered, read_count[0], read_count[1], read_count[2],
+                    (unsigned int)out.credits);
+            return 5;
+        }
+    }
+
+    /* Missing all three copies must report no recoverable save. */
+    files[0].present = 0; files[1].present = 0; files[2].present = 0;
+    read_count[0] = read_count[1] = read_count[2] = 0;
+    if (aether_mc_save_read(&out) || read_count[0] != 0 ||
+        read_count[1] != 0 || read_count[2] != 0) return 6;
+
+    puts("PASS: memory-card primary, backup, temp recovery, and corrupt/missing fallback");
     return 0;
 }
 """)
