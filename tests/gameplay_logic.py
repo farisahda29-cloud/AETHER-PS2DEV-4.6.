@@ -9,7 +9,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
     td = Path(td)
     (td / "tamtypes.h").write_text(
         "#ifndef TEST_TAMTYPES_H\n#define TEST_TAMTYPES_H\n"
-        "#include <stdint.h>\ntypedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32;\n"
+        "#include <stdint.h>\ntypedef uint8_t u8; typedef int8_t s8; typedef uint16_t u16; typedef uint32_t u32;\n"
         "#endif\n"
     )
     (td / "test.c").write_text(r"""
@@ -32,6 +32,7 @@ with tempfile.TemporaryDirectory(prefix="aether-gameplay-test-") as td:
 #include "indonesia.h"
 #include "effects.h"
 #include "vehicle_damage.h"
+#include "traffic.h"
 #include "weather.h"
 
 int main(void) {
@@ -991,6 +992,27 @@ int main(void) {
     assert(aether_content_get(AETHER_CONTENT_REWARD, 31u)->id == 31u);
     assert(aether_content_get(AETHER_CONTENT_REWARD, 32u) == 0);
     assert(aether_content_count((AetherContentCategory)99) == 0u);
+    /* Fixed-slot traffic moves deterministically and exposes safe collision bounds. */
+    {
+        AetherTraffic traffic_a,traffic_b;
+        u32 ti;
+        aether_traffic_init(&traffic_a);
+        aether_traffic_init(&traffic_b);
+        assert(aether_traffic_collision(&traffic_a,-3.0f,-22.0f,1.0f));
+        assert(!aether_traffic_collision(&traffic_a,0.0f,0.0f,1.0f));
+        assert(!aether_traffic_collision(&traffic_a,0.0f/0.0f,0.0f,1.0f));
+        aether_traffic_update(&traffic_a,0.20f);
+        aether_traffic_update(&traffic_b,0.20f);
+        assert(traffic_a.frames==1u&&traffic_b.frames==1u);
+        for(ti=0;ti<AETHER_TRAFFIC_COUNT;ti++){
+            assert(traffic_a.cars[ti].x==traffic_b.cars[ti].x);
+            assert(traffic_a.cars[ti].z==traffic_b.cars[ti].z);
+            assert(traffic_a.cars[ti].active==1u);
+        }
+        aether_traffic_update(&traffic_a,10.0f);
+        assert(traffic_a.frames==2u);
+        assert(!aether_traffic_collision(&traffic_a,0.0f,0.0f,-1.0f));
+    }
     /* Vehicle/building collision uses expanded AABBs and releases rubble after collapse. */
     {
         AetherWorld collision_world;
