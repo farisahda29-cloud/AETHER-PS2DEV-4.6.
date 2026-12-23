@@ -34,6 +34,7 @@ checks = {
     "bounded vehicle damage is compiled and integrated": "src/vehicle_damage.o" in make and "aether_vehicle_damage_apply" in main and "aether_vehicle_damage_update" in main,
     "vehicle condition persists in v6 memory-card saves": "AETHER_SAVE_VERSION 6u" in read("src/save.h") and "out[152] = d->vehicle_health" in read("src/save.c") and "data.vehicle_state = g_vehicle_damage.state" in main,
     "memory card reader falls back to backup save": "read_slot(port, MC_SAVE_BACKUP" in read("src/mc_save.c") and "MC_SAVE_BACKUP \"/AETHER.BAK\"" in read("src/mc_save.c"),
+    "memory card reader recovers a flushed temporary save": "read_slot(port, MC_SAVE_TEMP" in read("src/mc_save.c") and "aether_save_decode(image, image_size, data)" in read("src/mc_save.c"),
     "Xian face has eye nose and mouth detail": all(token in main for token in ("0xFFE8E2D8", "0xFF9B6856", "0xFF70413D")),
     "Xian clothing has material seams and highlights": "0xFF59616A" in main and "0xFF68717B" in main,
     "AETHER avatar catalogue is compiled": "src/avatar_catalog.o" in make and "AETHER_AVATAR_COSTUME_COUNT 8u" in read("src/avatar_catalog.h"),
@@ -93,4 +94,5 @@ int main(void) {
         str(root / "src/video.c"), str(td / "test.c"), "-o", str(td / "test")
     ], check=True)
     subprocess.run([str(td / "test")], check=True)
-print(f"PASS: {len(checks)} static guards plus NTSC/PAL host unit tests")
+subprocess.run(["python3", str(root / "tests/mc_save_host.py")], check=True)
+print(f"PASS: {len(checks)} static guards plus NTSC/PAL and memory-card host unit tests")
