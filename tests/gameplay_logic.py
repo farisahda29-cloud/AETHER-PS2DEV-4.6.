@@ -1073,6 +1073,26 @@ int main(void) {
                     assert(gap>3.0f);
                 }
             }
+            /* A fast follower must not close the five-unit safety gap
+               when its same-lane leader is stopped. */
+            {
+                AetherTraffic queue;
+                float gap;
+                aether_traffic_init(&queue);
+                queue.cars[0].z=0.0f;
+                queue.cars[0].speed=12.0f;
+                queue.cars[2].z=5.2f;
+                queue.cars[2].speed=0.0f;
+                queue.cars[4].z=30.0f;
+                queue.cars[4].speed=0.0f;
+                aether_traffic_update(&queue,0.25f);
+                gap=(queue.cars[2].z-queue.cars[0].z)*
+                    (float)queue.cars[0].direction;
+                while(gap<0.0f)gap+=84.0f;
+                while(gap>=84.0f)gap-=84.0f;
+                assert(gap>=4.999f&&gap<=5.001f);
+                assert(queue.cars[0].z<0.21f&&queue.cars[0].z>=0.0f);
+            }
             {
                 u32 before=long_run.frames;
                 aether_traffic_update(&long_run,-1.0f);
