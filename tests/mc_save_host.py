@@ -20,7 +20,7 @@ typedef unsigned int u32;
     (td / "sifrpc.h").write_text("""
 #ifndef TEST_SIFRPC_H
 #define TEST_SIFRPC_H
-int SifLoadModule(const char *, int, int);
+int SifLoadModule(const char *, int, const char *);
 int mcInit(int);
 int mcSync(int, int, int *);
 #endif
