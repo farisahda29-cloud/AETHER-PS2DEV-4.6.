@@ -57,6 +57,7 @@ static int pending_result;
 static int pending_valid;
 static int read_count[3];
 static int fake_free_clusters = 8;
+static int write_count;
 static int active_fd = -1;
 
 static void complete(int value) { pending_result = value; pending_valid = 1; }
@@ -94,14 +95,17 @@ int mcRead(int fd, void *out, int size) {
     complete((int)n); return 0;
 }
 int mcClose(int fd) { (void)fd; active_fd = -1; complete(0); return 0; }
-int mcWrite(int fd, const void *data, int size) { (void)fd;(void)data;(void)size;return -1; }
+int mcWrite(int fd, const void *data, int size) { (void)fd;(void)data;(void)size;write_count++;return -1; }
 int mcFlush(int fd) { (void)fd; return -1; }
 int mcDelete(int port, int slot, const char *path) { (void)port;(void)slot;(void)path;return -1; }
 int mcRename(int port, int slot, const char *from, const char *to) {
     (void)port;(void)slot;(void)from;(void)to;return -1;
 }
 int aether_save_encode(const AetherSaveData *data, u8 *out, u32 size) {
-    (void)data;(void)out;(void)size;return 0;
+    (void)data;
+    if (!out || size < AETHER_SAVE_SIZE) return 0;
+    memset(out, 0, size);
+    return 1;
 }
 int aether_save_decode(const u8 *image, u32 size, AetherSaveData *out) {
     if (!image || !out || (size != 64u && size != 120u && size != 160u) ||
@@ -164,6 +168,11 @@ int main(void) {
     if (!aether_mc_save_read(&out) || out.credits != 44u ||
         read_count[0] != 1 || read_count[1] != 0 || read_count[2] != 0)
         return 7;
+    /* A full card must reject writes before opening or modifying any save. */
+    if (aether_mc_save_write(&out) || write_count != 0) return 8;
+    /* With space available, the write path may proceed to the storage API. */
+    fake_free_clusters = 1;
+    if (aether_mc_save_write(&out) || write_count != 1) return 9;
 
     puts("PASS: memory-card primary, backup, temp recovery, corrupt/missing fallback, and full-card reads");
     return 0;
