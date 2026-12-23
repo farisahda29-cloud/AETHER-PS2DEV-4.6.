@@ -1376,6 +1376,36 @@ int main(void) {
         assert(corrupt_routes.cars[2].active == 0u);
         assert(corrupt_routes.cars[3].active == 0u);
     }
+    /* Collision queries reject invalid active flags and routing metadata,
+       even when called before traffic_update has quarantined those cars. */
+    {
+        AetherTraffic corrupt_collision;
+        u32 ci;
+        aether_traffic_init(&corrupt_collision);
+        for(ci=0u;ci<AETHER_TRAFFIC_COUNT;ci++)
+            corrupt_collision.cars[ci].active=0u;
+        corrupt_collision.cars[0].active=2u;
+        corrupt_collision.cars[0].x=0.0f;
+        corrupt_collision.cars[0].z=0.0f;
+        corrupt_collision.cars[1].active=1u;
+        corrupt_collision.cars[1].lane=255u;
+        corrupt_collision.cars[1].x=0.0f;
+        corrupt_collision.cars[1].z=0.0f;
+        corrupt_collision.cars[2].active=1u;
+        corrupt_collision.cars[2].direction=0;
+        corrupt_collision.cars[2].x=0.0f;
+        corrupt_collision.cars[2].z=0.0f;
+        assert(!aether_traffic_collision(&corrupt_collision,0.0f,0.0f,1.0f));
+        corrupt_collision.cars[0].active=0u;
+        corrupt_collision.cars[1].active=0u;
+        corrupt_collision.cars[2].active=0u;
+        corrupt_collision.cars[3].active=1u;
+        corrupt_collision.cars[3].lane=0u;
+        corrupt_collision.cars[3].direction=1;
+        corrupt_collision.cars[3].x=0.0f;
+        corrupt_collision.cars[3].z=0.0f;
+        assert(aether_traffic_collision(&corrupt_collision,0.0f,0.0f,1.0f));
+    }
     /* A fast follower must preserve the five-unit gap behind a stopped leader
        in both lane directions, including the road's wraparound coordinates. */
     {
