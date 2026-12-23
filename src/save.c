@@ -192,6 +192,8 @@ int aether_save_decode(const u8 *image, u32 image_size, AetherSaveData *out)
         d.appearance.body_build = image[56];
         d.appearance.face_detail = image[57];
         d.avatar_active = 0u; d.avatar_costume = 0u; d.skill_unlocked_mask = 1u;
+        d.vehicle_health = 100u;
+        d.vehicle_state = 0u;
         d.campaign_complete = 0u;
         d.mission_kill_progress = 0u;
         aether_economy_init(&d.economy);
