@@ -104,6 +104,18 @@ void aether_coop_session_update(AetherCoopSession *session,
     u16 pressed;
     int i;
     if (!session || !world) return;
+    /* Normalize persistent Player 2 state before it reaches camera or combat math. */
+    session->player2.position.x = clamp_world(session->player2.position.x);
+    session->player2.position.y = clamp_world(session->player2.position.y);
+    session->player2.position.z = clamp_world(session->player2.position.z);
+    session->player2.velocity.x = clamp_world(session->player2.velocity.x);
+    session->player2.velocity.y = clamp_world(session->player2.velocity.y);
+    session->player2.velocity.z = clamp_world(session->player2.velocity.z);
+    session->player2.health = clamp_stat(session->player2.health, 100.0f);
+    session->player2.biomass = clamp_stat(session->player2.biomass, 100.0f);
+    session->player2.attack_timer = clamp_attack_timer(session->player2.attack_timer);
+    if (!(session->player2.yaw == session->player2.yaw))
+        session->player2.yaw = 0.0f;
     /* Sanitize Player 1 coordinates before separation and shared-camera math. */
     player1_x = clamp_world(player1_x);
     player1_z = clamp_world(player1_z);
