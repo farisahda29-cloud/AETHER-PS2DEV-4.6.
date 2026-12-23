@@ -7,6 +7,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Only the newest main/PR revision needs a full PS2 toolchain build.
+concurrency:
+  group: aether-ps2-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
