@@ -21,5 +21,6 @@ int aether_vehicle_damage_apply(AetherVehicleDamage *vehicle, float damage);
 int aether_vehicle_damage_update(AetherVehicleDamage *vehicle, float delta_time);
 int aether_vehicle_can_drive(const AetherVehicleDamage *vehicle);
 void aether_vehicle_damage_reset(AetherVehicleDamage *vehicle);
+int aether_vehicle_repair(AetherVehicleDamage *vehicle, u32 *credits, u32 cost);
 
 #endif
