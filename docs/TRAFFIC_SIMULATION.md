@@ -17,3 +17,11 @@ Host regression covers deterministic duplicate simulations, lane direction consi
 ## Explicit limitations
 
 This is an ambient traffic prototype, not a complete traffic system. It does not yet implement junction routing, traffic lights, lane changes, pedestrian interactions, road graph navigation, police/emergency response, or a production vehicle physics/collision solver. The six cars are local prototype entities and do not establish full-city traffic density or performance.
+
+
+## Staggered visual-effect updates
+
+- The 32-slot pool accumulates bounded elapsed time for active effects and processes 16 slots per frame, alternating halves of the pool.
+- Each effect receives its complete accumulated simulation delta when serviced; no elapsed time is intentionally discarded during normal operation.
+- Visual physics work is therefore spread across two frames. Rendering remains available every frame, so effects in the other half retain their last simulated pose for one additional frame.
+- Host regression verifies accumulated delta-time accounting and alternating service. Hardware frame-time improvement still requires PCSX2 and physical-console measurement.
