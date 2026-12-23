@@ -94,4 +94,5 @@ int main(void) {
         str(root / "src/video.c"), str(td / "test.c"), "-o", str(td / "test")
     ], check=True)
     subprocess.run([str(td / "test")], check=True)
-print(f"PASS: {len(checks)} static guards plus NTSC/PAL host unit tests")
+subprocess.run(["python3", str(root / "tests/mc_save_host.py")], check=True)
+print(f"PASS: {len(checks)} static guards plus NTSC/PAL and memory-card host unit tests")
