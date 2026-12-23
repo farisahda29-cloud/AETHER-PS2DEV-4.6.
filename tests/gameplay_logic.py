@@ -39,6 +39,7 @@ int main(void) {
     AetherWorld w;
     AetherEffects effects;
     AetherEffects stagger_effects;
+    AetherEffects saturated_effects;
     AetherVehicleDamage vehicle_damage;
     u32 effect_i;
     volatile float effect_zero = 0.0f;
@@ -280,6 +281,23 @@ int main(void) {
     assert(aether_effects_get(&effects, AETHER_EFFECT_CAPACITY) == 0);
     aether_effects_init(&effects);
     assert(aether_effects_active_count(&effects) == 0u);
+    /* Overflow telemetry must saturate rather than wrap after extreme uptime. */
+    aether_effects_init(&saturated_effects);
+    saturated_effects.dropped_visuals = 0xFFFFFFFFu;
+    for (effect_i = 0u; effect_i < AETHER_EFFECT_CAPACITY; ++effect_i)
+        assert(aether_effects_spawn(&saturated_effects, AETHER_EFFECT_DEBRIS,
+            (float)effect_i * 10.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.5f));
+    assert(!aether_effects_spawn(&saturated_effects, AETHER_EFFECT_DEBRIS,
+        1000.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.5f));
+    assert(saturated_effects.dropped_visuals == 0xFFFFFFFFu);
+    aether_effects_init(&saturated_effects);
+    saturated_effects.merged_visuals = 0xFFFFFFFFu;
+    for (effect_i = 0u; effect_i < AETHER_EFFECT_CAPACITY; ++effect_i)
+        assert(aether_effects_spawn(&saturated_effects, AETHER_EFFECT_SMOKE,
+            0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.5f));
+    assert(aether_effects_spawn(&saturated_effects, AETHER_EFFECT_SMOKE,
+        0.5f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.5f));
+    assert(saturated_effects.merged_visuals == 0xFFFFFFFFu);
     aether_relationship_init(&relationships);
     aether_relationship_init(&npc_relationships);
     aether_npc_register_all(&npc_relationships);
