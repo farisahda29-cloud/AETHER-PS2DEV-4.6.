@@ -1163,6 +1163,37 @@ int main(void) {
             }
         }
     }
+    /* A fast follower must preserve the five-unit gap behind a stopped leader
+       in both lane directions, including the road's wraparound coordinates. */
+    {
+        AetherTraffic following;
+        u32 fi;
+        int pass;
+        for (pass = 0; pass < 2; ++pass) {
+            s8 direction = pass == 0 ? 1 : -1;
+            float gap;
+            aether_traffic_init(&following);
+            for (fi = 0u; fi < AETHER_TRAFFIC_COUNT; ++fi)
+                following.cars[fi].active = 0u;
+            following.cars[0].active = 1u;
+            following.cars[0].lane = 0u;
+            following.cars[0].direction = direction;
+            following.cars[0].z = 0.0f;
+            following.cars[0].speed = 0.0f;
+            following.cars[1].active = 1u;
+            following.cars[1].lane = 0u;
+            following.cars[1].direction = direction;
+            following.cars[1].z = direction > 0 ? -8.0f : 8.0f;
+            following.cars[1].speed = 12.0f;
+            aether_traffic_update(&following, 0.25f);
+            gap = (following.cars[0].z - following.cars[1].z) *
+                  (float)direction;
+            while (gap < 0.0f) gap += 84.0f;
+            while (gap >= 84.0f) gap -= 84.0f;
+            assert(gap >= 4.999f);
+            assert(gap <= 5.001f);
+        }
+    }
     /* Renderer building LOD culls distant geometry without changing simulation state. */
     {
         AetherWorld lod_world;
