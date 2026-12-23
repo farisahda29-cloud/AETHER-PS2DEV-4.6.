@@ -1033,6 +1033,8 @@ int main(void) {
     assert(save_out.avatar_active == 0u && save_out.avatar_costume == 0u);
     assert(save_out.skill_unlocked_mask == 1u);
     assert(save_out.campaign_complete == 0u);
+    assert(save_out.vehicle_health == 100u && save_out.vehicle_state == 0u);
+    assert(save_out.mission_kill_progress == 0u);
     for (u32 vi = 0u; vi < AETHER_SAVE_SIZE; ++vi) version3_image[vi] = save_image[vi];
     version3_image[4] = 3u; version3_image[5] = 0u;
     version3_image[6] = 120u; version3_image[7] = 0u;
