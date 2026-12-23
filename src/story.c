@@ -1,5 +1,11 @@
 #include "story.h"
 
+/* Keep untrusted/corrupt coordinates out of mission distance arithmetic. */
+static int story_coordinate_valid(float value)
+{
+    return value == value && value > -1000000.0f && value < 1000000.0f;
+}
+
 /* Fifty original mission milestones distributed across five geographic bands
  * in the expanded city. Each act occupies its own north-to-south district lane. */
 static const AetherStoryMission s_missions[AETHER_STORY_MISSION_COUNT] = {
@@ -75,6 +81,7 @@ void aether_story_update(AetherStory *story, u32 total_kills, float player_x, fl
     story->mission_changed = 0;
     story->target_reached = 0;
     if (story->campaign_complete) return;
+    if (!story_coordinate_valid(player_x) || !story_coordinate_valid(player_z)) return;
     if (story->mission_index >= AETHER_STORY_MISSION_COUNT) {
         story->mission_index = AETHER_STORY_MISSION_COUNT - 1;
         story->campaign_complete = 1;
@@ -114,6 +121,7 @@ float aether_story_progress(const AetherStory *story, float player_x, float play
     if (story->campaign_complete) return 1.0f;
     /* A corrupted save or caller state must never index beyond the mission table. */
     if (story->mission_index >= AETHER_STORY_MISSION_COUNT) return 0.0f;
+    if (!story_coordinate_valid(player_x) || !story_coordinate_valid(player_z)) return 0.0f;
     mission = &s_missions[story->mission_index];
     mission_kills = story->confirmed_kills >= story->mission_start_kills ?
                     story->confirmed_kills - story->mission_start_kills : 0;
