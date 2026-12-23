@@ -139,8 +139,16 @@ int main(void) {
 
     /* A truncated/corrupt temporary image must never be accepted. */
     set_file(0, 0, 0u); set_file(1, 0, 0u); set_file(2, 0, 0u);
-    if (aether_mc_save_read(&out) || read_count[0] != 1 ||
-        read_count[1] != 1 || read_count[2] != 1) return 5;
+    {
+        int recovered = aether_mc_save_read(&out);
+        if (recovered || read_count[0] != 1 ||
+            read_count[1] != 1 || read_count[2] != 1) {
+            fprintf(stderr, "corrupt temp case: recovered=%d reads=%d,%d,%d credits=%u\\n",
+                    recovered, read_count[0], read_count[1], read_count[2],
+                    (unsigned int)out.credits);
+            return 5;
+        }
+    }
 
     /* Missing all three copies must report no recoverable save. */
     files[0].present = 0; files[1].present = 0; files[2].present = 0;
