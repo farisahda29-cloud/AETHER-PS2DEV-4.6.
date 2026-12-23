@@ -32,3 +32,10 @@ AetherEffectLod aether_effects_lod(const AetherEffect *p,float viewer_x,float vi
  if(d2>196.0f&&p->type==AETHER_EFFECT_DEBRIS)return AETHER_EFFECT_LOD_CULLED;
  return d2>196.0f?AETHER_EFFECT_LOD_CHEAP:AETHER_EFFECT_LOD_FULL;
 }
+
+int aether_effects_screen_visible(float x,float y,float width,float height,float margin){
+ if(!finite_bounded(x,8192.0f)||!finite_bounded(y,8192.0f)||
+    !finite_bounded(width,8192.0f)||!finite_bounded(height,8192.0f)||
+    !finite_bounded(margin,256.0f)||width<=0.0f||height<=0.0f||margin<0.0f)return 0;
+ return x>=-margin&&x<=width+margin&&y>=-margin&&y<=height+margin;
+}
