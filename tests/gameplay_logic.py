@@ -1020,7 +1020,56 @@ int main(void) {
         aether_effects_update(&fx,1000.0f);
         assert(aether_effects_active_count(&fx)<=AETHER_EFFECT_CAPACITY);
     }
-    puts("PASS: gameplay systems plus 200-entry catalogue and effects stress");
+
+    /* Combined deterministic stress: all prototype buildings collapse while
+       repeated visual bursts compete for the fixed 32-slot effects pool. */
+    {
+        AetherWorld world_a, world_b;
+        AetherEffects fx_a, fx_b;
+        u32 bi, burst;
+        aether_world_init(&world_a);
+        aether_world_init(&world_b);
+        aether_effects_init(&fx_a);
+        aether_effects_init(&fx_b);
+        for (bi=0u; bi<AETHER_BUILDING_COUNT; ++bi) {
+            assert(aether_world_damage_building(&world_a,(u8)bi,180.0f));
+            assert(aether_world_damage_building(&world_b,(u8)bi,180.0f));
+            assert(world_a.buildings[bi].collapse_stage==1u);
+            assert(world_b.buildings[bi].collapse_stage==1u);
+        }
+        for (burst=0u; burst<24u; ++burst) {
+            float x=(float)(burst%6u)*2.0f;
+            float z=(float)(burst/6u)*2.0f;
+            aether_effects_burst(&fx_a,x,1.0f,z);
+            aether_effects_burst(&fx_b,x,1.0f,z);
+        }
+        assert(aether_effects_active_count(&fx_a)<=AETHER_EFFECT_CAPACITY);
+        assert(aether_effects_active_count(&fx_b)==aether_effects_active_count(&fx_a));
+        assert(fx_a.merged_visuals>0u && fx_a.dropped_visuals>0u);
+        assert(fx_a.merged_visuals==fx_b.merged_visuals);
+        assert(fx_a.dropped_visuals==fx_b.dropped_visuals);
+        for (bi=0u; bi<AETHER_EFFECT_CAPACITY; ++bi) {
+            const AetherEffect *a=aether_effects_get(&fx_a,bi);
+            const AetherEffect *b=aether_effects_get(&fx_b,bi);
+            assert(a && b && a->active==b->active && a->type==b->type);
+            assert(a->x==b->x && a->y==b->y && a->z==b->z);
+            assert(a->age==b->age && a->lifetime==b->lifetime && a->size==b->size);
+        }
+        for (burst=0u; burst<6u; ++burst) {
+            aether_world_update(&world_a,0.25f,0u);
+            aether_world_update(&world_b,0.25f,0u);
+        }
+        for (bi=0u; bi<AETHER_BUILDING_COUNT; ++bi) {
+            assert(world_a.buildings[bi].collapse_stage==3u);
+            assert(world_b.buildings[bi].collapse_stage==3u);
+            assert(world_a.buildings[bi].collapse_stage==world_b.buildings[bi].collapse_stage);
+        }
+        assert(world_a.frame==world_b.frame);
+        aether_effects_update(&fx_a,0.10f);
+        aether_effects_update(&fx_b,0.10f);
+        assert(aether_effects_active_count(&fx_a)==aether_effects_active_count(&fx_b));
+    }
+    puts("PASS: gameplay, effect LOD, 24-building collapse and deterministic burst stress");
     return 0;
 }
 """)
@@ -1036,3 +1085,8 @@ int main(void) {
         str(td / "test.c"), "-o", str(td / "test")
     ], check=True)
     subprocess.run([str(td / "test")], check=True)
+
+# Keep the effect hot-path allocation-free: effects use fixed storage only.
+effects_source = (root / "src/effects.c").read_text(encoding="utf-8")
+for allocator in ("malloc(", "calloc(", "realloc(", "free("):
+    assert allocator not in effects_source, f"unexpected heap allocator in effects.c: {allocator}"
