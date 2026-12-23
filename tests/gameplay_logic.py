@@ -594,6 +594,27 @@ int main(void) {
     /* Restore the independent co-op fixture for the later movement/combat tests. */
     aether_world_init(&w);
     aether_coop_session_init(&coop);
+    /* Co-op input sanitizes NaN time and player coordinates before camera math. */
+    {
+        volatile float zero = 0.0f;
+        float invalid_dt = zero / zero;
+        float unchanged_x = coop.player2.position.x;
+        aether_coop_session_update(&coop, &w, invalid_dt, 999.0f,
+                                   AETHER_BTN_RIGHT, invalid_dt);
+        assert(coop.player2.position.x == unchanged_x);
+        assert(coop.player2.position.z == 0.0f);
+        assert(w.camera.target.x == unchanged_x * 0.5f);
+        assert(w.camera.target.z == 21.0f); /* P1 Z clamps to 42; midpoint with P2 Z=0 */
+        /* A long frame is capped; P2 remains inside the world boundary. */
+        coop.player2.position.x = 41.9f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_RIGHT, 10.0f);
+        assert(coop.player2.position.x == AETHER_WORLD_LIMIT);
+        assert(w.camera.position.x <= AETHER_WORLD_LIMIT);
+        assert(w.camera.position.x >= -AETHER_WORLD_LIMIT);
+    }
+    aether_world_init(&w);
+    aether_coop_session_init(&coop);
     /* World entry points tolerate null; invalid/negative time cannot advance simulation. */
     aether_world_init(0);
     aether_world_update(0, 1.0f / 60.0f, 0u);
