@@ -47,6 +47,7 @@ int mcRename(int, int, const char *, const char *);
     (td / "test.c").write_text(r"""
 #include <stdio.h>
 #include <string.h>
+#include "libmc.h"
 #include "mc_save.h"
 
 typedef struct { int present; unsigned int size; u8 bytes[160]; } FakeFile;
