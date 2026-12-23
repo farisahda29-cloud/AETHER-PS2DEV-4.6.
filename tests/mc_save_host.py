@@ -57,6 +57,7 @@ static int pending_result;
 static int pending_valid;
 static int read_count[3];
 static int fake_free_clusters = 8;
+static int write_count;
 static int active_fd = -1;
 
 static void complete(int value) { pending_result = value; pending_valid = 1; }
@@ -78,9 +79,13 @@ int mcGetInfo(int port, int slot, int *type, int *free_clusters, int *formatted)
     complete(0); return 0;
 }
 int mcOpen(int port, int slot, const char *path, int flags) {
-    int i; (void)port; (void)slot; (void)flags;
+    int i; (void)port; (void)slot;
     for (i=0;i<3;i++) if (!strcmp(path, paths[i]) && files[i].present) {
         active_fd = i; complete(i + 10); return 0;
+    }
+    /* Permit creation of the temporary slot in the writer-path test. */
+    if (!strcmp(path, paths[2]) && (flags & 0x0200)) {
+        active_fd = 12; complete(12); return 0;
     }
     return -1;
 }
@@ -94,14 +99,39 @@ int mcRead(int fd, void *out, int size) {
     complete((int)n); return 0;
 }
 int mcClose(int fd) { (void)fd; active_fd = -1; complete(0); return 0; }
-int mcWrite(int fd, const void *data, int size) { (void)fd;(void)data;(void)size;return -1; }
-int mcFlush(int fd) { (void)fd; return -1; }
-int mcDelete(int port, int slot, const char *path) { (void)port;(void)slot;(void)path;return -1; }
+int mcWrite(int fd, const void *data, int size) {
+    if (fd != 12 || !data || size != 160) return -1;
+    write_count++;
+    memcpy(files[2].bytes, data, (unsigned int)size);
+    files[2].size = (unsigned int)size;
+    files[2].present = 1;
+    complete(size);
+    return 0;
+}
+int mcFlush(int fd) { (void)fd; complete(0); return 0; }
+int mcDelete(int port, int slot, const char *path) {
+    int i; (void)port;(void)slot;
+    for (i=0;i<3;i++) if (!strcmp(path, paths[i])) {
+        files[i].present = 0; complete(0); return 0;
+    }
+    return -1;
+}
 int mcRename(int port, int slot, const char *from, const char *to) {
-    (void)port;(void)slot;(void)from;(void)to;return -1;
+    int i,j; (void)port;(void)slot;
+    for (i=0;i<3;i++) if (!strcmp(from, paths[i])) break;
+    for (j=0;j<3;j++) if (!strcmp(to, paths[j])) break;
+    if (i>=3 || j>=3 || !files[i].present) return -1;
+    files[j] = files[i];
+    files[i].present = 0;
+    complete(0);
+    return 0;
 }
 int aether_save_encode(const AetherSaveData *data, u8 *out, u32 size) {
-    (void)data;(void)out;(void)size;return 0;
+    if (!data || !out || size < AETHER_SAVE_SIZE) return 0;
+    memset(out, 0, size);
+    out[0] = 0xA5u;
+    out[1] = (u8)data->credits;
+    return 1;
 }
 int aether_save_decode(const u8 *image, u32 size, AetherSaveData *out) {
     if (!image || !out || (size != 64u && size != 120u && size != 160u) ||
@@ -164,8 +194,17 @@ int main(void) {
     if (!aether_mc_save_read(&out) || out.credits != 44u ||
         read_count[0] != 1 || read_count[1] != 0 || read_count[2] != 0)
         return 7;
+    /* A full card must reject writes before opening or modifying any save. */
+    if (aether_mc_save_write(&out) || write_count != 0) return 8;
+    /* With space available, the write path may proceed to the storage API. */
+    fake_free_clusters = 1;
+    if (!aether_mc_save_write(&out) || write_count != 1) return 9;
+    /* A successful staged write replaces primary and removes stale copies. */
+    if (!files[0].present || files[0].bytes[0] != 0xA5u ||
+        files[0].bytes[1] != 44u || files[1].present || files[2].present)
+        return 10;
 
-    puts("PASS: memory-card primary, backup, temp recovery, corrupt/missing fallback, and full-card reads");
+    puts("PASS: memory-card recovery, full-card read/write guards, and staged save rotation");
     return 0;
 }
 """)
