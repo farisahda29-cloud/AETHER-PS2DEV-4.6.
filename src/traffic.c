@@ -24,8 +24,13 @@ void aether_traffic_update(AetherTraffic *t,float dt)
     u32 i,j;
     if(!t||!(dt>=0.0f))return;
     if(dt>0.25f)dt=0.25f;
+    /* Corrupt routing metadata must not create phantom leaders or collisions. */
     for(i=0;i<AETHER_TRAFFIC_COUNT;i++){
-        old_z[i]=t->cars[i].z;
+        AetherTrafficCar *c=&t->cars[i];
+        if(c->active>1u||c->lane>1u||
+           (c->direction!=-1&&c->direction!=1))
+            c->active=0u;
+        old_z[i]=c->z;
         next_z[i]=old_z[i];
     }
     for(i=0;i<AETHER_TRAFFIC_COUNT;i++){
