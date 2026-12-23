@@ -17,6 +17,37 @@ static float clamp_world(float value)
     return value;
 }
 
+static void update_shared_camera(AetherCoopSession *session,
+                                  AetherWorld *world,
+                                  float player1_x, float player1_z)
+{
+    float px = player1_x - session->player2.position.x;
+    float pz = player1_z - session->player2.position.z;
+    float ax = px < 0.0f ? -px : px;
+    float az = pz < 0.0f ? -pz : pz;
+    float major = ax > az ? ax : az;
+    float minor = ax > az ? az : ax;
+    float mid_x, mid_z, zoom;
+    session->separation = major + minor * 0.41421356f;
+    (void)aether_coop_camera_update(&session->camera_policy,
+                                    player1_x, player1_z,
+                                    session->player2.position.x,
+                                    session->player2.position.z);
+    session->out_of_range =
+        (session->camera_policy.layout == AETHER_COOP_LAYOUT_SHARED &&
+         session->separation > 18.0f) ? 1u : 0u;
+    mid_x = (player1_x + session->player2.position.x) * 0.5f;
+    mid_z = (player1_z + session->player2.position.z) * 0.5f;
+    zoom = session->separation * 0.55f;
+    if (zoom > 10.0f) zoom = 10.0f;
+    world->camera.target.x = mid_x;
+    world->camera.target.y = 1.2f;
+    world->camera.target.z = mid_z;
+    world->camera.position.x = mid_x;
+    world->camera.position.y = 4.2f;
+    world->camera.position.z = mid_z + 11.0f + zoom;
+}
+
 void aether_coop_session_init(AetherCoopSession *session)
 {
     if (!session) return;
@@ -43,6 +74,7 @@ void aether_coop_session_init(AetherCoopSession *session)
     aether_coop_camera_init(&session->camera_policy,
                             AETHER_COOP_CAMERA_SHARED);
     session->separation = 2.5f;
+    session->respawn_timer = 0.0f;
     session->enabled = 0;
     session->out_of_range = 0;
     session->previous_buttons = 0;
@@ -53,8 +85,7 @@ void aether_coop_session_update(AetherCoopSession *session,
                                 float player1_x, float player1_z,
                                 u16 buttons, float dt)
 {
-    float dx = 0.0f, dz = 0.0f, speed, mid_x, mid_z;
-    float zoom;
+    float dx = 0.0f, dz = 0.0f, speed;
     u16 pressed;
     int i;
     if (!session || !world) return;
@@ -65,6 +96,41 @@ void aether_coop_session_update(AetherCoopSession *session,
     pressed = (u16)(buttons & (u16)(~session->previous_buttons));
 
     session->enabled = 1;
+    /* A downed Player 2 cannot move, attack, or absorb until the timed respawn. */
+    if (session->player2.health <= 0.0f || session->respawn_timer > 0.0f) {
+        session->player2.health = 0.0f;
+        if (!(session->respawn_timer > 0.0f))
+            session->respawn_timer = 3.0f;
+        session->respawn_timer -= dt;
+        if (session->respawn_timer <= 0.0f) {
+            session->respawn_timer = 0.0f;
+            session->player2.health = 100.0f;
+            session->player2.biomass = 50.0f;
+            session->player2.position.x = clamp_world(player1_x + 2.5f);
+            session->player2.position.y = 0.0f;
+            session->player2.position.z = clamp_world(player1_z);
+            session->player2.velocity.x = 0.0f;
+            session->player2.velocity.y = 0.0f;
+            session->player2.velocity.z = 0.0f;
+            session->player2.attack_timer = 0.0f;
+            session->player2.attacking = 0u;
+            session->player2.apex_mode = 0u;
+            session->player2.jumping = 0u;
+            session->player2.parkour = 0u;
+            session->player2.sprinting = 0u;
+            session->previous_buttons = buttons;
+            update_shared_camera(session, world, player1_x, player1_z);
+            return;
+        }
+        session->player2.velocity.x = 0.0f;
+        session->player2.velocity.y = 0.0f;
+        session->player2.velocity.z = 0.0f;
+        session->player2.attacking = 0u;
+        session->player2.attack_timer = 0.0f;
+        session->previous_buttons = buttons;
+        update_shared_camera(session, world, player1_x, player1_z);
+        return;
+    }
     if (buttons & AETHER_BTN_LEFT) dx -= 1.0f;
     if (buttons & AETHER_BTN_RIGHT) dx += 1.0f;
     if (buttons & AETHER_BTN_UP) dz -= 1.0f;
@@ -173,40 +239,22 @@ void aether_coop_session_update(AetherCoopSession *session,
             float hit = enemy->archetype == 2 ? 9.0f :
                         (enemy->archetype == 1 ? 3.0f : 5.0f);
             session->player2.health -= hit;
-            if (session->player2.health < 0.0f) session->player2.health = 0.0f;
+            if (session->player2.health <= 0.0f) {
+                session->player2.health = 0.0f;
+                session->respawn_timer = 3.0f;
+                session->player2.attacking = 0u;
+                session->player2.attack_timer = 0.0f;
+                session->player2.apex_mode = 0u;
+                session->player2.velocity.x = 0.0f;
+                session->player2.velocity.y = 0.0f;
+                session->player2.velocity.z = 0.0f;
+                enemy->attack_cooldown = 0.9f;
+                break;
+            }
             enemy->attack_cooldown = 0.9f;
         }
     }
 
-    {
-        float px = player1_x - session->player2.position.x;
-        float pz = player1_z - session->player2.position.z;
-        float ax = px < 0.0f ? -px : px;
-        float az = pz < 0.0f ? -pz : pz;
-        float major = ax > az ? ax : az;
-        float minor = ax > az ? az : ax;
-        /* Fast distance estimate avoids a libm dependency on the EE. */
-        session->separation = major + minor * 0.41421356f;
-    }
-    /* Respect the selected AUTO, SHARED, or SPLIT camera policy. */
-    (void)aether_coop_camera_update(&session->camera_policy,
-                                    player1_x, player1_z,
-                                    session->player2.position.x,
-                                    session->player2.position.z);
-    /* Only SHARED framing can lose a partner off-screen; AUTO/SPLIT have separate layouts. */
-    session->out_of_range =
-        (session->camera_policy.layout == AETHER_COOP_LAYOUT_SHARED &&
-         session->separation > 18.0f) ? 1 : 0;
-
-    mid_x = (player1_x + session->player2.position.x) * 0.5f;
-    mid_z = (player1_z + session->player2.position.z) * 0.5f;
-    zoom = session->separation * 0.55f;
-    if (zoom > 10.0f) zoom = 10.0f;
-    world->camera.target.x = mid_x;
-    world->camera.target.y = 1.2f;
-    world->camera.target.z = mid_z;
-    world->camera.position.x = mid_x;
-    world->camera.position.y = 4.2f;
-    world->camera.position.z = mid_z + 11.0f + zoom;
+    update_shared_camera(session, world, player1_x, player1_z);
     session->previous_buttons = buttons;
 }
