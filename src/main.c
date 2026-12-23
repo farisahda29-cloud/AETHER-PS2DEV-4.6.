@@ -1176,7 +1176,7 @@ static void render_scene(void)
                                  g_world.player.position.z);
         if (lod == AETHER_EFFECT_LOD_CULLED) continue;
         ep = project_city_vertex(effect->x, effect->y, effect->z);
-        if (!ep.valid) continue;
+        if (!ep.valid || !aether_effects_screen_visible(ep.x, ep.y, 640.0f, 448.0f, 8.0f)) continue;
         half = effect->size * (lod == AETHER_EFFECT_LOD_FULL ? 1.4f : 0.75f);
         if (effect->type == AETHER_EFFECT_FLASH)
             q = fill_rect(q, ep.x-half, ep.y-half, ep.x+half, ep.y+half, 255, 190, 105);
