@@ -562,9 +562,8 @@ static qword_t *draw_city_npcs(qword_t *q)
         if (!npc) continue;
         p = project_city_vertex(npc->x, 1.0f, npc->z);
         if (!p.valid) continue;
-        scale = 285.0f / (g_world.camera.position.z - npc->z);
-        if (scale > 32.0f) scale = 32.0f;
-        if (scale < 2.0f) continue;
+        scale = aether_npc_render_scale(g_world.camera.position.z, npc->z);
+        if (!(scale > 0.0f)) continue;
         body = 4.0f * scale / 10.0f;
         height = 18.0f * scale / 10.0f;
         emit_triangle(&q, p.x - body, p.y + 7.0f, p.x, p.y - height,

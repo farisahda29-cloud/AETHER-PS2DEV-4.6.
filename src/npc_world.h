@@ -16,6 +16,8 @@ void aether_npc_world_update(float delta_time, float day_clock_seconds);
 void aether_npc_register_all(AetherRelationshipSystem *relationships);
 const AetherNpcProfile *aether_npc_profile(u8 npc);
 u8 aether_npc_nearest(float x, float z);
+/* Returns 0 for invalid/behind/far NPCs; otherwise a bounded sprite scale. */
+float aether_npc_render_scale(float camera_z, float npc_z);
 int aether_npc_apply_action(AetherRelationshipSystem *relationships, u8 npc,
                             AetherNpcAction action, u32 *credits);
 #endif

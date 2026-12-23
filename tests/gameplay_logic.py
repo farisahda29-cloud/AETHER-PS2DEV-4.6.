@@ -277,6 +277,14 @@ int main(void) {
         assert(aether_npc_nearest(1000.0f, 0.0f) == AETHER_NPC_NONE);
         assert(aether_npc_nearest(0.0f, -1000.0f) == AETHER_NPC_NONE);
     }
+    /* NPC billboard scale rejects invalid depth and clamps near-camera size. */
+    assert(aether_npc_render_scale(20.0f, 10.0f) == 28.5f);
+    assert(aether_npc_render_scale(10.0f, 5.0f) == 32.0f);
+    assert(aether_npc_render_scale(300.0f, 0.0f) == 0.0f);
+    assert(aether_npc_render_scale(1.0f, 1.0f) == 0.0f);
+    assert(aether_npc_render_scale(0.0f/0.0f, 0.0f) == 0.0f);
+    assert(aether_npc_render_scale(1.0f/0.0f, 0.0f) == 0.0f);
+    assert(aether_npc_render_scale(10.0f, -5000.0f) == 0.0f);
     assert(aether_npc_profile(0u) != 0);
     assert(aether_npc_profile(AETHER_NPC_COUNT) == 0);
     assert(!aether_npc_apply_action(&npc_relationships, AETHER_NPC_COUNT,
