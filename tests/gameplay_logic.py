@@ -529,6 +529,54 @@ int main(void) {
                                    AETHER_BTN_CROSS, 1.0f / 60.0f);
         assert(!w.enemies[0].active && w.total_kills == 1u);
     }
+    /* Player 2 is downed at zero health, cannot act, and respawns beside Player 1. */
+    {
+        float downed_x;
+        aether_world_init(&w);
+        aether_coop_session_init(&coop);
+        for (int ei = 0; ei < AETHER_ENEMY_COUNT; ++ei)
+            w.enemies[ei].active = 0u;
+        w.enemies[0].active = 1u;
+        w.enemies[0].archetype = 1u;
+        w.enemies[0].health = 100.0f;
+        w.enemies[0].attack_cooldown = 0.0f;
+        /* Keep the enemy inside melee range but outside the zero-distance aggro guard. */
+        w.enemies[0].position.x = coop.player2.position.x + 0.75f;
+        w.enemies[0].position.z = coop.player2.position.z;
+        coop.player2.health = 3.0f;
+        coop.player2.sprinting = 1u;
+        coop.player2.jumping = 1u;
+        coop.player2.parkour = 1u;
+        coop.player2.climbing = 1u;
+        coop.player2.gliding = 1u;
+        coop.player2.wall_running = 1u;
+        coop.player2.position.y = 2.0f;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 1.0f / 60.0f);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+        assert(!coop.player2.sprinting && !coop.player2.jumping &&
+               !coop.player2.parkour && !coop.player2.climbing &&
+               !coop.player2.gliding && !coop.player2.wall_running);
+        assert(coop.player2.position.y == 0.0f);
+        assert(coop.respawn_timer == 3.0f);
+        downed_x = coop.player2.position.x;
+        aether_coop_session_update(&coop, &w, 0.0f, 0.0f,
+                                   AETHER_BTN_RIGHT | AETHER_BTN_CROSS,
+                                   0.1f);
+        assert(coop.player2.position.x == downed_x);
+        assert(coop.player2.health == 0.0f);
+        assert(coop.respawn_timer > 0.0f);
+        for (int ri = 0; ri < 31; ++ri)
+            aether_coop_session_update(&coop, &w, 0.0f, 0.0f, 0u, 0.1f);
+        assert(coop.respawn_timer == 0.0f);
+        assert(coop.player2.health == 100.0f);
+        assert(coop.camera_policy.layout == AETHER_COOP_LAYOUT_SHARED);
+        assert(coop.player2.biomass == 50.0f);
+        assert(coop.player2.position.x == 2.5f);
+        assert(coop.player2.position.z == 0.0f);
+        assert(coop.player2.attack_timer == 0.0f);
+        assert(!coop.player2.attacking && !coop.player2.apex_mode);
+    }
     /* World entry points tolerate null; invalid/negative time cannot advance simulation. */
     aether_world_init(0);
     aether_world_update(0, 1.0f / 60.0f, 0u);
